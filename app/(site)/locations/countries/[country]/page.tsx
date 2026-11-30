@@ -121,26 +121,28 @@ export default async function CountryLocationPage({ params }: Props) {
         </div>
       </section>
 
-      <section className="sec tight alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Choose a market</span>
-              <h2>Local SEO city guides for {country.name}.</h2>
+      {country.cities.length > 0 && (
+        <section className="sec tight alt">
+          <div className="wrap">
+            <div className="sec-head rv">
+              <div>
+                <span className="eyebrow">Choose a market</span>
+                <h2>Local SEO city guides for {country.name}.</h2>
+              </div>
+              <p>Every guide owns one city-level search intent and links only to related markets, helping each page stay clear and useful.</p>
             </div>
-            <p>Every guide owns one city-level search intent and links only to related markets, helping each page stay clear and useful.</p>
+            <div className="ind-grid">
+              {country.cities.map((city) => (
+                <Link className="ind-card rv" href={`/locations/countries/${country.slug}/${slugifyPlace(city)}`} key={city}>
+                  <b>{city}</b>
+                  <small>Local SEO &amp; AI visibility in {city}</small>
+                  <span className="arr" aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
           </div>
-          <div className="ind-grid">
-            {country.cities.map((city) => (
-              <Link className="ind-card rv" href={`/locations/countries/${country.slug}/${slugifyPlace(city)}`} key={city}>
-                <b>{city}</b>
-                <small>Local SEO &amp; AI visibility in {city}</small>
-                <span className="arr" aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="sec">
         <div className="wrap split">
@@ -196,7 +198,7 @@ export default async function CountryLocationPage({ params }: Props) {
               has real coverage, operational capacity and evidence customers can trust.
             </p>
           </div>
-          <MapMock query={`${country.sectors[0]} in ${country.cities[0]}`} name="Your Business" />
+          <MapMock query={`${country.sectors[0]} in ${country.cities[0] ?? country.name}`} name="Your Business" />
         </div>
       </section>
 
@@ -214,7 +216,7 @@ export default async function CountryLocationPage({ params }: Props) {
               name appears once.
             </p>
           </div>
-          <AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.cities[0]}?`} name="Your Business" />
+          <AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.cities[0] ?? country.name}?`} name="Your Business" />
         </div>
       </section>
 

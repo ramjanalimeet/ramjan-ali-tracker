@@ -401,11 +401,6 @@ const CITY_EXPANSIONS: Partial<Record<string, string[]>> = {
   ],
 };
 
-export const GLOBAL_COUNTRIES: GlobalCountry[] = BASE_COUNTRIES.map((country) => ({
-  ...country,
-  cities: [...country.cities, ...(CITY_EXPANSIONS[country.slug] ?? [])],
-}));
-
 export const slugifyPlace = (value: string) =>
   value
     .normalize("NFKD")
@@ -414,6 +409,50 @@ export const slugifyPlace = (value: string) =>
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+/**
+ * City targets retired after the location inventory review. Country hubs stay
+ * available, while these overly granular or inconsistent city/district pages
+ * permanently redirect to their country hub.
+ */
+export const REMOVED_GLOBAL_CITIES: Record<string, string[]> = {
+  luxembourg: [
+    "Esch-sur-Alzette", "Differdange", "Dudelange", "Ettelbruck", "Diekirch", "Wiltz", "Echternach",
+    "Rumelange", "Grevenmacher",
+  ],
+  malta: ["Birkirkara", "Mosta", "Qormi", "Rabat", "Mellieħa", "Victoria", "Żabbar"],
+  qatar: ["Al Khor", "Umm Salal", "Dukhan", "Mesaieed", "Al Shamal", "Al Daayen"],
+  bahrain: ["Hamad Town", "A'ali", "Isa Town", "Sitra", "Budaiya", "Jidhafs", "Zallaq"],
+  "united-arab-emirates": [
+    "Madinat Zayed", "Ruwais", "Dibba Al-Fujairah", "Hatta", "Al Dhaid", "Umm Al Quwain", "Khor Fakkan",
+    "Kalba",
+  ],
+  singapore: [
+    "Central Area", "Tampines", "Jurong East", "Woodlands", "Punggol", "Bedok", "Ang Mo Kio", "Clementi",
+    "Toa Payoh", "Bukit Timah",
+  ],
+  "hong-kong": [
+    "Central", "Wan Chai", "Causeway Bay", "Tsim Sha Tsui", "Mong Kok", "Kowloon City", "Sha Tin",
+    "Tsuen Wan", "Tuen Mun", "Yuen Long",
+  ],
+};
+
+const removedCityKeys = new Set(
+  Object.entries(REMOVED_GLOBAL_CITIES).flatMap(([country, cities]) =>
+    cities.map((city) => `${country}/${slugifyPlace(city)}`),
+  ),
+);
+
+export const GLOBAL_COUNTRIES: GlobalCountry[] = BASE_COUNTRIES.map((country) => ({
+  ...country,
+  cities: [...country.cities, ...(CITY_EXPANSIONS[country.slug] ?? [])].filter(
+    (city) => !removedCityKeys.has(`${country.slug}/${slugifyPlace(city)}`),
+  ),
+}));
+
+export const RETIRED_GLOBAL_CITY_PATHS = Object.entries(REMOVED_GLOBAL_CITIES).flatMap(([country, cities]) =>
+  cities.map((city) => ({ country, city: slugifyPlace(city) })),
+);
 
 export const GLOBAL_CITY_COUNT = GLOBAL_COUNTRIES.reduce((sum, country) => sum + country.cities.length, 0);
 export const getGlobalCountry = (slug: string) => GLOBAL_COUNTRIES.find((country) => country.slug === slug);

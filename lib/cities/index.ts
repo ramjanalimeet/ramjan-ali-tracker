@@ -7,7 +7,7 @@ export type { City, CityGroup, TradeKey } from "./types";
  * be switched back on, but they are not built, and next.config.ts redirects their
  * old URLs to /locations.
  */
-export const ACTIVE_GROUPS = ["united-states"];
+export const ACTIVE_GROUPS: string[] = [];
 
 export const CITIES = ALL_CITIES.filter((c) => ACTIVE_GROUPS.includes(c.group));
 export const CITY_GROUPS = ALL_GROUPS.filter((g) => ACTIVE_GROUPS.includes(g.slug));
