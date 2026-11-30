@@ -9,9 +9,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "HVAC SEO | Local SEO for HVAC Companies | Ramjan Ali Akash",
+  title: "HVAC Local SEO & AI Visibility Services",
   description:
-    "Local SEO for HVAC contractors: rank in Google Maps for AC repair, furnace repair, heat pump and system replacement searches in your area. Free audit.",
+    "Local SEO and AI visibility for HVAC companies. Improve Google Maps rankings for AC repair, heating, heat pumps and system replacement searches.",
   path: "/industries/hvac-seo",
 });
 
@@ -87,14 +87,15 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/industries/hvac-seo#service`,
-      name: "HVAC SEO",
+      name: "Local SEO and AI visibility for HVAC companies",
       description:
         "Local SEO for HVAC contractors: rank in Google Maps for AC repair, furnace repair, heat pump and system replacement searches in your area. Free audit.",
       url: `${SITE_URL}/industries/hvac-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,
       },
-      serviceType: "HVAC SEO",
+      serviceType: ["HVAC SEO", "Google Maps SEO", "AI visibility"],
+      audience: { "@type": "BusinessAudience", audienceType: "HVAC companies" },
     },
     faqSchema(FAQ),
   ],

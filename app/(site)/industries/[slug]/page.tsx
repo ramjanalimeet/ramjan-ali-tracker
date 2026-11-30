@@ -11,6 +11,7 @@ import { getDeep } from "@/lib/industries/deep-all";
 import { fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
+import { industrySeo } from "@/lib/industry-seo";
 
 // Only the industries in lib/industries exist; anything else is a 404.
 export const dynamicParams = false;
@@ -24,7 +25,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ind = getIndustry((await params).slug);
   if (!ind) return {};
-  return pageMeta({ title: ind.title, description: ind.description, path: `/industries/${ind.slug}` });
+  const seo = industrySeo(ind);
+  return pageMeta({ ...seo, path: `/industries/${ind.slug}` });
 }
 
 const GENERAL_INCLUDED = [
@@ -72,6 +74,7 @@ export default async function IndustryPage({ params }: Props) {
   const related = ALL_INDUSTRIES.filter((i) => i.category === ind.category && i.slug !== ind.slug);
   const business = `Your ${ind.short} Co.`;
   const deep = getDeep(ind.slug);
+  const seo = industrySeo(ind);
 
   const schema = {
     "@context": "https://schema.org",
@@ -80,8 +83,8 @@ export default async function IndustryPage({ params }: Props) {
         "@type": "WebPage",
         "@id": `${url}#webpage`,
         url,
-        name: ind.title,
-        description: ind.description,
+        name: seo.title,
+        description: seo.description,
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#business` },
         mainEntity: { "@id": `${url}#service` },
@@ -97,11 +100,12 @@ export default async function IndustryPage({ params }: Props) {
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: `${ind.short} SEO`,
-        serviceType: `Local SEO and AI search visibility for ${ind.name.toLowerCase()}`,
-        description: ind.description,
+        name: `Local SEO and AI visibility for ${lower(ind.name)}`,
+        serviceType: ["Local SEO", "Google Maps SEO", "AI visibility"],
+        description: seo.description,
         url,
         provider: { "@id": `${SITE_URL}/#business` },
+        audience: { "@type": "BusinessAudience", audienceType: ind.name },
       },
       faqSchema(faq),
     ],
@@ -125,13 +129,14 @@ export default async function IndustryPage({ params }: Props) {
           </nav>
           <div className="phero-grid">
             <div>
-              <span className="eyebrow">Industries · {ind.name}</span>
+              <span className="eyebrow">Local SEO &amp; AI visibility · {ind.name}</span>
               <h1>
-                {ind.h1[0]}
-                <span className="hl">{ind.h1[1]}</span>
-                {ind.h1[2]}
+                Local SEO &amp; AI visibility for <span className="hl">{lower(ind.name)}</span>.
               </h1>
-              <p className="lead">{ind.lead}</p>
+              <p className="lead">
+                I help {lower(ind.name)} improve Google Maps rankings, earn qualified local leads and get recommended
+                in AI search. {ind.lead}
+              </p>
               <div className="cta-row">
                 <MainCta />
               </div>
@@ -145,7 +150,7 @@ export default async function IndustryPage({ params }: Props) {
                 </li>
                 <li>
                   <b>Focus</b>
-                  <span>Google Maps, local search and AI answers</span>
+                  <span>Local SEO, Google Maps SEO and AI visibility</span>
                 </li>
                 <li>
                   <b>Price</b>

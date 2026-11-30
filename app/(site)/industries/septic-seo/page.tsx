@@ -9,9 +9,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Septic SEO | Local SEO for Septic Companies | Ramjan Ali Akash",
+  title: "Septic Local SEO & AI Visibility Services",
   description:
-    "Local SEO for septic companies: rank for septic pumping, inspection, repair and installation searches across your rural service area. Free audit.",
+    "Local SEO and AI visibility for septic companies. Improve Google Maps rankings for pumping, inspections, repairs and installations in your service area.",
   path: "/industries/septic-seo",
 });
 
@@ -87,14 +87,15 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/industries/septic-seo#service`,
-      name: "Septic SEO",
+      name: "Local SEO and AI visibility for septic companies",
       description:
         "Local SEO for septic companies: rank for septic pumping, inspection, repair and installation searches across your rural service area. Free audit.",
       url: `${SITE_URL}/industries/septic-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,
       },
-      serviceType: "Septic SEO",
+      serviceType: ["Septic SEO", "Google Maps SEO", "AI visibility"],
+      audience: { "@type": "BusinessAudience", audienceType: "Septic companies" },
     },
     faqSchema(FAQ),
   ],

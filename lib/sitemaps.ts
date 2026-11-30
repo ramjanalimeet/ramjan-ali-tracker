@@ -10,6 +10,7 @@ import { SITE_URL } from "./site";
 
 /** Bump when site-wide page content changes. */
 const SITE_UPDATED = "2026-11-28";
+const INDUSTRY_UPDATED = "2026-12-01";
 const LOCATION_UPDATED = "2026-12-01";
 
 type Entry = { path: string; lastmod: string; images?: string[] };
@@ -39,7 +40,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
     { path: "/seo-services", lastmod: SITE_UPDATED },
     ...ALL_SERVICES.map((s) => ({ path: s.href, lastmod: SITE_UPDATED })),
   ],
-  industry: () => ALL_INDUSTRIES.map((i) => ({ path: `/industries/${i.slug}`, lastmod: SITE_UPDATED })),
+  industry: () => ALL_INDUSTRIES.map((i) => ({ path: `/industries/${i.slug}`, lastmod: INDUSTRY_UPDATED })),
   location: () => [
     ...CITIES.map((c) => ({ path: `/locations/${c.slug}`, lastmod: LOCATION_UPDATED })),
     ...GLOBAL_COUNTRIES.flatMap((country) => [

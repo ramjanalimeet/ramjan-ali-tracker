@@ -6,8 +6,8 @@ import { ALL_INDUSTRIES, ALSO_SERVED, CATEGORIES, TRADE_COUNT } from "@/lib/indu
 import { SITE_URL, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
-const TITLE = "Industries | Local SEO & AI Search for Local Businesses";
-const DESCRIPTION = `Local SEO and AI visibility for ${TRADE_COUNT} local business niches, from home services to dental, legal, automotive, hospitality and personal care.`;
+const TITLE = "Local SEO & AI Visibility by Industry";
+const DESCRIPTION = `Local SEO and AI visibility for ${TRADE_COUNT} local business industries. Improve Google Maps rankings, qualified leads and recommendations in AI search.`;
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/industries" });
 
@@ -39,6 +39,16 @@ const SCHEMA = {
         url: `${SITE_URL}/industries/${i.slug}`,
       })),
     },
+    {
+      "@type": "Service",
+      "@id": `${SITE_URL}/industries#service`,
+      name: "Local SEO and AI visibility for local businesses",
+      serviceType: ["Local SEO", "Google Maps SEO", "AI visibility"],
+      description: DESCRIPTION,
+      url: `${SITE_URL}/industries`,
+      provider: { "@id": `${SITE_URL}/#business` },
+      audience: { "@type": "BusinessAudience", audienceType: "Local businesses" },
+    },
   ],
 };
 
@@ -58,14 +68,13 @@ export default function IndustriesPage() {
           </nav>
           <div className="phero-grid globe-grid">
             <div>
-              <span className="eyebrow">Industries</span>
+              <span className="eyebrow">Local business industries</span>
               <h1>
-                Built for <span className="hl">{TRADE_COUNT} local business</span> niches.
+                Local SEO &amp; AI visibility for <span className="hl">local business industries</span>.
               </h1>
               <p className="lead">
-                Every local business is chosen differently. Roofers chase storms, dentists build patient trust and
-                restaurants win on menus, reviews and convenience. Pick your niche to see how I get it found on Google,
-                Google Maps and in AI search.
+                I help local businesses improve Google Maps rankings, win qualified local leads and earn recommendations
+                in AI search. Choose your industry to see a strategy built around how its customers actually search.
               </p>
               <div className="cta-row">
                 <MainCta />

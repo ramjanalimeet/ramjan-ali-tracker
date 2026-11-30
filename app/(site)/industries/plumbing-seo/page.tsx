@@ -9,9 +9,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Plumbing SEO | Local SEO for Plumbers | Ramjan Ali Akash",
+  title: "Plumbing Local SEO & AI Visibility Services",
   description:
-    "Local SEO for plumbing companies: rank in Google Maps for emergency plumber, water heater, drain and sewer searches in your service area. Free audit.",
+    "Local SEO and AI visibility for plumbing companies. Improve Google Maps rankings for emergency plumbing, drains, water heaters and sewer services.",
   path: "/industries/plumbing-seo",
 });
 
@@ -87,14 +87,15 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/industries/plumbing-seo#service`,
-      name: "Plumbing SEO",
+      name: "Local SEO and AI visibility for plumbing companies",
       description:
         "Local SEO for plumbing companies: rank in Google Maps for emergency plumber, water heater, drain and sewer searches in your service area. Free audit.",
       url: `${SITE_URL}/industries/plumbing-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,
       },
-      serviceType: "Plumbing SEO",
+      serviceType: ["Plumbing SEO", "Google Maps SEO", "AI visibility"],
+      audience: { "@type": "BusinessAudience", audienceType: "Plumbing companies" },
     },
     faqSchema(FAQ),
   ],

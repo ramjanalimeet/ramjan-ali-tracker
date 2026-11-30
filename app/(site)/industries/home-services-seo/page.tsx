@@ -10,9 +10,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Home Services SEO for Contractors | Ramjan Ali Akash",
+  title: "Home Services Local SEO & AI Visibility",
   description:
-    "Local SEO for home service businesses: electricians, garage door, pest control, landscaping, pool, cleaning and more. Rank in Google Maps. Free audit.",
+    "Local SEO and AI visibility for home service businesses. Improve Google Maps rankings and qualified leads for contractors and service companies.",
   path: "/industries/home-services-seo",
 });
 
@@ -88,14 +88,15 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/industries/home-services-seo#service`,
-      name: "Home Services SEO",
+      name: "Local SEO and AI visibility for home service businesses",
       description:
         "Local SEO for home service businesses: electricians, garage door, pest control, landscaping, pool, cleaning and more. Rank in Google Maps. Free audit.",
       url: `${SITE_URL}/industries/home-services-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,
       },
-      serviceType: "Home Services SEO",
+      serviceType: ["Home Services SEO", "Google Maps SEO", "AI visibility"],
+      audience: { "@type": "BusinessAudience", audienceType: "Home service businesses" },
     },
     faqSchema(FAQ),
   ],

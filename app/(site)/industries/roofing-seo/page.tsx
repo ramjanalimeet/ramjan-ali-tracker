@@ -9,9 +9,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Roofing SEO for Roofing Contractors | Ramjan Ali Akash",
+  title: "Roofing Local SEO & AI Visibility Services",
   description:
-    "Local SEO for roofing companies: rank in the Google map pack for roof repair, roof replacement and storm damage searches in your service area. Free audit.",
+    "Local SEO and AI visibility for roofing companies. Improve Google Maps rankings for roof repair, replacement and storm damage searches.",
   path: "/industries/roofing-seo",
 });
 
@@ -87,14 +87,15 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/industries/roofing-seo#service`,
-      name: "Roofing SEO",
+      name: "Local SEO and AI visibility for roofing companies",
       description:
         "Local SEO for roofing companies: rank in the Google map pack for roof repair, roof replacement and storm damage searches in your service area. Free audit.",
       url: `${SITE_URL}/industries/roofing-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,
       },
-      serviceType: "Roofing SEO",
+      serviceType: ["Roofing SEO", "Google Maps SEO", "AI visibility"],
+      audience: { "@type": "BusinessAudience", audienceType: "Roofing companies" },
     },
     faqSchema(FAQ),
   ],
