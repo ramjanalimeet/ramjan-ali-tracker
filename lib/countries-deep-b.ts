@@ -384,6 +384,45 @@ export const COUNTRY_DEEP_B: Record<string, CountryDeep> = {
     ],
   },
 
+  bangladesh: {
+    overview: [
+      "Google Search and Google Maps are the main discovery channels for local businesses in Bangladesh, while Facebook pages and community groups strongly influence recommendations. Most searches happen on mobile, and customers often move quickly from a map listing or website to a phone call, Messenger or WhatsApp conversation.",
+      "Search intent is highly local. Customers use city, neighbourhood, road and landmark names such as Dhanmondi, Uttara, Agrabad or Zindabazar, and the same service may be searched in Bangla, English or Banglish. Useful pages reflect the language customers actually use and prove that the business serves a real area instead of repeating place names.",
+    ],
+    directories: [
+      { name: "Google Business Profile", why: "The core source for Maps visibility, directions, calls, hours, reviews and verified business details." },
+      { name: "Facebook", why: "Pages, reviews and local community groups are major discovery and recommendation channels in Bangladesh." },
+      { name: "Bikroy", why: "A widely used Bangladeshi marketplace where customers discover automotive, property and local service providers." },
+      { name: "Doctorola", why: "A useful discovery and appointment platform for doctors, clinics and healthcare services." },
+      { name: "Foodpanda", why: "An important local discovery, menu and delivery channel for restaurants and food businesses." },
+      { name: "LinkedIn", why: "Supports entity trust for professional, technology, legal, financial and business-to-business services." },
+    ],
+    language:
+      "Use Bangla and English according to customer demand, with separate, useful versions for important pages rather than mixing translations in one paragraph. Research Banglish spellings because customers may type a Bangla service in Latin characters. Write addresses with the house or holding number, road, area, city and postcode where available, and include a recognised nearby landmark when it helps. Use the same phone format everywhere, preferably +880 followed by the number without the leading zero.",
+    rules:
+      "Collect only the customer information needed for enquiries and explain how it will be used in a clear privacy notice. Obtain consent before sending promotional email, SMS or messaging campaigns. Reviews must come from genuine customers; do not buy reviews, create fake profiles or offer undisclosed incentives. Healthcare, financial, legal and other regulated businesses should check the current advertising requirements of their relevant Bangladeshi authority before publishing claims, prices or testimonials.",
+    tips: [
+      "Optimise the Google Business Profile with the correct primary category, complete services, current hours and photos from the real premises or completed work.",
+      "Use neighbourhoods, thana or upazila names only where the business genuinely operates, and support each target with local evidence and directions.",
+      "Research Bangla, English and common Banglish query variants, then map each search intent to one page to prevent keyword cannibalisation.",
+      "Make calls and messaging easy on mobile, keep pages fast on slower connections and show prices or consultation steps clearly when practical.",
+    ],
+    faqs: [
+      {
+        q: "Should a Bangladesh business website use Bangla or English for local SEO?",
+        a: "Use the language your customers use. Many businesses need English and Bangla pages, while some searches also use Banglish spellings. Each important language version should be useful on its own and connected with correct hreflang tags.",
+      },
+      {
+        q: "Can one Google Business Profile rank across Bangladesh?",
+        a: "No. Map visibility depends heavily on the verified location and the searcher's distance. Focus first on the areas closest to the real location, then use useful organic pages for additional places the business genuinely serves.",
+      },
+      {
+        q: "Which local businesses benefit most from SEO in Bangladesh?",
+        a: "Clinics, diagnostic centres, dentists, restaurants, education providers, property and automotive businesses, legal and professional firms, beauty services and home-service companies can all benefit when customers search within a defined area.",
+      },
+    ],
+  },
+
   australia: {
     overview: [
       "Google is the dominant search engine in Australia, and Google Maps is where most people find tradies, clinics, lawyers and cafes. Apple Maps matters for the many iPhone users, and Bing feeds some desktop and assistant results. Mobile search is common, but phone calls and quote forms are still the main ways customers make enquiries.",

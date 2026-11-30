@@ -259,6 +259,15 @@ const BASE_COUNTRIES: GlobalCountry[] = [
     cities: ["Central", "Wan Chai", "Causeway Bay", "Tsim Sha Tsui", "Mong Kok", "Kowloon City", "Sha Tin", "Tsuen Wan", "Tuen Mun", "Yuen Long"],
   },
   {
+    slug: "bangladesh",
+    name: "Bangladesh",
+    region: "Asia",
+    market: "Bangla and English searches, neighbourhood-level intent and mobile-first discovery shape how customers compare nearby businesses.",
+    platforms: ["Google Business Profile", "Google Maps", "Facebook", "Bikroy"],
+    sectors: ["healthcare", "education", "restaurants", "professional services"],
+    cities: [],
+  },
+  {
     slug: "australia",
     name: "Australia",
     region: "Oceania",
