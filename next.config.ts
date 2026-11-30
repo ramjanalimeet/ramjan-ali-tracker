@@ -1,6 +1,4 @@
 import type { NextConfig } from "next";
-import { RETIRED_CITY_SLUGS } from "./lib/cities";
-import { RETIRED_GLOBAL_CITY_PATHS } from "./lib/global-locations";
 import { ALSO_SERVED } from "./lib/industries";
 
 const SECURITY_HEADERS = [
@@ -53,14 +51,6 @@ const nextConfig: NextConfig = {
       ...ALSO_SERVED.map((i) => ({ source: `/industries/${i.slug}`, destination: "/industries", permanent: true })),
       // Industry pages moved from /local-seo/<slug> to /industries/<slug>.
       { source: "/local-seo/:slug", destination: "/industries/:slug", permanent: true },
-      // City pages outside the US market.
-      ...RETIRED_CITY_SLUGS.map((slug) => ({ source: `/locations/${slug}`, destination: "/locations", permanent: true })),
-      // Retired international city/district targets consolidate into their country hub.
-      ...RETIRED_GLOBAL_CITY_PATHS.map(({ country, city }) => ({
-        source: `/locations/countries/${country}/${city}`,
-        destination: `/locations/countries/${country}`,
-        permanent: true,
-      })),
     ];
   },
 };

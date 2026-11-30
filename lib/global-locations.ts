@@ -410,35 +410,46 @@ export const slugifyPlace = (value: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 
-/**
- * City targets retired after the location inventory review. Country hubs stay
- * available, while these overly granular or inconsistent city/district pages
- * permanently redirect to their country hub.
- */
-export const REMOVED_GLOBAL_CITIES: Record<string, string[]> = {
-  luxembourg: [
-    "Esch-sur-Alzette", "Differdange", "Dudelange", "Ettelbruck", "Diekirch", "Wiltz", "Echternach",
-    "Rumelange", "Grevenmacher",
+/** Lean set of commercially useful, English-friendly city targets. Country
+ * hubs remain available for every market, even when no city page is retained. */
+export const KEPT_GLOBAL_CITIES: Record<string, string[]> = {
+  "united-states": [
+    "New York City", "Los Angeles", "Chicago", "Houston", "Phoenix", "Philadelphia", "San Antonio", "San Diego",
+    "Dallas", "Austin", "Jacksonville", "Fort Worth", "San Jose", "Columbus", "Charlotte", "Seattle", "Denver",
+    "Washington DC", "Boston", "Atlanta",
   ],
-  malta: ["Birkirkara", "Mosta", "Qormi", "Rabat", "Mellieħa", "Victoria", "Żabbar"],
-  qatar: ["Al Khor", "Umm Salal", "Dukhan", "Mesaieed", "Al Shamal", "Al Daayen"],
-  bahrain: ["Hamad Town", "A'ali", "Isa Town", "Sitra", "Budaiya", "Jidhafs", "Zallaq"],
-  "united-arab-emirates": [
-    "Madinat Zayed", "Ruwais", "Dibba Al-Fujairah", "Hatta", "Al Dhaid", "Umm Al Quwain", "Khor Fakkan",
-    "Kalba",
+  canada: [
+    "Toronto", "Montreal", "Vancouver", "Calgary", "Edmonton", "Ottawa", "Winnipeg", "Quebec City", "Hamilton",
+    "Halifax", "Mississauga", "Brampton", "Surrey", "Laval", "London",
   ],
-  singapore: [
-    "Central Area", "Tampines", "Jurong East", "Woodlands", "Punggol", "Bedok", "Ang Mo Kio", "Clementi",
-    "Toa Payoh", "Bukit Timah",
+  "united-kingdom": [
+    "London", "Birmingham", "Manchester", "Leeds", "Glasgow", "Liverpool", "Bristol", "Edinburgh", "Sheffield",
+    "Nottingham", "Leicester", "Cardiff", "Belfast", "Newcastle upon Tyne", "Cambridge",
   ],
-  "hong-kong": [
-    "Central", "Wan Chai", "Causeway Bay", "Tsim Sha Tsui", "Mong Kok", "Kowloon City", "Sha Tin",
-    "Tsuen Wan", "Tuen Mun", "Yuen Long",
-  ],
+  ireland: ["Dublin", "Cork", "Galway", "Limerick", "Waterford"],
+  malta: ["Valletta", "Sliema", "St. Julian's"],
+  netherlands: ["Amsterdam", "Rotterdam", "The Hague", "Utrecht", "Eindhoven", "Groningen"],
+  sweden: ["Stockholm", "Gothenburg", "Malmö", "Uppsala", "Lund"],
+  denmark: ["Copenhagen", "Aarhus", "Odense", "Aalborg"],
+  norway: ["Oslo", "Bergen", "Trondheim", "Stavanger"],
+  finland: ["Helsinki", "Espoo", "Tampere", "Turku"],
+  luxembourg: ["Luxembourg City"],
+  switzerland: ["Zurich", "Geneva", "Basel", "Lausanne", "Bern"],
+  belgium: ["Brussels", "Antwerp", "Ghent", "Bruges", "Leuven"],
+  germany: ["Berlin", "Munich", "Hamburg", "Frankfurt", "Cologne"],
+  austria: ["Vienna", "Salzburg", "Innsbruck"],
+  portugal: ["Lisbon", "Porto", "Faro", "Funchal", "Cascais"],
+  spain: ["Madrid", "Barcelona", "Málaga", "Alicante", "Palma"],
+  france: ["Paris", "Nice", "Lyon", "Bordeaux"],
+  italy: ["Rome", "Milan", "Florence", "Bologna"],
+  "united-arab-emirates": ["Dubai", "Abu Dhabi", "Sharjah", "Al Ain", "Ajman"],
+  australia: ["Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Gold Coast", "Canberra", "Newcastle", "Wollongong", "Geelong"],
+  "new-zealand": ["Auckland", "Christchurch", "Wellington", "Hamilton", "Tauranga"],
+  "south-africa": ["Johannesburg", "Cape Town", "Durban", "Pretoria", "Gqeberha"],
 };
 
-const removedCityKeys = new Set(
-  Object.entries(REMOVED_GLOBAL_CITIES).flatMap(([country, cities]) =>
+const keptCityKeys = new Set(
+  Object.entries(KEPT_GLOBAL_CITIES).flatMap(([country, cities]) =>
     cities.map((city) => `${country}/${slugifyPlace(city)}`),
   ),
 );
@@ -446,13 +457,9 @@ const removedCityKeys = new Set(
 export const GLOBAL_COUNTRIES: GlobalCountry[] = BASE_COUNTRIES.map((country) => ({
   ...country,
   cities: [...country.cities, ...(CITY_EXPANSIONS[country.slug] ?? [])].filter(
-    (city) => !removedCityKeys.has(`${country.slug}/${slugifyPlace(city)}`),
+    (city) => keptCityKeys.has(`${country.slug}/${slugifyPlace(city)}`),
   ),
 }));
-
-export const RETIRED_GLOBAL_CITY_PATHS = Object.entries(REMOVED_GLOBAL_CITIES).flatMap(([country, cities]) =>
-  cities.map((city) => ({ country, city: slugifyPlace(city) })),
-);
 
 export const GLOBAL_CITY_COUNT = GLOBAL_COUNTRIES.reduce((sum, country) => sum + country.cities.length, 0);
 export const getGlobalCountry = (slug: string) => GLOBAL_COUNTRIES.find((country) => country.slug === slug);
