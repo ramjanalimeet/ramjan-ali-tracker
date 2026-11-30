@@ -30,7 +30,7 @@ const titleFor = (name: string) => {
 };
 
 const descriptionFor = (name: string) =>
-  fit(`Local SEO and AI visibility specialist for local businesses in ${name}. Improve Google Maps rankings, local enquiries and visibility in AI recommendations.`);
+  fit(`Local SEO and AI visibility specialist for local businesses in ${name}. Improve Google Maps rankings, local leads and AI recommendations.`);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = getGlobalCountry((await params).country);

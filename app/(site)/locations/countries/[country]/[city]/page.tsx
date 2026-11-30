@@ -33,10 +33,11 @@ const titleFor = (city: string, country: string) => {
   return shorter.length <= 60 ? shorter : `Local SEO in ${city}, ${country}`;
 };
 
-const fallbackDescription = (city: string, country: string) =>
-  fit(
-    `Local SEO and AI visibility specialist for local businesses in ${city}, ${country}. Improve Google Maps rankings, enquiries and AI recommendations.`,
-  );
+const fallbackDescription = (city: string, country: string) => {
+  const positioned = `Local SEO and AI visibility specialist for local businesses in ${city}, ${country}. Improve Google Maps rankings, local leads and AI recommendations.`;
+  if (positioned.length <= 158) return positioned;
+  return fit(`Local SEO and AI visibility services in ${city}, ${country}. Improve Google Maps rankings, local leads and AI recommendations.`);
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { country: countrySlug, city: citySlug } = await params;
