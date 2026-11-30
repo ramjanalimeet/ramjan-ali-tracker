@@ -10,6 +10,7 @@ import { SITE_URL } from "./site";
 
 /** Bump when site-wide page content changes. */
 const SITE_UPDATED = "2026-11-28";
+const LOCATION_UPDATED = "2026-12-01";
 
 type Entry = { path: string; lastmod: string; images?: string[] };
 export type SitemapName = "page" | "service" | "industry" | "location" | "post" | "case-study";
@@ -23,7 +24,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       { path: "/about", images: [PORTRAIT] },
       { path: "/pricing" },
       { path: "/industries" },
-      { path: "/locations" },
+      { path: "/locations", lastmod: LOCATION_UPDATED },
       { path: "/case-studies" },
       { path: "/blog" },
       { path: "/privacy-policy" },
@@ -33,19 +34,19 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       { path: "/disclaimer" },
       { path: "/editorial-policy" },
       { path: "/accessibility" },
-    ].map((e) => ({ ...e, lastmod: SITE_UPDATED })),
+    ].map((e): Entry => ({ ...e, lastmod: e.path === "/locations" ? LOCATION_UPDATED : SITE_UPDATED })),
   service: () => [
     { path: "/seo-services", lastmod: SITE_UPDATED },
     ...ALL_SERVICES.map((s) => ({ path: s.href, lastmod: SITE_UPDATED })),
   ],
   industry: () => ALL_INDUSTRIES.map((i) => ({ path: `/industries/${i.slug}`, lastmod: SITE_UPDATED })),
   location: () => [
-    ...CITIES.map((c) => ({ path: `/locations/${c.slug}`, lastmod: SITE_UPDATED })),
+    ...CITIES.map((c) => ({ path: `/locations/${c.slug}`, lastmod: LOCATION_UPDATED })),
     ...GLOBAL_COUNTRIES.flatMap((country) => [
-      { path: `/locations/countries/${country.slug}`, lastmod: SITE_UPDATED },
+      { path: `/locations/countries/${country.slug}`, lastmod: LOCATION_UPDATED },
       ...country.cities.map((city) => ({
         path: `/locations/countries/${country.slug}/${slugifyPlace(city)}`,
-        lastmod: SITE_UPDATED,
+        lastmod: LOCATION_UPDATED,
       })),
     ]),
   ],

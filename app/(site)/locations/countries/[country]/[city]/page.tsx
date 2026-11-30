@@ -27,13 +27,15 @@ const fit = (text: string, limit = 158) => {
 };
 
 const titleFor = (city: string, country: string) => {
-  const full = `Local SEO Services in ${city}, ${country} | Ramjan Ali Akash`;
-  return full.length <= 65 ? full : `Local SEO in ${city}, ${country}`;
+  const full = `Local SEO & AI Visibility in ${city}, ${country}`;
+  if (full.length <= 60) return full;
+  const shorter = `Local SEO Services in ${city} | AI Visibility`;
+  return shorter.length <= 60 ? shorter : `Local SEO in ${city}, ${country}`;
 };
 
 const fallbackDescription = (city: string, country: string) =>
   fit(
-    `Local SEO and AI visibility services in ${city}, ${country}. Improve Maps rankings, organic discovery and qualified enquiries for local businesses.`,
+    `Local SEO and AI visibility specialist for local businesses in ${city}, ${country}. Improve Google Maps rankings, enquiries and AI recommendations.`,
   );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -41,10 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const match = getGlobalCity(countrySlug, citySlug);
   if (!match) return {};
   const { country, city } = match;
-  const guide = getCityGuide(country.slug, citySlug);
   return pageMeta({
     title: titleFor(city, country.name),
-    description: guide ? fit(guide.summary) : fallbackDescription(city, country.name),
+    description: fallbackDescription(city, country.name),
     path: `/locations/countries/${country.slug}/${citySlug}`,
   });
 }
@@ -57,7 +58,7 @@ export default async function GlobalCityPage({ params }: Props) {
   const guide = getCityGuide(country.slug, citySlug);
   const url = `${SITE_URL}/locations/countries/${country.slug}/${citySlug}`;
   const title = titleFor(city, country.name);
-  const description = guide ? fit(guide.summary) : fallbackDescription(city, country.name);
+  const description = fallbackDescription(city, country.name);
   const sectors =
     guide?.sectors ?? [...country.sectors.slice(index % country.sectors.length), ...country.sectors].slice(0, 3);
   const queries = guide?.queries ?? [`${sectors[0]} ${city}`, `${sectors[1]} near me`, `${sectors[2]} ${city}`];
@@ -100,8 +101,8 @@ export default async function GlobalCityPage({ params }: Props) {
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: `Local SEO in ${city}, ${country.name}`,
-        serviceType: "Local SEO and AI visibility",
+        name: `Local SEO and AI visibility services in ${city}, ${country.name}`,
+        serviceType: ["Local SEO", "AI visibility", "Google Maps SEO"],
         description,
         url,
         provider: { "@id": `${SITE_URL}/#business` },
@@ -132,10 +133,11 @@ export default async function GlobalCityPage({ params }: Props) {
           <div className="phero-grid">
             <div>
               <span className="eyebrow">{country.region} · {country.name}</span>
-              <h1>Local SEO in <span className="hl">{city}, {country.name}</span>.</h1>
+              <h1>Local SEO &amp; AI visibility in <span className="hl">{city}, {country.name}</span>.</h1>
               <p className="lead">
                 {guide?.lead ??
-                  `Win more nearby searches in ${city} with a clearer Google Business Profile, locally relevant pages, trusted reviews and consistent business information across the web.`}
+                  `Win more nearby searches in ${city} with a clearer Google Business Profile, locally relevant pages, trusted reviews and consistent business information across the web.`}{" "}
+                I help local businesses turn that visibility into more qualified calls, bookings and visits.
               </p>
               <div className="cta-row"><MainCta /></div>
             </div>
@@ -143,6 +145,7 @@ export default async function GlobalCityPage({ params }: Props) {
               <h2>{city} at a glance</h2>
               <ul>
                 <li><b>Country</b><span>{country.name}</span></li>
+                <li><b>Services</b><span>Local SEO, Google Maps SEO, AI visibility</span></li>
                 {guide && <li><b>Key areas</b><span>{guide.areas.slice(0, 3).map((a) => a.name).join(", ")}</span></li>}
                 {guide && <li><b>Nearby</b><span>{guide.nearby.slice(0, 3).join(", ")}</span></li>}
                 <li><b>Most competitive</b><span>{sectors.join(", ")}</span></li>
@@ -287,7 +290,7 @@ export default async function GlobalCityPage({ params }: Props) {
           <div className="sec-head rv">
             <div>
               <span className="eyebrow">What I do</span>
-              <h2>The work behind your {city} campaign.</h2>
+              <h2>Local SEO services for businesses in {city}.</h2>
             </div>
             <p>Every task supports local relevance, trust, prominence or conversion for the real {city} location.</p>
           </div>

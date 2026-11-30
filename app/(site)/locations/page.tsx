@@ -11,9 +11,9 @@ import { MainCta } from "@/components/MainCta";
 
 const REGIONS = ["North America", "Europe", "Asia", "Oceania", "Africa", "South America"] as const;
 
-const TITLE = "Locations | Local SEO & AI Search for Local Businesses";
+const TITLE = "Local SEO & AI Visibility Services by Location";
 const DESCRIPTION =
-  "Local SEO and AI visibility for local businesses, with market-specific strategies tailored to each business, city and customer base.";
+  "Local SEO and AI visibility specialist for local businesses. Improve Google Maps rankings, local enquiries and visibility in AI recommendations.";
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/locations" });
 
@@ -62,7 +62,8 @@ const SCHEMA = {
     {
       "@type": "Service",
       "@id": `${SITE_URL}/locations#service`,
-      name: "Local SEO & AI Search Visibility",
+      name: "Local SEO and AI visibility for local businesses",
+      serviceType: ["Local SEO", "AI visibility", "Google Maps SEO"],
       description: DESCRIPTION,
       url: `${SITE_URL}/locations`,
       provider: { "@id": `${SITE_URL}/#business` },
@@ -89,12 +90,12 @@ export default function LocationsPage() {
             <div>
               <span className="eyebrow">Locations</span>
               <h1>
-                Local SEO, <span className="hl">wherever you work</span>.
+                Local SEO &amp; AI visibility <span className="hl">for local businesses</span>.
               </h1>
               <p className="lead">
-                A homeowner with a burst pipe searches the same way in Dallas, Toronto, Manchester or Sydney: they check
-                Google, look at the map, maybe ask an AI tool, and call one of the first names they see. I help local
-                businesses become that name in the markets they serve.
+                I help local businesses improve Google Maps rankings, organic local visibility and the accuracy of their
+                recommendations in AI search. Every strategy is matched to the real locations, services and customers the
+                business serves.
               </p>
               <div className="cta-row">
                 <MainCta />

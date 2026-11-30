@@ -19,18 +19,25 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ country: string }> };
 
-const descriptionFor = (name: string, hasCities: boolean) =>
-  hasCities
-    ? `Local SEO and AI visibility services in ${name}. Explore city strategies for Maps, organic discovery, enquiries and AI recommendations.`
-    : `Local SEO and AI visibility services in ${name}. Improve Maps visibility, organic discovery, enquiries and AI recommendations.`;
+const fit = (text: string, limit = 158) => {
+  if (text.length <= limit) return text;
+  return `${text.slice(0, limit - 1).replace(/\s+\S*$/, "").replace(/,$/, "")}.`;
+};
+
+const titleFor = (name: string) => {
+  const title = `Local SEO & AI Visibility Services in ${name}`;
+  return title.length <= 60 ? title : `Local SEO & AI Visibility in ${name}`;
+};
+
+const descriptionFor = (name: string) =>
+  fit(`Local SEO and AI visibility specialist for local businesses in ${name}. Improve Google Maps rankings, local enquiries and visibility in AI recommendations.`);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = getGlobalCountry((await params).country);
   if (!country) return {};
-  const hasCities = country.cities.length > 0;
   return pageMeta({
-    title: hasCities ? `Local SEO Services in ${country.name} | City Guides` : `Local SEO Services in ${country.name}`,
-    description: descriptionFor(country.name, hasCities),
+    title: titleFor(country.name),
+    description: descriptionFor(country.name),
     path: `/locations/countries/${country.slug}`,
   });
 }
@@ -41,7 +48,8 @@ export default async function CountryLocationPage({ params }: Props) {
 
   const hasCities = country.cities.length > 0;
   const url = `${SITE_URL}/locations/countries/${country.slug}`;
-  const description = descriptionFor(country.name, hasCities);
+  const title = titleFor(country.name);
+  const description = descriptionFor(country.name);
   const deep = COUNTRY_DEEP[country.slug];
   const faqs: FaqItem[] = [
     ...(deep?.faqs ?? []),
@@ -74,10 +82,11 @@ export default async function CountryLocationPage({ params }: Props) {
         "@type": "CollectionPage",
         "@id": `${url}#webpage`,
         url,
-        name: `Local SEO in ${country.name}`,
+        name: title,
         description,
         isPartOf: { "@id": `${SITE_URL}/#website` },
         about: { "@id": `${SITE_URL}/#business` },
+        mainEntity: { "@id": `${url}#service` },
       },
       {
         "@type": "BreadcrumbList",
@@ -86,6 +95,16 @@ export default async function CountryLocationPage({ params }: Props) {
           { "@type": "ListItem", position: 2, name: "Locations", item: `${SITE_URL}/locations` },
           { "@type": "ListItem", position: 3, name: country.name, item: url },
         ],
+      },
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: `Local SEO and AI visibility services in ${country.name}`,
+        serviceType: ["Local SEO", "AI visibility", "Google Maps SEO"],
+        description,
+        url,
+        provider: { "@id": `${SITE_URL}/#business` },
+        areaServed: { "@type": "Country", name: country.name },
       },
       faqSchema(faqs),
     ],
@@ -106,9 +125,10 @@ export default async function CountryLocationPage({ params }: Props) {
           <div className="phero-grid">
             <div>
               <span className="eyebrow">{country.region}{hasCities ? ` · ${country.cities.length} city guides` : ""}</span>
-              <h1>Local SEO in <span className="hl">{country.name}</span>.</h1>
+              <h1>Local SEO &amp; AI visibility in <span className="hl">{country.name}</span>.</h1>
               <p className="lead">
-                {hasCities ? "City-specific" : "Market-specific"} local SEO and AI visibility for businesses in {country.name}. {country.market}
+                I help local businesses in {country.name} improve Google Maps rankings, organic local visibility and AI
+                recommendations. {country.market}
               </p>
               <div className="cta-row"><MainCta /></div>
             </div>
@@ -117,6 +137,7 @@ export default async function CountryLocationPage({ params }: Props) {
               <ul>
                 <li><b>Region</b><span>{country.region}</span></li>
                 {hasCities && <li><b>City guides</b><span>{country.cities.length}</span></li>}
+                <li><b>Services</b><span>Local SEO, Google Maps SEO, AI visibility</span></li>
                 <li><b>Key channels</b><span>{country.platforms.slice(0, 3).join(", ")}</span></li>
                 <li><b>Good fit</b><span>{country.sectors.slice(0, 3).join(", ")}</span></li>
               </ul>
@@ -152,7 +173,7 @@ export default async function CountryLocationPage({ params }: Props) {
         <div className="wrap split">
           <div className="body rv">
             <span className="eyebrow">Market approach</span>
-            <h2>Built around how customers search in {country.name}.</h2>
+            <h2>Local SEO services built around how customers search in {country.name}.</h2>
             <p>{country.market}</p>
             <p>
               The starting point is a technically sound site, a complete Google Business Profile and consistent business
@@ -192,7 +213,7 @@ export default async function CountryLocationPage({ params }: Props) {
         <div className="wrap split">
           <div className="body rv">
             <span className="eyebrow">Maps and local discovery</span>
-            <h2>Track visibility city by city in {country.name}.</h2>
+            <h2>{hasCities ? `Track local visibility city by city in ${country.name}.` : `Track local visibility across ${country.name}.`}</h2>
             <p>
               A national average cannot show whether customers can find a business in a specific service area. Campaigns
               use city and neighbourhood rank checks, then connect that coverage with calls, forms and visits.
@@ -231,7 +252,11 @@ export default async function CountryLocationPage({ params }: Props) {
               <span className="eyebrow">Reporting</span>
               <h2>Measure outcomes across {country.name}.</h2>
             </div>
-            <p>Every active city has a defined keyword set, landing-page purpose and conversion view, reducing overlap and making progress easier to judge.</p>
+            <p>
+              {hasCities
+                ? "Every active city has a defined keyword set, landing-page purpose and conversion view, reducing overlap and making progress easier to judge."
+                : `Reporting connects local rankings and AI visibility in ${country.name} with the calls, forms and visits that matter to the business.`}
+            </p>
           </div>
           <div className="loc-metrics">
             <article className="loc-metric rv"><b>Map rankings</b><span>Coverage around each verified location</span></article>
