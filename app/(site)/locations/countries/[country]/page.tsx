@@ -19,15 +19,18 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ country: string }> };
 
-const descriptionFor = (name: string) =>
-  `Local SEO and AI visibility services in ${name}. Explore city strategies for Maps, organic discovery, enquiries and AI recommendations.`;
+const descriptionFor = (name: string, hasCities: boolean) =>
+  hasCities
+    ? `Local SEO and AI visibility services in ${name}. Explore city strategies for Maps, organic discovery, enquiries and AI recommendations.`
+    : `Local SEO and AI visibility services in ${name}. Improve Maps visibility, organic discovery, enquiries and AI recommendations.`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = getGlobalCountry((await params).country);
   if (!country) return {};
+  const hasCities = country.cities.length > 0;
   return pageMeta({
-    title: `Local SEO Services in ${country.name} | City Guides`,
-    description: descriptionFor(country.name),
+    title: hasCities ? `Local SEO Services in ${country.name} | City Guides` : `Local SEO Services in ${country.name}`,
+    description: descriptionFor(country.name, hasCities),
     path: `/locations/countries/${country.slug}`,
   });
 }
@@ -36,8 +39,9 @@ export default async function CountryLocationPage({ params }: Props) {
   const country = getGlobalCountry((await params).country);
   if (!country) notFound();
 
+  const hasCities = country.cities.length > 0;
   const url = `${SITE_URL}/locations/countries/${country.slug}`;
-  const description = descriptionFor(country.name);
+  const description = descriptionFor(country.name, hasCities);
   const deep = COUNTRY_DEEP[country.slug];
   const faqs: FaqItem[] = [
     ...(deep?.faqs ?? []),
@@ -101,10 +105,10 @@ export default async function CountryLocationPage({ params }: Props) {
           </nav>
           <div className="phero-grid">
             <div>
-              <span className="eyebrow">{country.region} · {country.cities.length} city guides</span>
+              <span className="eyebrow">{country.region}{hasCities ? ` · ${country.cities.length} city guides` : ""}</span>
               <h1>Local SEO in <span className="hl">{country.name}</span>.</h1>
               <p className="lead">
-                City-specific local SEO and AI visibility for businesses in {country.name}. {country.market}
+                {hasCities ? "City-specific" : "Market-specific"} local SEO and AI visibility for businesses in {country.name}. {country.market}
               </p>
               <div className="cta-row"><MainCta /></div>
             </div>
@@ -112,7 +116,7 @@ export default async function CountryLocationPage({ params }: Props) {
               <h2>{country.name} at a glance</h2>
               <ul>
                 <li><b>Region</b><span>{country.region}</span></li>
-                <li><b>City guides</b><span>{country.cities.length}</span></li>
+                {hasCities && <li><b>City guides</b><span>{country.cities.length}</span></li>}
                 <li><b>Key channels</b><span>{country.platforms.slice(0, 3).join(", ")}</span></li>
                 <li><b>Good fit</b><span>{country.sectors.slice(0, 3).join(", ")}</span></li>
               </ul>
@@ -121,7 +125,7 @@ export default async function CountryLocationPage({ params }: Props) {
         </div>
       </section>
 
-      {country.cities.length > 0 && (
+      {hasCities && (
         <section className="sec tight alt">
           <div className="wrap">
             <div className="sec-head rv">

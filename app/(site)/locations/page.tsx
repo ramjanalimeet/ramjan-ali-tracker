@@ -185,13 +185,17 @@ export default function LocationsPage() {
                 <span className="muted">{list.length} countries</span>
               </div>
               <p className="muted rv" style={{ margin: "-10px 0 22px", maxWidth: "70ch" }}>
-                Explore market guidance and priority city pages for every country below.
+                Explore country-level market guidance and selected priority city pages where dedicated guides are available.
               </p>
               <div className="ind-grid">
                 {list.map((country) => (
                   <Link className="ind-card rv" href={`/locations/countries/${country.slug}`} key={country.slug}>
                     <b>{country.name}</b>
-                    <small>{country.cities.length} city guides · {country.sectors.slice(0, 2).join(", ")}</small>
+                    <small>
+                      {country.cities.length
+                        ? `${country.cities.length} city guides · ${country.sectors.slice(0, 2).join(", ")}`
+                        : `Country guide · ${country.sectors.slice(0, 2).join(", ")}`}
+                    </small>
                     <span className="arr" aria-hidden="true">
                       →
                     </span>
