@@ -3,14 +3,15 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { SocialIcon } from "@/components/SocialIcon";
-import { SITE_URL, SOCIAL, pageMeta } from "@/lib/site";
+import { PROFILE_IMAGE, SITE_URL, SOCIAL, pageMeta } from "@/lib/site";
+import { PERSON_SCHEMA } from "@/lib/schema";
 import { MainCta } from "@/components/MainCta";
 
 const TITLE = "About Ramjan Ali Akash | Local SEO & AI Search Specialist";
 const DESCRIPTION =
   "Meet Ramjan Ali Akash, a Local SEO and AI visibility specialist who helps local businesses get found on Google, Google Maps and in AI search.";
 
-export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/about" });
+export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/about", image: PROFILE_IMAGE });
 
 const PRINCIPLES = [
   {
@@ -43,24 +44,14 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "AboutPage",
+      "@type": "ProfilePage",
       "@id": `${SITE_URL}/about#webpage`,
       url: `${SITE_URL}/about`,
       name: TITLE,
       description: DESCRIPTION,
       isPartOf: { "@id": `${SITE_URL}/#website` },
-      mainEntity: { "@id": `${SITE_URL}/#person` },
-    },
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: "Ramjan Ali Akash",
-      jobTitle: "Local SEO & AI Search Visibility Specialist",
-      image: `${SITE_URL}/assets/ramjan-ali-akash-portrait.webp`,
-      url: `${SITE_URL}/about`,
-      homeLocation: { "@type": "Place", name: "Dhaka, Bangladesh" },
-      knowsAbout: ["Local SEO", "Google Business Profile", "Generative engine optimization", "AI search visibility"],
-      sameAs: SOCIAL.map((s) => s.href),
+      mainEntity: PERSON_SCHEMA,
+      primaryImageOfPage: { "@id": PERSON_SCHEMA.image["@id"] },
     },
     {
       "@type": "BreadcrumbList",
@@ -102,12 +93,12 @@ export default function AboutPage() {
             </div>
             <div className="about-photo">
               <Image
-                src="/assets/ramjan-ali-akash-portrait.webp"
-                alt="Portrait of Ramjan Ali Akash"
+                src={PROFILE_IMAGE.url}
+                alt={PROFILE_IMAGE.alt}
                 width={400}
                 height={432}
-                sizes="(max-width: 960px) 300px, 380px"
                 priority
+                unoptimized
               />
               <div className="about-social">
                 <span>Follow me</span>

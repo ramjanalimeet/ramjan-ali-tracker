@@ -1,10 +1,7 @@
-import { SITE_URL } from "./site";
+import { PROFILE_IMAGE, SITE_NAME, SITE_URL, SOCIAL } from "./site";
 
 const SOCIAL_PROFILES = [
-  "https://www.youtube.com/@Ramjanali-Akash",
-  "https://www.linkedin.com/in/ramjanalimeet/",
-  "https://www.facebook.com/RamjanaliMeet",
-  "https://www.instagram.com/ramjanali_akash/",
+  ...SOCIAL.map(({ href }) => href),
   "https://www.tiktok.com/@ramjanali_akash",
   "https://x.com/RamjanaliMeet",
 ];
@@ -19,6 +16,31 @@ const EXPERTISE = [
   "Local business marketing",
 ];
 
+const PORTRAIT_SCHEMA = {
+  "@type": "ImageObject",
+  "@id": `${SITE_URL}/#portrait`,
+  url: `${SITE_URL}${PROFILE_IMAGE.url}`,
+  contentUrl: `${SITE_URL}${PROFILE_IMAGE.url}`,
+  width: PROFILE_IMAGE.width,
+  height: PROFILE_IMAGE.height,
+  caption: PROFILE_IMAGE.alt,
+};
+
+export const PERSON_SCHEMA = {
+  "@type": "Person",
+  "@id": `${SITE_URL}/#person`,
+  name: SITE_NAME,
+  alternateName: ["Ramjan Ali", "রমজান আলী আকাশ"],
+  jobTitle: "Local SEO & AI Visibility Specialist",
+  description: "Local SEO and AI visibility specialist based in Dhaka, Bangladesh.",
+  image: PORTRAIT_SCHEMA,
+  url: `${SITE_URL}/about`,
+  homeLocation: { "@type": "Place", name: "Dhaka, Bangladesh" },
+  worksFor: { "@id": `${SITE_URL}/#business` },
+  knowsAbout: EXPERTISE,
+  sameAs: SOCIAL_PROFILES,
+};
+
 /** Site-wide structured data: the business, the person behind it and the website. Rendered on every page by the layout. */
 export const SITE_SCHEMA = {
   "@context": "https://schema.org",
@@ -29,7 +51,7 @@ export const SITE_SCHEMA = {
       name: "Ramjan Ali Akash, Local SEO & AI Visibility for Local Businesses",
       alternateName: "Ramjan Ali",
       url: `${SITE_URL}/`,
-      image: `${SITE_URL}/assets/ramjan-ali-akash-portrait.webp`,
+      image: { "@id": PORTRAIT_SCHEMA["@id"] },
       logo: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/#logo`,
@@ -57,17 +79,7 @@ export const SITE_SCHEMA = {
       sameAs: SOCIAL_PROFILES,
       publishingPrinciples: `${SITE_URL}/editorial-policy`,
     },
-    {
-      "@type": "Person",
-      "@id": `${SITE_URL}/#person`,
-      name: "Ramjan Ali Akash",
-      jobTitle: "Local SEO & AI Visibility Specialist",
-      image: `${SITE_URL}/assets/ramjan-ali-akash-portrait.webp`,
-      url: `${SITE_URL}/about`,
-      worksFor: { "@id": `${SITE_URL}/#business` },
-      knowsAbout: EXPERTISE,
-      sameAs: SOCIAL_PROFILES,
-    },
+    PERSON_SCHEMA,
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,

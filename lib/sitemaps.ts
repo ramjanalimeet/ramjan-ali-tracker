@@ -6,7 +6,7 @@ import { GLOBAL_COUNTRIES, slugifyPlace } from "./global-locations";
 import { ALL_INDUSTRIES } from "./industries";
 import { POSTS } from "./posts";
 import { ALL_SERVICES } from "./services";
-import { SITE_URL } from "./site";
+import { PROFILE_IMAGE, SITE_URL } from "./site";
 
 /** Bump when site-wide page content changes. */
 const SITE_UPDATED = "2026-11-28";
@@ -16,13 +16,14 @@ const LOCATION_UPDATED = "2026-12-01";
 type Entry = { path: string; lastmod: string; images?: string[] };
 export type SitemapName = "page" | "service" | "industry" | "location" | "post" | "case-study";
 
-const PORTRAIT = `${SITE_URL}/assets/ramjan-ali-akash-portrait.webp`;
+const PORTRAIT = `${SITE_URL}${PROFILE_IMAGE.url}`;
+const PROFILE_UPDATED = "2026-12-02";
 
 const SITEMAPS: Record<SitemapName, () => Entry[]> = {
   page: () =>
     [
-      { path: "/", images: [PORTRAIT] },
-      { path: "/about", images: [PORTRAIT] },
+      { path: "/", lastmod: PROFILE_UPDATED, images: [PORTRAIT] },
+      { path: "/about", lastmod: PROFILE_UPDATED, images: [PORTRAIT] },
       { path: "/pricing" },
       { path: "/industries" },
       { path: "/locations", lastmod: LOCATION_UPDATED },
@@ -35,7 +36,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       { path: "/disclaimer" },
       { path: "/editorial-policy" },
       { path: "/accessibility" },
-    ].map((e): Entry => ({ ...e, lastmod: e.path === "/locations" ? LOCATION_UPDATED : SITE_UPDATED })),
+    ].map((e): Entry => ({ ...e, lastmod: e.lastmod ?? (e.path === "/locations" ? LOCATION_UPDATED : SITE_UPDATED) })),
   service: () => [
     { path: "/seo-services", lastmod: SITE_UPDATED },
     ...ALL_SERVICES.map((s) => ({ path: s.href, lastmod: SITE_UPDATED })),

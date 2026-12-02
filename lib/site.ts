@@ -7,6 +7,12 @@ export const BOOKING_URL = "https://cal.com/ramjanalimeet/book-a-call";
 export const BOOKING_ORIGIN = new URL(BOOKING_URL).origin;
 /** Square headshot used in the contact bar and the Hire popup. */
 export const AVATAR = "/assets/ramjan-ali-avatar.webp";
+export const PROFILE_IMAGE = {
+  url: "/assets/ramjan-ali-akash-portrait.webp",
+  width: 800,
+  height: 864,
+  alt: "Portrait of Ramjan Ali Akash",
+};
 export const OG_ALT = "Ramjan Ali - Local SEO and AI visibility for local businesses";
 
 export const SOCIAL = [
