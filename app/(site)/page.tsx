@@ -1,4 +1,4 @@
-import { SITE_URL } from "@/lib/site";
+import { PROFILE_IMAGE, SITE_URL } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import { Testimonials } from "@/components/Testimonials";
@@ -14,10 +14,11 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Local SEO & AI Visibility for Local Businesses",
+  title: "Ramjan Ali Akash | Local SEO & AI Visibility Specialist",
   description:
-    "Local SEO and AI visibility for local businesses. Rank in Google Maps and get recommended by ChatGPT, Gemini and AI Overviews.",
+    "Ramjan Ali Akash is a Local SEO and AI visibility specialist based in Dhaka, Bangladesh, helping local businesses get found on Google, Maps and in AI search.",
   path: "/",
+  image: PROFILE_IMAGE,
 });
 
 const FAQ: FaqItem[] = [
@@ -60,7 +61,7 @@ const SCHEMA = {
       url: `${SITE_URL}/`,
       name: "Local SEO & AI Visibility for Local Businesses | Ramjan Ali Akash",
       description:
-        "Local SEO and AI visibility for local businesses. Rank in Google Maps and get recommended by ChatGPT, Gemini and AI Overviews.",
+        "Ramjan Ali Akash is a Local SEO and AI visibility specialist based in Dhaka, Bangladesh, helping local businesses get found on Google, Maps and in AI search.",
       isPartOf: {
         "@id": `${SITE_URL}/#website`,
       },
@@ -110,8 +111,8 @@ export default function HomePage() {
           <div className="portrait">
             <div className="frame">
               <Image
-                src="/assets/ramjan-ali-akash-portrait-600.webp"
-                alt="Portrait of Ramjan Ali Akash"
+                src={PROFILE_IMAGE.url}
+                alt={PROFILE_IMAGE.alt}
                 width={400}
                 height={432}
                 sizes="(max-width: 960px) 300px, 400px"
