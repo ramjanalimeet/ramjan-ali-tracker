@@ -31,7 +31,9 @@ const PLAN_OPTIONS = [
     ticks: [] as string[],
     popular: false,
   },
-  {
+];
+
+const DESIGN_OPTION = {
     id: WEBSITE_DESIGN.id,
     label: WEBSITE_DESIGN.name,
     price: usd(WEBSITE_DESIGN.price),
@@ -44,8 +46,46 @@ const PLAN_OPTIONS = [
       "Custom dashboards scoped to your workflow",
     ],
     popular: false,
-  },
-];
+  };
+
+type PlanOption = (typeof PLAN_OPTIONS)[number];
+
+function PlanCard({ option, selected, type, name, onChange }: {
+  option: PlanOption;
+  selected: boolean;
+  type: "radio" | "checkbox";
+  name: string;
+  onChange?: () => void;
+}) {
+  return (
+    <label className={`hire-plan${selected ? " on" : ""}`}>
+      <input type={type} name={name} value={option.id} checked={selected} onChange={onChange} readOnly={!onChange} />
+      <span className="hire-radio" aria-hidden="true" />
+      <span className="hire-plan-main">
+        <span className="hire-plan-top">
+          <b>{option.label}</b>
+          {option.popular && <em>Most popular</em>}
+        </span>
+        <span className="hire-includes">{option.includes}</span>
+        {selected && option.ticks.length > 0 && (
+          <ul className="hire-ticks">
+            {option.ticks.map((tick) => <li key={tick}>{tick}</li>)}
+          </ul>
+        )}
+      </span>
+      <span className="hire-price">
+        {option.price}
+        {option.per && <small>{option.per}</small>}
+      </span>
+    </label>
+  );
+}
+
+function priceLabel(option: PlanOption) {
+  if (!option.per) return option.label;
+  const suffix = option.per.startsWith("/") ? option.per : ` ${option.per}`;
+  return `${option.label} · ${option.price}${suffix}`;
+}
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -62,10 +102,14 @@ export function HirePopup({
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<1 | 2>(initialStep);
   const [plan, setPlan] = useState(initialPlan);
+  const [addDesign, setAddDesign] = useState(false);
+  const [addSeo, setAddSeo] = useState<string | null>(null);
+  const designFirst = initialPlan === WEBSITE_DESIGN.id;
   const [f, setF] = useState({ name: "", email: "", phone: "", website: "", message: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
-  const chosen = PLAN_OPTIONS.find((p) => p.id === plan);
+  const chosen = designFirst ? DESIGN_OPTION : PLAN_OPTIONS.find((p) => p.id === plan);
+  const extra = designFirst ? PLAN_OPTIONS.find((p) => p.id === addSeo) : addDesign ? DESIGN_OPTION : undefined;
 
   useEffect(() => {
     const d = ref.current;
@@ -76,9 +120,11 @@ export function HirePopup({
 
   const close = () => ref.current?.close();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const planText = chosen?.id === WEBSITE_DESIGN.id
-    ? `${chosen.label} · ${chosen.price} one-time`
-    : chosen ? `${chosen.label}${chosen.per ? ` · ${chosen.price}${chosen.per}` : ""}` : "";
+  const planText = [chosen, extra].flatMap((option) => option ? [priceLabel(option)] : []).join(" + ");
+  const services = [chosen, extra].flatMap((option) => {
+    if (!option || option.id === "Custom") return [];
+    return [option.id === WEBSITE_DESIGN.id ? WEBSITE_DESIGN.name : option.includes];
+  }).join(", ");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,7 +141,7 @@ export function HirePopup({
           phone: f.phone,
           website: f.website,
           plan: planText,
-          services: chosen?.id === WEBSITE_DESIGN.id ? WEBSITE_DESIGN.name : chosen?.id === "Custom" ? "" : chosen?.includes ?? "",
+          services,
           message: f.message,
           page: location.pathname,
         }),
@@ -152,32 +198,25 @@ export function HirePopup({
             {step === 1 ? (
               <>
                 <fieldset>
-                  <legend>Choose a plan</legend>
+                  <legend>{designFirst ? "Your project" : "Choose a plan"}</legend>
                   <div className="hire-plans">
-                    {PLAN_OPTIONS.map((p) => (
-                      <label key={p.id} className={`hire-plan${plan === p.id ? " on" : ""}`}>
-                        <input type="radio" name="plan" value={p.id} checked={plan === p.id} onChange={() => setPlan(p.id)} />
-                        <span className="hire-radio" aria-hidden="true" />
-                        <span className="hire-plan-main">
-                          <span className="hire-plan-top">
-                            <b>{p.label}</b>
-                            {p.popular && <em>Most popular</em>}
-                          </span>
-                          <span className="hire-includes">{p.includes}</span>
-                          {plan === p.id && p.ticks.length > 0 && (
-                            <ul className="hire-ticks">
-                              {p.ticks.map((t) => (
-                                <li key={t}>{t}</li>
-                              ))}
-                            </ul>
-                          )}
-                        </span>
-                        <span className="hire-price">
-                          {p.price}
-                          {p.per && <small>{p.per}</small>}
-                        </span>
-                      </label>
+                    {designFirst ? (
+                      <PlanCard option={DESIGN_OPTION} selected type="radio" name="plan" />
+                    ) : PLAN_OPTIONS.map((option) => (
+                      <PlanCard key={option.id} option={option} selected={plan === option.id} type="radio" name="plan" onChange={() => setPlan(option.id)} />
                     ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Additional services <span className="hire-opt">{designFirst ? "choose one · optional" : "optional"}</span></legend>
+                  <div className="hire-plans">
+                    {designFirst ? PLAN_OPTIONS.filter((option) => option.id !== "Custom").map((option) => (
+                      <PlanCard key={option.id} option={option} selected={addSeo === option.id} type="checkbox" name="seo-add-on"
+                        onChange={() => setAddSeo((current) => current === option.id ? null : option.id)} />
+                    )) : (
+                      <PlanCard option={DESIGN_OPTION} selected={addDesign} type="checkbox" name="website-add-on"
+                        onChange={() => setAddDesign((current) => !current)} />
+                    )}
                   </div>
                 </fieldset>
                 <div className="hire-foot">

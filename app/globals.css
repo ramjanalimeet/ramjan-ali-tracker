@@ -1787,9 +1787,10 @@ a.card:hover .go span {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
-.mega-specialist {
-  grid-column: 2;
-  grid-row: 1 / span 2;
+.mega-column {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 .mega-title {
   font-size: 12px;
@@ -4209,6 +4210,21 @@ dialog.hire::backdrop {
 }
 .hire-plan.on .hire-radio {
   border: 6px solid var(--ink);
+}
+.hire-plan input[type="checkbox"] + .hire-radio {
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+}
+.hire-plan.on input[type="checkbox"] + .hire-radio {
+  border: 1.5px solid var(--ink);
+  background: var(--ink);
+  color: var(--card);
+}
+.hire-plan.on input[type="checkbox"] + .hire-radio::after {
+  content: "✓";
+  font-size: 12px;
+  line-height: 1;
 }
 .hire-plan-main {
   display: flex;
