@@ -52,5 +52,887 @@
     "title": "How to build a septic estimate page for Lufkin and Jasper",
     "excerpt": "Help East Texas homeowners request the right service and give your team the details it needs to follow up.",
     "body": "Someone looking for septic help may need pumping, inspection, repair or an installation quote. They might not know which one. A good estimate page helps them express what is happening, makes emergency contact options visible and keeps the form short enough to use on a phone.\n\n## Write the first screen around the problem\n\nUse a clear line about the actual services and coverage. Put the call button and estimate link where both can be seen. List your real answer hours and any limits on emergency availability. Keep the path to call available even when a customer cannot complete a form. [Elite Septic](/case-studies/elite-septic-service-local-seo) is a public example of a site using an estimate form alongside a direct number.\n\n## Collect details that change the next step\n\n| Question | Why it is useful |\n| --- | --- |\n| Where is the property? | Confirm coverage before arranging a visit |\n| Which service are you asking about? | Route the request to the appropriate person |\n| When did you notice the problem? | Give staff context before a callback |\n| How should we contact you? | Make the follow-up practical |\n\nLet customers choose “I’m not sure” for the service type. Leave notes optional and avoid requiring technical system information homeowners may not have. If the owner needs immediate assistance, point them to the appropriate live contact channel without making promises your team cannot meet.\n\n## Review enquiries from each town\n\nKeep a log of quote requests, how quickly they were answered and whether they turned into visits. If Lufkin and Jasper have different availability or dispatch rules, explain that visibly. Use [Google’s service-area guidance](https://support.google.com/business/answer/9157481) for your profile and keep your website and listing consistent.\n\nExplore [local SEO help](/seo-services/local-seo) if the estimate page is live but customers are still having trouble finding it."
+  },
+  {
+    "slug": "how-to-show-holiday-opening-hours-without-losing-urgent-enquiries",
+    "title": "How to show holiday opening hours without losing urgent enquiries",
+    "excerpt": "Customers need to know when somebody will actually answer during a holiday.",
+    "body": "## What to change\n\nSet special hours on the Business Profile, update the phone greeting and put the emergency policy next to every after-hours call button.\n\n## How to check it\n\nOn the holiday, call the published number and compare what callers hear with the hours visible on Maps.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-cleaning-service-quote-page-for-property-managers",
+    "title": "How to write a cleaning service quote page for property managers",
+    "excerpt": "A property manager needs scope and scheduling details before comparing providers.",
+    "body": "## What to change\n\nList building types and what the standard visit covers. Ask for floor area, visit frequency and weekday access before requesting a walkthrough.\n\n## How to check it\n\nCompare quote requests against your service scope and revise the text where prospects assume extra work is included.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-diagnose-a-sitemap-url-that-returns-a-redirect",
+    "title": "How to diagnose a sitemap URL that returns a redirect",
+    "excerpt": "A sitemap should help search engines find the preferred address of useful content.",
+    "body": "## What to change\n\nResolve the redirect and replace the listed URL with its preferred indexable destination if it belongs in the sitemap. Fix internal links that still go through the redirect.\n\n## How to check it\n\nFetch the sitemap and test the updated URL after the next deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "audit-local-enquiries-that-never-reached-the-right-team",
+    "title": "Audit local enquiries that never reached the right team",
+    "excerpt": "Lead volume is misleading if requests sit unassigned.",
+    "body": "## What to change\n\nMatch a sample of call and form records against timestamps in your dispatch system. Log the handoff step where each orphaned enquiry got stuck.\n\n## How to check it\n\nSubmit a test for each service and confirm the right queue receives it inside the hours you publish.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-earn-a-supplier-directory-listing-that-helps-customers",
+    "title": "How to earn a supplier directory listing that helps customers",
+    "excerpt": "A supplier listing is useful when people use it to find eligible installers.",
+    "body": "## What to change\n\nAsk how buyers use the directory and check its profile fields. Offer accurate service, certification and coverage information you can substantiate.\n\n## How to check it\n\nVerify the published contact details and track realistic referral enquiries.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-compare-cited-sources-across-ai-search-tools",
+    "title": "How to compare cited sources across AI search tools",
+    "excerpt": "The same question can produce different citations and answers at different times.",
+    "body": "## What to change\n\nUse the same neutral question and locale settings. Log time, citations and what each source actually states.\n\n## How to check it\n\nRepeat the exercise later before describing one observation as a stable pattern.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "postcode-coverage-on-a-manchester-home-cleaning-website",
+    "title": "Postcode coverage on a Manchester home cleaning website",
+    "excerpt": "A city-wide heading can set the wrong expectation when the team only accepts specific districts.",
+    "body": "## What to change\n\nShow coverage by postcode near pricing and give a single way to check borderline addresses. Explain whether office cleaning and home visits have different rules.\n\n## How to check it\n\nAsk the operator to test a covered postcode and a nearby excluded one through the same quote form.\n\nSee the [local market guide](/locations/countries/united-kingdom/manchester) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-manage-a-google-business-profile-during-a-business-move",
+    "title": "How to manage a Google Business Profile during a business move",
+    "excerpt": "A move can leave customers navigating to the old site.",
+    "body": "## What to change\n\nUpdate the existing profile with the new public address if eligible, update appointment confirmations and publish clear directions to the new entrance.\n\n## How to check it\n\nSearch the old address and check directions, listing details and booking emails separately.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-paint-correction-levels-on-a-detailing-website",
+    "title": "How to explain paint correction levels on a detailing website",
+    "excerpt": "Customers cannot compare labels such as one-step and multi-stage without an example.",
+    "body": "## What to change\n\nDescribe the inspection, defect types each service may address and situations where your team would propose a different scope.\n\n## How to check it\n\nUse a verified project photo with a caption describing its condition and the treatment performed.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-find-local-landing-pages-missing-from-navigation",
+    "title": "How to find local landing pages missing from navigation",
+    "excerpt": "A page in a sitemap can still be hard for people to reach.",
+    "body": "## What to change\n\nPick priority pages and try to reach them through the service or location directory. Add a descriptive link where the destination helps the reader.\n\n## How to check it\n\nRepeat the exercise from a mobile navigation menu and from the most relevant service page.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-pages-that-get-clicks-but-generate-no-suitable-enquiries",
+    "title": "How to audit pages that get clicks but generate no suitable enquiries",
+    "excerpt": "A popular landing page may answer a research question that rarely leads to a quote.",
+    "body": "## What to change\n\nReview its top queries, the advertised service and a sample of enquiries. Classify mismatches by service, location and urgency.\n\n## How to check it\n\nImprove the clearest mismatch and compare qualified leads with the same filters next month.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-request-a-manufacturer-case-study-without-overstating-your-role",
+    "title": "How to request a manufacturer case study without overstating your role",
+    "excerpt": "A shared project can be helpful if each party’s contribution is clear.",
+    "body": "## What to change\n\nPrepare a short factual summary, confirm who supplied or installed each component, and collect approved images and customer permission.\n\n## How to check it\n\nReview the published attribution and make sure the linked page explains the work the visitor is looking for.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-correct-an-ai-summary-that-lists-an-old-business-address",
+    "title": "How to correct an AI summary that lists an old business address",
+    "excerpt": "An incorrect answer often comes from a source that still advertises the previous address.",
+    "body": "## What to change\n\nFind the cited pages and correct the ones you control first. Use the directory’s official process for third-party corrections.\n\n## How to check it\n\nRerun the same question and record which sources changed independently of the generated answer.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-clarify-dispatch-availability-for-chicago-repair-teams",
+    "title": "How to clarify dispatch availability for Chicago repair teams",
+    "excerpt": "Search visitors in Chicago may be in the city or a nearby suburb with a different dispatch window.",
+    "body": "## What to change\n\nExplain actual coverage and callout hours for each job type. Use the quote form to collect the property’s address without asking for unnecessary details.\n\n## How to check it\n\nCompare scheduled arrival windows with what you promised on the page for a sample of accepted jobs.\n\nSee the [local market guide](/locations/countries/united-states/chicago) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-handle-two-branches-with-overlapping-service-areas",
+    "title": "How to handle two branches with overlapping service areas",
+    "excerpt": "Two teams can both serve a town while taking different types of jobs.",
+    "body": "## What to change\n\nGive each real staffed branch an accurate profile and a branch page with its own contact and dispatch information. Use a shared coverage page to explain routing rules.\n\n## How to check it\n\nMake a test enquiry from a boundary postcode and verify that staff send it to the right branch.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-plumbing-service-page-for-landlords",
+    "title": "How to write a plumbing service page for landlords",
+    "excerpt": "A landlord needs access instructions and documentation more than generic promises.",
+    "body": "## What to change\n\nExplain coordination with tenants, who approves additional repairs and what job details are supplied after the visit.\n\n## How to check it\n\nAsk a landlord to find the approval process and submit a sample request on mobile.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-test-forms-after-a-site-speed-refactor",
+    "title": "How to test forms after a site speed refactor",
+    "excerpt": "A faster page can still lose leads if the form stops delivering messages.",
+    "body": "## What to change\n\nSubmit a test through the normal mobile and desktop paths. Verify what appears in the dashboard, confirmation state and any owner notification.\n\n## How to check it\n\nRecord expected results for valid input, missing fields and retries after an intermittent connection.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "audit-your-google-maps-listing-from-a-first-time-customer-s-phone",
+    "title": "Audit your Google Maps listing from a first-time customer’s phone",
+    "excerpt": "An owner view can hide the friction that a prospect experiences.",
+    "body": "## What to change\n\nHave someone find the public listing, open directions or booking, and verify the destination matches the advertised service.\n\n## How to check it\n\nRecord each blocked action with device and time. Fix the earliest blocker before altering profile categories.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-create-a-local-partnership-page-with-a-complementary-trade",
+    "title": "How to create a local partnership page with a complementary trade",
+    "excerpt": "A referral partnership works better when the responsibilities are clear.",
+    "body": "## What to change\n\nDescribe how customers move between the two businesses and where they should book. Disclose the relationship if it matters to the customer’s choice.\n\n## How to check it\n\nTest a referral in both directions before adding the link to public pages.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-document-company-names-and-trading-names-for-search",
+    "title": "How to document company names and trading names for search",
+    "excerpt": "Name variations can make it hard to connect references to the same business.",
+    "body": "## What to change\n\nUse the current trading name consistently and explain the legal name where needed. Link to verified official profiles on an About or contact page.\n\n## How to check it\n\nCompare the visible name and structured information and inspect third-party listings for incorrect variants.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "local-landing-pages-for-a-multi-branch-montreal-business",
+    "title": "Local landing pages for a multi-branch Montreal business",
+    "excerpt": "Customers may start with either branch or a French or English search.",
+    "body": "## What to change\n\nGive each staffed branch a distinct address and appointment link. In both language versions, explain what customers can do there and keep the link to the matching branch.\n\n## How to check it\n\nHave a reader switch languages and confirm they stay on the same branch page.\n\nSee the [local market guide](/locations/countries/canada/montreal) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-handle-local-enquiries-from-outside-your-service-area",
+    "title": "How to handle local enquiries from outside your service area",
+    "excerpt": "An enquiry can look promising until staff discover the address is too far away.",
+    "body": "## What to change\n\nPut genuine coverage near the quote button, ask for postcode on the form and clearly explain any travel minimums.\n\n## How to check it\n\nCount qualified and out-of-area enquiries by landing page before and after the change.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-turn-common-electrician-call-questions-into-page-copy",
+    "title": "How to turn common electrician call questions into page copy",
+    "excerpt": "Support calls can reveal what a service page leaves unexplained.",
+    "body": "## What to change\n\nCollect recent repeated questions, remove identifying details and answer the most useful ones beside the service description. Explain what information helps staff triage requests.\n\n## How to check it\n\nCompare the same questions in the following month rather than measuring the change solely by page views.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-find-stalled-redirects-after-consolidating-locations",
+    "title": "How to find stalled redirects after consolidating locations",
+    "excerpt": "A redirect chain can survive after the original landing page is removed.",
+    "body": "## What to change\n\nFollow the old URL and record each hop, then point the original path straight to the relevant final page. Update links and sitemaps.\n\n## How to check it\n\nRun the same check on common old variants and confirm the final content matches the old intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-activity-without-comparing-unequal-reporting-dates",
+    "title": "How to audit activity without comparing unequal reporting dates",
+    "excerpt": "A partial month should not be compared with a complete one as if it were the same.",
+    "body": "## What to change\n\nUse equal windows and note holidays, campaign starts and analytics interruptions. Compare a weekly pattern when day-of-week demand matters.\n\n## How to check it\n\nRecalculate using a second reasonable interval and flag conclusions that change.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-recover-links-to-a-discontinued-service-page",
+    "title": "How to recover links to a discontinued service page",
+    "excerpt": "An old backlink can still send people looking for a service you offer in another form.",
+    "body": "## What to change\n\nCheck its source and what readers expect. Redirect the destination to a true equivalent or ask the publisher to update context where the offer has changed.\n\n## How to check it\n\nOpen the source article and follow the new path end to end.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-turn-verified-project-details-into-a-citable-case-study",
+    "title": "How to turn verified project details into a citable case study",
+    "excerpt": "A summary needs enough detail for a reader to verify what happened.",
+    "body": "## What to change\n\nState the business problem, timeframe, specific work and measurement method. Use permission-approved proof and label the limitations.\n\n## How to check it\n\nAsk someone to summarise the result in one sentence and remove wording that invites exaggeration.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-service-and-travel-fees-for-a-houston-home-contractor",
+    "title": "How to explain service and travel fees for a Houston home contractor",
+    "excerpt": "Customers may discover the contractor through a suburb search but see a different callout fee after contacting the office.",
+    "body": "## What to change\n\nState where the standard fee applies and why a quote might differ for other areas. Avoid putting exact rates on pages where they vary by job.\n\n## How to check it\n\nAsk your dispatcher to validate three typical addresses and confirm the page sets the right expectation.\n\nSee the [local market guide](/locations/countries/united-states/houston) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "what-to-change-when-maps-sends-drivers-to-the-wrong-entrance",
+    "title": "What to change when Maps sends drivers to the wrong entrance",
+    "excerpt": "A map pin can point at a building while customers need a different entrance.",
+    "body": "## What to change\n\nCheck the pin and the publicly listed address. Add a plain-language approach description with an identifiable landmark and a photo you own.\n\n## How to check it\n\nFollow Maps directions from both directions and check the approach works for a first-time visitor.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-show-real-roof-repair-timelines-on-your-website",
+    "title": "How to show real roof repair timelines on your website",
+    "excerpt": "A timing guarantee can be misleading when weather and material availability vary.",
+    "body": "## What to change\n\nDescribe inspection, quotation, materials and the repair visit as separate stages. Say what needs to happen before a date can be confirmed.\n\n## How to check it\n\nCompare wording against actual appointment messages and note where staff still need to explain the sequence.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-check-canonical-tags-on-shopify-collection-products",
+    "title": "How to check canonical tags on Shopify collection products",
+    "excerpt": "A product can appear through several collection routes and tracking parameters.",
+    "body": "## What to change\n\nCheck the canonical on the direct product page and common alternate URLs. Compare the sitemap and navigation links with the preferred product address.\n\n## How to check it\n\nInspect a few products in Search Console rather than changing a theme based on a single example.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-lead-quality-after-you-add-an-emergency-service-page",
+    "title": "How to audit lead quality after you add an emergency service page",
+    "excerpt": "A rise in calls can reflect requests for work your team cannot take.",
+    "body": "## What to change\n\nClassify recent enquiries by hours, location and issue. Compare those details with the promises on the landing page.\n\n## How to check it\n\nMeasure accepted jobs alongside attempts so out-of-scope traffic cannot hide declining fit.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-turn-a-field-checklist-into-a-resource-others-can-cite",
+    "title": "How to turn a field checklist into a resource others can cite",
+    "excerpt": "People share resources that save them time on a real task.",
+    "body": "## What to change\n\nWrite a checklist your team actually uses, explain who it is for and include the last review date. Avoid implying it replaces professional advice where that matters.\n\n## How to check it\n\nGive it to a partner and ask which steps they can use without extra explanation.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "what-to-put-in-an-author-profile-for-a-niche-service-blog",
+    "title": "What to put in an author profile for a niche service blog",
+    "excerpt": "Readers need to know who wrote the advice and why they have relevant experience.",
+    "body": "## What to change\n\nWrite a short profile with actual role, relevant work examples and accurate account links. Add a reviewer if an article requires expertise beyond the author’s role.\n\n## How to check it\n\nCheck that bios, structured data and linked profiles describe the same person.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-build-a-workshop-page-for-a-bristol-automotive-service",
+    "title": "How to build a workshop page for a Bristol automotive service",
+    "excerpt": "Drop-off and pickup details determine whether an appointment works for the driver.",
+    "body": "## What to change\n\nPut the workshop address, parking instructions and collection terms by the appointment button. Tell customers how to confirm any out-of-hours key drop.\n\n## How to check it\n\nUse the page to simulate arriving at the workshop after public reception closes.\n\nSee the [local market guide](/locations/countries/united-kingdom/bristol) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "google-maps-visibility-for-a-home-based-electrician",
+    "title": "Google Maps visibility for a home-based electrician",
+    "excerpt": "A home address can confuse customers if you only travel to jobs.",
+    "body": "## What to change\n\nUse a service-area profile when eligible, hide the address if customers are not served there and publish real coverage on your website.\n\n## How to check it\n\nInspect the public listing signed out and make sure it gives customers a way to call without directing them to your home.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-dental-treatment-information-page-with-professional-review",
+    "title": "How to write a dental treatment information page with professional review",
+    "excerpt": "Patients need to understand the appointment process before choosing a provider.",
+    "body": "## What to change\n\nHave a qualified clinician review what happens at consultation and how enquiries are routed. Add a review date and distinguish the provider’s process from treatment advice.\n\n## How to check it\n\nAsk reception to verify the booking details and ensure clinical changes trigger a page review.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "when-to-keep-filter-urls-out-of-a-product-sitemap",
+    "title": "When to keep filter URLs out of a product sitemap",
+    "excerpt": "Filters can produce many combinations that do not add useful landing pages.",
+    "body": "## What to change\n\nIdentify filters shoppers use and decide which combinations merit their own distinct curated pages. Keep the other controls usable for customers without listing every combination as a preferred landing page.\n\n## How to check it\n\nWatch crawl reports and review proposed indexable filtered pages for item availability and distinct intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "what-to-check-when-a-london-location-page-gets-impressions-from-the-wrong-borough",
+    "title": "What to check when a London location page gets impressions from the wrong borough",
+    "excerpt": "An area name can be ambiguous or a page can attract searches for places you do not cover.",
+    "body": "## What to change\n\nCompare query terms, page copy and the postcode restrictions in the quote form. Name genuine boundaries in customer language.\n\n## How to check it\n\nSample follow-up enquiries for postcode fit before deciding whether a separate page is needed.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-find-useful-links-in-local-event-organiser-pages",
+    "title": "How to find useful links in local event organiser pages",
+    "excerpt": "An event link is valuable when it helps attendees understand your role.",
+    "body": "## What to change\n\nAsk the organiser where sponsors or participants are named. Provide a short description and link to the information visitors need.\n\n## How to check it\n\nCheck the listing during the event and update the landing page after the dates pass.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-geographic-coverage-on-an-agency-about-page",
+    "title": "How to explain geographic coverage on an agency About page",
+    "excerpt": "An agency’s base and the markets it can serve are separate facts.",
+    "body": "## What to change\n\nName the real base, delivery model, languages and the markets you actually support. Explain timezone expectations without implying local offices you do not have.\n\n## How to check it\n\nAsk a prospect to identify where the agency is based and how work in their market would be delivered.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "vancouver-fleet-detailing-pages-for-depots-versus-retail-customers",
+    "title": "Vancouver fleet detailing pages for depots versus retail customers",
+    "excerpt": "Fleet work may require access that is irrelevant to a personal-vehicle booking.",
+    "body": "## What to change\n\nDescribe who coordinates site access, which vehicles can be handled and how quote windows work. Link the separate retail packages from the fleet page only when they offer a genuine alternative.\n\n## How to check it\n\nReview a real fleet enquiry together with the customer-facing instructions and check what the buyer still has to ask.\n\nSee the [local market guide](/locations/countries/canada/vancouver) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-choose-real-business-photos-for-a-maps-listing",
+    "title": "How to choose real business photos for a Maps listing",
+    "excerpt": "A visitor should be able to recognise who will arrive or where to go.",
+    "body": "## What to change\n\nSelect recent photographs of your team, branded vehicles, customer entrance or representative work. Redact visible customer details before uploading.\n\n## How to check it\n\nAsk a new customer whether the photos match what they saw when arriving or meeting the team.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-website-copy-for-same-day-appliance-repair",
+    "title": "How to write website copy for same-day appliance repair",
+    "excerpt": "A promise of same-day repair can conflict with parts or booking availability.",
+    "body": "## What to change\n\nExplain when a same-day visit is possible, which brands are supported and when parts may require a second visit.\n\n## How to check it\n\nCompare new enquiries against brands and job types the team actually serves.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-keep-image-previews-when-replacing-a-website-portfolio",
+    "title": "How to keep image previews when replacing a website portfolio",
+    "excerpt": "A new file path can leave old previews and references stale.",
+    "body": "## What to change\n\nUse new unique paths for replaced images, update visible image tags and metadata, and verify the image fetch without authentication.\n\n## How to check it\n\nFetch the page and its actual image URL and compare what page and social previews point to.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-paid-and-organic-leads-that-reach-the-same-contact-form",
+    "title": "How to audit paid and organic leads that reach the same contact form",
+    "excerpt": "The same form can obscure the source of enquiries.",
+    "body": "## What to change\n\nCheck analytics acquisition rules and how your booking flow retains available campaign details. Keep unknown source as a valid category.\n\n## How to check it\n\nRun a tagged test and a direct test without recording personal data in analytics.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-evaluate-a-community-page-before-requesting-a-mention",
+    "title": "How to evaluate a community page before requesting a mention",
+    "excerpt": "A public page can rank in search without actually serving eligible customers.",
+    "body": "## What to change\n\nRead its intended audience, editorial policy and existing resource links. Send only a resource that fits a clearly identifiable gap.\n\n## How to check it\n\nCheck if someone from that audience could make a better decision after opening the suggested page.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-answer-source-questions-about-software-pricing-pages",
+    "title": "How to answer source questions about software pricing pages",
+    "excerpt": "Search answers can quote prices long after a change.",
+    "body": "## What to change\n\nMake the plan, currency, tax treatment and billing interval readable in text. Update changelogs or documentation that still state an old price.\n\n## How to check it\n\nCompare the pricing page, checkout and trial emails with the exact price a customer pays.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-show-contractor-service-boundaries-around-phoenix",
+    "title": "How to show contractor service boundaries around Phoenix",
+    "excerpt": "A broad metro term can attract jobs beyond the crew’s realistic routes.",
+    "body": "## What to change\n\nAsk staff which suburbs they serve for each service. Show those differences clearly and provide a single route for someone to confirm an address.\n\n## How to check it\n\nCompare advertising coverage with accepted jobs after the next scheduling cycle.\n\nSee the [local market guide](/locations/countries/united-states/phoenix) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-document-a-service-area-expansion-before-updating-listings",
+    "title": "How to document a service-area expansion before updating listings",
+    "excerpt": "Adding a town to coverage can create a promise dispatch cannot keep.",
+    "body": "## What to change\n\nDefine which jobs the team will accept, travel fees, arrival windows and the postcodes staff can serve. Update the site and listing once those rules are in use.\n\n## How to check it\n\nTrack accepted and declined enquiries for the new area in the first month.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-structure-a-skip-hire-size-page-around-disposal-decisions",
+    "title": "How to structure a skip-hire size page around disposal decisions",
+    "excerpt": "Buyers need to know what fits and which items can be accepted.",
+    "body": "## What to change\n\nShow approximate volumes using your own dimensions and route readers to your waste rules and delivery requirements.\n\n## How to check it\n\nAsk a user to select a size with a realistic example and confirm customer support agrees with the advice.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "a-technical-seo-test-for-image-loading-on-service-pages",
+    "title": "A technical SEO test for image loading on service pages",
+    "excerpt": "Images can dominate the mobile payload or shift content while loading.",
+    "body": "## What to change\n\nIdentify the hero image and inspect its download size and displayed dimensions on a phone. Provide dimensions and sensible sizes for inline images.\n\n## How to check it\n\nUse browser performance tools to compare the page before and after the change on the same conditions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-compare-enquiry-quality-across-two-genuinely-different-branches",
+    "title": "How to compare enquiry quality across two genuinely different branches",
+    "excerpt": "A busy branch can get more enquiries simply because it covers a bigger market.",
+    "body": "## What to change\n\nCompare the share that fit the service, coverage and capacity of each branch. Note local opening-hours differences before comparing conversion.\n\n## How to check it\n\nReview rejected requests by reason and route improvements to the appropriate branch page.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-get-credit-for-a-project-co-authored-with-a-designer",
+    "title": "How to get credit for a project co-authored with a designer",
+    "excerpt": "Attribution is easiest to agree before published work travels across platforms.",
+    "body": "## What to change\n\nSet out who designed, implemented and measured the project. Request a source link where readers can learn about the part you contributed.\n\n## How to check it\n\nVerify the published names and avoid presenting combined results as exclusively your own.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-make-cancellation-terms-easier-to-quote-accurately",
+    "title": "How to make cancellation terms easier to quote accurately",
+    "excerpt": "A vague policy can lead to summaries that omit essential conditions.",
+    "body": "## What to change\n\nUse direct terms for notice periods and timelines and link from booking or plan pages. Keep one authoritative version updated.\n\n## How to check it\n\nCompare what the policy says with what support communicates for a standard cancellation request.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "booking-information-for-multi-site-solicitors-in-leeds",
+    "title": "Booking information for multi-site solicitors in Leeds",
+    "excerpt": "A visitor needs the right office or virtual consultation path for the service they are considering.",
+    "body": "## What to change\n\nList appointment modes by practice area and route urgent or sensitive requests to the official intake channel. Have the firm review language about what happens after contact.\n\n## How to check it\n\nAsk a colleague to find a consultation without using confidential information in the test form.\n\nSee the [local market guide](/locations/countries/united-kingdom/leeds) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-close-a-location-without-sending-customers-to-a-dead-end",
+    "title": "How to close a location without sending customers to a dead end",
+    "excerpt": "Customers with old links still need an accurate way to reach you.",
+    "body": "## What to change\n\nMark the closed location accurately, update old phone routing and replace booking instructions with clear options for customers who can use another branch.\n\n## How to check it\n\nRun a search for the old branch and follow every contact route you own.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-show-car-detailing-package-differences-on-mobile",
+    "title": "How to show car detailing package differences on mobile",
+    "excerpt": "Long columns of benefits make it difficult to find the differences.",
+    "body": "## What to change\n\nPut the three decisions that change a booking first: service scope, vehicle size and whether add-ons are needed.\n\n## How to check it\n\nView the page on mobile and ask the reader what the higher package adds in one sentence.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-test-whether-cookie-settings-break-conversion-reporting",
+    "title": "How to test whether cookie settings break conversion reporting",
+    "excerpt": "Consent choices can legitimately change which events analytics records.",
+    "body": "## What to change\n\nTest accept and decline states against your configured consent behaviour. Check that forms and confirmations still work in both states.\n\n## How to check it\n\nKeep evidence of expected and observed events without logging personal details from test submissions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-a-location-page-before-deciding-to-retire-it",
+    "title": "How to audit a location page before deciding to retire it",
+    "excerpt": "Low traffic alone does not tell you whether a page should stay.",
+    "body": "## What to change\n\nReview customer usefulness, available coverage, existing backlinks and whether another page answers the same question better.\n\n## How to check it\n\nIf you merge it, test that the old URL points to a useful replacement and update inbound navigation you control.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-update-a-linked-business-listing-after-a-rebrand",
+    "title": "How to update a linked business listing after a rebrand",
+    "excerpt": "A trusted directory can keep sending visitors to the old site.",
+    "body": "## What to change\n\nIdentify the maintainers, send the updated public brand and direct destination, and retain a relevant redirect while changes propagate.\n\n## How to check it\n\nCheck the old link and new listing from a browser without an owner session.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-definition-block-people-can-use-in-ai-search",
+    "title": "How to write a definition block people can use in AI search",
+    "excerpt": "An answer can lose important conditions when it is quoted out of context.",
+    "body": "## What to change\n\nStart with a short definition, add the qualifying condition in the same paragraph and give one realistic example.\n\n## How to check it\n\nRead that paragraph on its own and check that the claim still holds.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-local-faqs-from-toronto-customer-service-records",
+    "title": "How to write local FAQs from Toronto customer service records",
+    "excerpt": "A local FAQ is useful when it answers real operating questions.",
+    "body": "## What to change\n\nSample enquiries about parking, coverage, pickup and travel fees. Answer only the ones your team can confirm and link the page with the relevant service terms.\n\n## How to check it\n\nStart with five recurring questions and check whether staff get fewer repeat requests about those particular policies.\n\nSee the [local market guide](/locations/countries/canada/toronto) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-distinguish-calls-from-maps-and-calls-from-your-website",
+    "title": "How to distinguish calls from Maps and calls from your website",
+    "excerpt": "A caller can come from several surfaces even when the same business name is shown.",
+    "body": "## What to change\n\nPair Business Profile reporting with call logs. If you use tracking numbers, preserve accurate public business information and test routing before rollout.\n\n## How to check it\n\nReconcile a known test call from each surface and report unknown sources separately.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-courier-delivery-zones-on-an-ecommerce-help-page",
+    "title": "How to explain courier delivery zones on an eCommerce help page",
+    "excerpt": "Shoppers can abandon checkout when delivery limits appear only after payment details.",
+    "body": "## What to change\n\nList regions, excluded destinations and order cut-offs. Explain that estimates begin from dispatch if that is your policy.\n\n## How to check it\n\nPlace test orders using a supported and unsupported postcode and compare the outcomes with the page.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-update-internal-links-after-changing-a-service-slug",
+    "title": "How to update internal links after changing a service slug",
+    "excerpt": "Navigation can continue sending readers through a redirect even when the old address resolves.",
+    "body": "## What to change\n\nList links from menus, guides and location pages. Update the references to the new preferred path and keep the old redirect for existing bookmarks.\n\n## How to check it\n\nCheck both URLs and review the sitemap for leftover references.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-quote-button-copy-against-the-actual-sales-process",
+    "title": "How to audit quote-button copy against the actual sales process",
+    "excerpt": "Button text can imply booking confirmation when it only starts a conversation.",
+    "body": "## What to change\n\nRead the CTA, form and confirmation in sequence. Identify where the user learns the next action and typical response time.\n\n## How to check it\n\nAsk a colleague when they expect the booking to be confirmed, then compare their answer to staff practice.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-design-a-service-area-resource-that-a-neighbourhood-group-can-share",
+    "title": "How to design a service-area resource that a neighbourhood group can share",
+    "excerpt": "A generic sales page gives a moderator little reason to share it.",
+    "body": "## What to change\n\nProvide a concise checklist aimed at a local problem. Explain coverage and include official references where facts depend on local rules.\n\n## How to check it\n\nAsk a local reader to complete the task using the resource alone before promoting it.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-track-generated-mentions-without-treating-them-like-conventional-rankings",
+    "title": "How to track generated mentions without treating them like conventional rankings",
+    "excerpt": "AI answers vary by tools, time, question and settings.",
+    "body": "## What to change\n\nMaintain a small fixed list of prompts and log exact outputs and citations. Record when a result is absent rather than modelling a ranking that is not reported.\n\n## How to check it\n\nShare the observation period and sample size whenever reporting changes.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "approach-service-area-proof-without-pretending-to-have-a-new-york-office",
+    "title": "Approach service-area proof without pretending to have a New York office",
+    "excerpt": "A company can cover a neighbourhood without operating a public office there.",
+    "body": "## What to change\n\nShow genuine projects with permission and explain how customers in the area receive the service. Keep staff base and customer coverage clearly described.\n\n## How to check it\n\nReview each neighbourhood claim against invoices, dispatch rules or another authorised record before publishing.\n\nSee the [local market guide](/locations/countries/united-states/new-york-city) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "a-local-seo-handover-checklist-when-you-change-agencies",
+    "title": "A local SEO handover checklist when you change agencies",
+    "excerpt": "Ownership gaps can leave a business unable to edit its information.",
+    "body": "## What to change\n\nList website hosting, domains, Business Profile, Search Console and analytics. Verify the business has appropriate control and document who should retain access.\n\n## How to check it\n\nSign in with the business account and verify each critical operation before removing old access.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-collection-descriptions-for-anniversary-jewellery",
+    "title": "How to write collection descriptions for anniversary jewellery",
+    "excerpt": "Gift shoppers may know the occasion without knowing for what design to look.",
+    "body": "## What to change\n\nOrganise options by product type and budget, and explain gift packaging and dispatch where relevant. Add links to precise product specifications.\n\n## How to check it\n\nCheck that two collection pages serving different occasions offer a distinct selection or browsing path.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-prevent-staging-urls-appearing-in-client-search-results",
+    "title": "How to prevent staging URLs appearing in client search results",
+    "excerpt": "A public preview can expose content that was never intended to be indexed.",
+    "body": "## What to change\n\nProtect private staging environments with authentication. If an old preview was public, confirm the response it now serves and use the correct removal or indexing procedure.\n\n## How to check it\n\nCheck the public response from a fresh session and review affected URLs in Search Console where you have access.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "a-content-audit-for-outdated-case-study-metrics",
+    "title": "A content audit for outdated case study metrics",
+    "excerpt": "A genuine result can be misleading once its time period or measurement method disappears.",
+    "body": "## What to change\n\nRecord the source, measurement window, baseline and permission for each figure. Replace unsupported claims with the specific outcome you can document.\n\n## How to check it\n\nHave another reader explain what every number measures without seeing the underlying analytics.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-use-chamber-of-commerce-profiles-for-business-verification",
+    "title": "How to use chamber of commerce profiles for business verification",
+    "excerpt": "A chamber listing can confirm a local connection when its details are current.",
+    "body": "## What to change\n\nCheck the membership directory, contact details and customer-facing explanation of the membership. Update equivalent information you control.\n\n## How to check it\n\nUse a test enquiry to verify the listing directs prospects to a staffed channel.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-make-appointment-requirements-clear-for-answer-engines",
+    "title": "How to make appointment requirements clear for answer engines",
+    "excerpt": "A result may say a service is available without explaining how customers can access it.",
+    "body": "## What to change\n\nState availability and appointment requirements together on the relevant page. Link directly to instructions for booking or contacting the team.\n\n## How to check it\n\nAsk the same realistic customer question and verify the sources it can find contain the full instruction.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-make-a-belfast-to-dublin-cross-market-services-page-clearer",
+    "title": "How to make a Belfast-to-Dublin cross-market services page clearer",
+    "excerpt": "People comparing cross-border services need clear terms before requesting work.",
+    "body": "## What to change\n\nUse Dublin-specific pages only for services actually available there. Explain how billing, scheduling and support are handled in each market and confirm any regulatory statements with qualified sources.\n\n## How to check it\n\nAsk a target customer to identify who will serve them and which currency the quote uses.\n\nSee the [local market guide](/locations/countries/ireland/dublin) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-use-google-maps-directions-for-a-workshop-appointment-page",
+    "title": "How to use Google Maps directions for a workshop appointment page",
+    "excerpt": "New workshop customers need more than a street address.",
+    "body": "## What to change\n\nAdd a map link and explain parking, drop-off times and where to leave keys. Name the entrance if there are multiple units on the same site.\n\n## How to check it\n\nHave somebody unfamiliar with the workshop arrive using only the appointment page.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-improve-product-titles-for-personalised-gifts",
+    "title": "How to improve product titles for personalised gifts",
+    "excerpt": "A poetic collection name may hide what the shopper can actually buy.",
+    "body": "## What to change\n\nKeep the item type and personalisation option in the title where they help identify the product. Put length limits and turnaround details near the selector.\n\n## How to check it\n\nCompare the title, product options and confirmation to make sure the same personalisation requirements are shown.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-spot-a-location-page-returning-a-soft-404",
+    "title": "How to spot a location page returning a soft 404",
+    "excerpt": "A template may return a successful status even when no town content exists.",
+    "body": "## What to change\n\nCheck a known supported town, an invalid slug and a recently removed page. Make missing routes return a proper error or a relevant redirect where appropriate.\n\n## How to check it\n\nCompare content and status for all three cases after deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-credibility-signals-for-a-local-service-website",
+    "title": "How to audit credibility signals for a local service website",
+    "excerpt": "A badge or testimonial can be unclear about who issued it and what it proves.",
+    "body": "## What to change\n\nCheck that awards, memberships, photos and reviews are current, accurate and published with permission where needed.\n\n## How to check it\n\nAsk buyers which trust signals helped them verify the business and identify those that need clearer context.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-handle-a-publication-asking-for-an-exact-match-backlink-swap",
+    "title": "How to handle a publication asking for an exact-match backlink swap",
+    "excerpt": "A proposed exchange can distract from whether the reference helps readers.",
+    "body": "## What to change\n\nAssess editorial purpose and ask for natural attribution only where useful. Decline exchanges intended to manipulate ranking credit.\n\n## How to check it\n\nCheck the relevant Google policy and keep a record of what was agreed.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-make-bengali-and-english-brand-references-consistent",
+    "title": "How to make Bengali and English brand references consistent",
+    "excerpt": "A business can be described accurately in two languages without using identical spelling.",
+    "body": "## What to change\n\nUse the recognised name in each language and link the corresponding translations visibly. Keep phone and official website details consistent.\n\n## How to check it\n\nCompare what both versions call the same service and verify the contact channel opens correctly.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-contractor-arrival-windows-in-calgary",
+    "title": "How to explain contractor arrival windows in Calgary",
+    "excerpt": "A job may depend on access arrangements customers have not considered.",
+    "body": "## What to change\n\nState how appointment windows are confirmed and what happens when conditions or access make attendance difficult. Use a contact method the customer can actually reach on the day.\n\n## How to check it\n\nCheck the booking page against the dispatch notification and standard callback script.\n\nSee the [local market guide](/locations/countries/canada/calgary) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "handling-seasonal-closures-for-an-appointment-business",
+    "title": "Handling seasonal closures for an appointment business",
+    "excerpt": "A seasonal closure can be mistaken for a permanent shutdown.",
+    "body": "## What to change\n\nUse the appropriate Business Profile status or special hours for your actual closure. State reopening and availability only when confirmed.\n\n## How to check it\n\nCompare the listing, voicemail and website booking availability at the start and end of the closure.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-local-service-page-for-customers-comparing-repair-and-replacement",
+    "title": "How to write a local service page for customers comparing repair and replacement",
+    "excerpt": "A visitor may know their problem without knowing which solution to request.",
+    "body": "## What to change\n\nExplain how inspection guides the decision and which information helps your team advise. Use examples of variables your technicians actually check.\n\n## How to check it\n\nSample past enquiries and make sure readers can request help without choosing a technical outcome prematurely.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-troubleshoot-mismatched-www-and-apex-indexing",
+    "title": "How to troubleshoot mismatched www and apex indexing",
+    "excerpt": "Two hostnames can create conflicting versions of the same site.",
+    "body": "## What to change\n\nChoose one host and test that alternate hostname URLs redirect to their matching preferred URLs. Align canonicals, sitemap and navigation.\n\n## How to check it\n\nCheck deep paths and query preservation as well as the homepage.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-your-profile-after-takeovers-and-rebrands",
+    "title": "How to audit your profile after takeovers and rebrands",
+    "excerpt": "Brand changes often leave mismatched names or contact details.",
+    "body": "## What to change\n\nReview the public site, listing and appointment messages against the current trading information. Keep ownership and verification records together.\n\n## How to check it\n\nSearch for the old and new names and test where customers are sent from each.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-build-a-source-page-for-an-original-small-business-survey",
+    "title": "How to build a source page for an original small business survey",
+    "excerpt": "A chart can be quoted responsibly only if readers understand what was measured.",
+    "body": "## What to change\n\nPublish the question, sample, dates and limitations with the chart. Remove private responses and make aggregate values easy to reference.\n\n## How to check it\n\nAsk another reader to explain what the data can and cannot support before outreach.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-choose-public-sources-for-an-ai-visibility-audit",
+    "title": "How to choose public sources for an AI visibility audit",
+    "excerpt": "A wrong answer is easier to investigate when reliable reference pages are known.",
+    "body": "## What to change\n\nBuild a short list of the organisation’s own pages, relevant official directories and reputable third-party references. Record authorship and update dates when available.\n\n## How to check it\n\nCompare claims against the underlying text before blaming any single tool.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "local-relevance-for-an-austin-repair-page-without-stuffing-neighbourhood-names",
+    "title": "Local relevance for an Austin repair page without stuffing neighbourhood names",
+    "excerpt": "A neighbourhood list does not explain what happens when a customer calls.",
+    "body": "## What to change\n\nDescribe relevant geography only where it changes service. Add one genuine example of the type of work, access or arrival question that matters in your coverage area.\n\n## How to check it\n\nRemove the location phrases temporarily in a copy review and check that the page still helps a shopper choose a repair service.\n\nSee the [local market guide](/locations/countries/united-states/austin) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-label-mobile-and-in-shop-car-services-separately",
+    "title": "How to label mobile and in-shop car services separately",
+    "excerpt": "Drivers may assume every detailing package is available at their address.",
+    "body": "## What to change\n\nLabel service delivery on each package, describe water or access needs and make the booking form accept only appropriate locations.\n\n## How to check it\n\nReview callbacks caused by delivery-mode confusion and fix the page that generated them.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-showroom-location-page-customers-can-navigate",
+    "title": "How to write a showroom location page customers can navigate",
+    "excerpt": "Customers need clear arrival instructions before a showroom visit.",
+    "body": "## What to change\n\nState whether appointments are necessary, describe parking and give a contact if the shop sits inside a larger building.\n\n## How to check it\n\nSearch for the business from a phone and follow the link through to actual arrival instructions.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "testing-page-titles-after-a-redesign",
+    "title": "Testing page titles after a redesign",
+    "excerpt": "A reusable template can accidentally give every location the same title.",
+    "body": "## What to change\n\nExtract rendered titles from samples of service, location and editorial pages. Compare them with each page’s actual subject.\n\n## How to check it\n\nInspect the generated HTML after deploy and review the list for blank or repeated titles.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-a-quote-funnel-when-mobile-visits-rise",
+    "title": "How to audit a quote funnel when mobile visits rise",
+    "excerpt": "A mobile visitor may land on the right page and still get stuck on the form.",
+    "body": "## What to change\n\nRun through the form with one hand on a small screen. Note long selects, hidden required fields and confirmation issues.\n\n## How to check it\n\nCompare form starts with submissions where tracked and test once again on a slow connection.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-link-a-charity-sponsorship-without-turning-it-into-a-sales-claim",
+    "title": "How to link a charity sponsorship without turning it into a sales claim",
+    "excerpt": "Local support should be described accurately and respectfully.",
+    "body": "## What to change\n\nConfirm that the charity wants a public mention and check how sponsorship links are labelled. Link to information relevant to supporters.\n\n## How to check it\n\nReview whether the page would still be useful if search traffic never changed.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-verify-reviews-before-referencing-a-star-rating-in-website-copy",
+    "title": "How to verify reviews before referencing a star rating in website copy",
+    "excerpt": "A rating changes as customers leave new reviews.",
+    "body": "## What to change\n\nState the platform and capture date if quoting a snapshot. Link to the public profile so readers can see the current figures.\n\n## How to check it\n\nRecheck during routine editing and remove claims whose source can no longer be verified.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "check-which-parts-of-birmingham-a-mobile-mechanic-really-serves",
+    "title": "Check which parts of Birmingham a mobile mechanic really serves",
+    "excerpt": "A regional heading can hide firm coverage cut-offs.",
+    "body": "## What to change\n\nSet realistic availability by job category and make the new quote form ask for postcode up front. Explain any job types that require workshop equipment.\n\n## How to check it\n\nCompare contact submissions with your supported area and flag geographic misunderstanding as its own category.\n\nSee the [local market guide](/locations/countries/united-kingdom/birmingham) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "an-availability-page-for-emergency-callouts",
+    "title": "An availability page for emergency callouts",
+    "excerpt": "A visitor needing urgent help must know the actual response options.",
+    "body": "## What to change\n\nState the issues you handle, the call hours and coverage, and give a clear next step when the line is closed.\n\n## How to check it\n\nTest the published path outside office hours and check that instructions match actual staffing.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-design-a-photo-caption-that-helps-a-prospective-customer",
+    "title": "How to design a photo caption that helps a prospective customer",
+    "excerpt": "An unlabeled photo offers limited proof of what your team did.",
+    "body": "## What to change\n\nExplain the starting condition, the work and one visible detail. Obtain permission and remove identifying details that the owner did not approve for publication.\n\n## How to check it\n\nAsk someone who did not do the job to identify what changed from the caption and image alone.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-repair-broken-internal-anchor-links-after-editing-headings",
+    "title": "How to repair broken internal anchor links after editing headings",
+    "excerpt": "An in-page navigation can fail when a heading or ID changes.",
+    "body": "## What to change\n\nFollow each contents link on mobile and check that it lands at the matching section below any fixed header. Keep useful IDs stable across edits.\n\n## How to check it\n\nOpen the direct URL with its fragment in a new tab and confirm the intended section is visible.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-maps-and-organic-visibility-separately",
+    "title": "How to audit Maps and organic visibility separately",
+    "excerpt": "A map result and a website click represent different discovery surfaces.",
+    "body": "## What to change\n\nUse Business Profile performance for listing activity and Search Console for website search performance. Record their definitions and dates.\n\n## How to check it\n\nExplain changes in each separately before looking at appointment records for combined business outcomes.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-check-external-links-on-a-website-resources-page",
+    "title": "How to check external links on a website resources page",
+    "excerpt": "A resource list becomes less trustworthy when it points to irrelevant or expired pages.",
+    "body": "## What to change\n\nCheck whether each link still reaches the promised content. Replace it with the publisher’s current official resource where available.\n\n## How to check it\n\nRepeat the review on a schedule suited to how often the information changes.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-describe-emergency-availability-without-misleading-ai-summaries",
+    "title": "How to describe emergency availability without misleading AI summaries",
+    "excerpt": "Round-the-clock phone answering can be confused with round-the-clock callout availability.",
+    "body": "## What to change\n\nState the hours for each action in one place and make the differences explicit. Keep the website and listing consistent with staffing.\n\n## How to check it\n\nCompare a late-night answer shown in search with the actual next step offered by the service.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-verify-parking-and-access-on-an-ottawa-clinic-page",
+    "title": "How to verify parking and access on an Ottawa clinic page",
+    "excerpt": "Parking and accessible routes can change while addresses stay the same.",
+    "body": "## What to change\n\nDescribe the supported entrance and link to current arrival instructions. Have staff confirm any accessibility information that depends on the building.\n\n## How to check it\n\nTrace the route from parking or drop-off and update the website if signage differs.\n\nSee the [local market guide](/locations/countries/canada/ottawa) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-align-restaurant-opening-hours-and-kitchen-hours",
+    "title": "How to align restaurant opening hours and kitchen hours",
+    "excerpt": "Customers may arrive when the door is open but the kitchen is shut.",
+    "body": "## What to change\n\nShow kitchen hours, last orders and holiday changes on the menu page and booking confirmation. Maintain appropriate hours on the listing.\n\n## How to check it\n\nTest a late-evening booking and check that confirmation does not imply unavailable service.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-pricing-range-page-without-committing-to-a-fixed-quote",
+    "title": "How to write a pricing-range page without committing to a fixed quote",
+    "excerpt": "Customers need a guide price and a clear reason their job might cost more.",
+    "body": "## What to change\n\nList what the starting rate covers, the variables that change it and when a written quote can be supplied.\n\n## How to check it\n\nCompare several real quotes to the published range and update the page if it repeatedly sets the wrong expectation.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-handle-tracking-parameters-on-booking-landing-pages",
+    "title": "How to handle tracking parameters on booking landing pages",
+    "excerpt": "Campaign links can create alternate versions of a page without changing the service described.",
+    "body": "## What to change\n\nLog which parameters are needed for attribution, and keep the canonical pointed at the preferred clean URL when the content is equivalent.\n\n## How to check it\n\nVerify campaign data still travels through the booking flow and the sitemap excludes campaign variants.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-abandoned-service-requests-without-advanced-analytics",
+    "title": "How to audit abandoned service requests without advanced analytics",
+    "excerpt": "Staff notes can be enough to spot a recurring booking obstacle.",
+    "body": "## What to change\n\nKeep a short log of attempts that did not become confirmed jobs. Count reasons such as no reply, scope mismatch and timing.\n\n## How to check it\n\nPick the biggest avoidable reason and repeat the same logging after changing the relevant process.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-turn-a-press-mention-into-a-useful-referral-path",
+    "title": "How to turn a press mention into a useful referral path",
+    "excerpt": "A reader arriving from local news may want details unavailable on the homepage.",
+    "body": "## What to change\n\nProvide a short factual page about the referenced work or service. Keep contact details and relevant eligibility information easy to find.\n\n## How to check it\n\nCheck actual referral visits and enquiries rather than assuming every mention produces leads.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-document-branch-specific-services-for-public-results",
+    "title": "How to document branch-specific services for public results",
+    "excerpt": "A multi-branch business may have an offering available at only one location.",
+    "body": "## What to change\n\nPut branch and service together in a clear sentence and link to the correct booking route. Publish availability where users can verify it.\n\n## How to check it\n\nRun a realistic query for the service near each branch and record whether the sources match.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "service-pages-for-appointment-based-businesses-in-san-diego",
+    "title": "Service pages for appointment-based businesses in San Diego",
+    "excerpt": "Customers may assume same-day service from a vague availability claim.",
+    "body": "## What to change\n\nSay how bookings are confirmed, which hours staff can respond and what to expect after sending a request.\n\n## How to check it\n\nTest enquiries on a weekend and on a weekday to make sure the copy matches actual staffing.\n\nSee the [local market guide](/locations/countries/united-states/san-diego) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-show-appointment-only-access-on-a-clinic-listing",
+    "title": "How to show appointment-only access on a clinic listing",
+    "excerpt": "A customer who sees opening hours may assume walk-ins are accepted.",
+    "body": "## What to change\n\nPublish the appointment requirement clearly on landing pages and booking instructions. Use listing information consistent with the clinic’s public access policy.\n\n## How to check it\n\nCheck the first mobile screen and ask reception to log calls from visitors expecting walk-in service.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-avoid-two-service-pages-answering-the-same-search",
+    "title": "How to avoid two service pages answering the same search",
+    "excerpt": "A service and an almost identical package page can repeat the same answer.",
+    "body": "## What to change\n\nWrite the distinct customer decision for each URL. Combine pages if neither has a separate purpose and update the links pointing to the removed version.\n\n## How to check it\n\nCheck entry queries and internal navigation after consolidation rather than deciding from one ranking snapshot.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-diagnose-services-missing-from-a-rendered-mobile-page",
+    "title": "How to diagnose services missing from a rendered mobile page",
+    "excerpt": "Template or script failures can hide parts of a page that look fine on a laptop.",
+    "body": "## What to change\n\nUse a narrow viewport and check whether headings and useful links appear in the rendered document. Test the navigation without relying on hover.\n\n## How to check it\n\nInspect the live URL in Search Console where possible and retest after fixing the template.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-duplicate-business-listings-after-a-phone-number-change",
+    "title": "How to audit duplicate business listings after a phone-number change",
+    "excerpt": "Outdated listings can send customers to the previous number.",
+    "body": "## What to change\n\nCheck high-visibility directories and map surfaces with the business name and older number. Correct trusted listings through their official edit flow.\n\n## How to check it\n\nCall the live number from each key source and verify the same answer route.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-choose-anchor-text-for-internal-links-to-local-services",
+    "title": "How to choose anchor text for internal links to local services",
+    "excerpt": "A reader should know whether a link goes to a quote, location or guidance page.",
+    "body": "## What to change\n\nName the destination naturally and link near the relevant text. Use the same clear meaning even when wording varies.\n\n## How to check it\n\nRead the links aloud without their surrounding text and fix those whose destinations are unclear.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-publish-measurements-that-can-be-cited-without-exposing-customer-records",
+    "title": "How to publish measurements that can be cited without exposing customer records",
+    "excerpt": "A meaningful aggregate metric does not require publishing individual customer details.",
+    "body": "## What to change\n\nSummarise totals, timeframe and source at a level customers cannot be identified. Check permissions and remove identifiers from screenshots or examples.\n\n## How to check it\n\nHave a reviewer confirm the figure is reproducible from the authorised records.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-present-glasgow-service-zones-for-in-home-quotations",
+    "title": "How to present Glasgow service zones for in-home quotations",
+    "excerpt": "Local prospects need to understand whether the team will visit before quoting.",
+    "body": "## What to change\n\nExplain where you offer home visits, which visits incur a charge and which jobs can receive an initial estimate without an inspection.\n\n## How to check it\n\nCompare the coverage wording in your quote form, site and confirmation message.\n\nSee the [local market guide](/locations/countries/united-kingdom/glasgow) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "local-discovery-for-businesses-inside-shopping-centres",
+    "title": "Local discovery for businesses inside shopping centres",
+    "excerpt": "A building address can leave a visitor searching for the right floor.",
+    "body": "## What to change\n\nUse consistent unit information and add a simple description of the closest entrance and floor. Keep postal and navigation details readable.\n\n## How to check it\n\nWalk to the unit from the map pin and check each instruction against signage.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-name-call-to-action-buttons-on-a-quote-driven-website",
+    "title": "How to name call-to-action buttons on a quote-driven website",
+    "excerpt": "A vague button leaves visitors wondering whether they will book or only make contact.",
+    "body": "## What to change\n\nUse wording that describes the next step, then match the form and confirmation to that promise.\n\n## How to check it\n\nAsk a first-time visitor what they expect to happen after pressing each primary button.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-update-structured-business-hours-without-stale-snippets",
+    "title": "How to update structured business hours without stale snippets",
+    "excerpt": "A website may show today’s hours while structured data still describes a past schedule.",
+    "body": "## What to change\n\nUpdate the visible hours and any structured data that represents them. Keep holiday and regular opening details distinct.\n\n## How to check it\n\nCompare rendered HTML, the public listing and direct customer instructions in the same visit.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-local-seo-when-a-site-has-seasonal-traffic",
+    "title": "How to audit local SEO when a site has seasonal traffic",
+    "excerpt": "A demand drop may reflect the calendar rather than a broken page.",
+    "body": "## What to change\n\nCompare the same season in your own data and note changes in prices, service availability and campaign spend.\n\n## How to check it\n\nValidate with appointment or enquiry patterns before deciding to rewrite an evergreen page.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-ask-for-an-update-to-misleading-business-coverage",
+    "title": "How to ask for an update to misleading business coverage",
+    "excerpt": "An old partner page can make promises your team can no longer meet.",
+    "body": "## What to change\n\nSend the publisher the published URL, exact outdated detail and accurate replacement with a source. Keep the tone factual.\n\n## How to check it\n\nRepeat the customer journey after the update and confirm enquiries no longer go to the wrong area.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-use-update-dates-on-guides-with-changing-advice",
+    "title": "How to use update dates on guides with changing advice",
+    "excerpt": "A date only helps when it reflects real review or revision.",
+    "body": "## What to change\n\nAdd a last-reviewed date after checking the important sources and update the body where facts changed. Keep the publication date distinct when it matters.\n\n## How to check it\n\nSpot-check all claims tied to a recent update and record which source was checked.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-separate-local-and-remote-appointments-on-an-amsterdam-agency-site",
+    "title": "How to separate local and remote appointments on an Amsterdam agency site",
+    "excerpt": "An agency can offer remote work without being physically present in every market it serves.",
+    "body": "## What to change\n\nState where face-to-face meetings are available and make remote appointment options visible in the booking process.\n\n## How to check it\n\nMake separate test bookings and check that each confirmation states the mode and timezone.\n\nSee the [local market guide](/locations/countries/netherlands/amsterdam) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-manage-booking-links-when-you-change-providers",
+    "title": "How to manage booking links when you change providers",
+    "excerpt": "Old booking URLs can keep circulating after a migration.",
+    "body": "## What to change\n\nMake a list of links on listings, social profiles, QR codes and site buttons. Point them to the current provider and route old links you control to the closest replacement.\n\n## How to check it\n\nBook and cancel a test appointment from the profile and the website.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-add-service-exclusions-without-burying-the-sales-message",
+    "title": "How to add service exclusions without burying the sales message",
+    "excerpt": "Customers can waste time requesting work you cannot take.",
+    "body": "## What to change\n\nPut important exclusions beside the nearest relevant service detail. Offer an appropriate alternative only if your business actually offers one.\n\n## How to check it\n\nReview lost enquiries for a month and identify which exclusions visitors still miss.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-check-a-slow-location-finder-on-mobile-data",
+    "title": "How to check a slow location finder on mobile data",
+    "excerpt": "A location finder should help customers reach a page even if a map loads slowly.",
+    "body": "## What to change\n\nProvide searchable or browseable text links alongside the map. Avoid making the map script a prerequisite for accessing location information.\n\n## How to check it\n\nThrottle the connection and try to find, open and read a location without waiting for pins to render.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-a-clinic-website-s-factual-maintenance-process",
+    "title": "How to audit a clinic website’s factual maintenance process",
+    "excerpt": "A clinic page can stay indexed long after staff or contact details change.",
+    "body": "## What to change\n\nAssign each service page an owner and review date. Ask the responsible clinician or administrator to verify hours, availability and escalation instructions.\n\n## How to check it\n\nTest an edit from approval through publication and check both translated versions if the site has them.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-measure-referral-traffic-without-confusing-it-with-ranking-effects",
+    "title": "How to measure referral traffic without confusing it with ranking effects",
+    "excerpt": "A directory can send good customers even when keyword reports stay flat.",
+    "body": "## What to change\n\nTrack referrals and ask leads how they heard about you. Judge fit and outcome against the same standards used for other sources.\n\n## How to check it\n\nEvaluate over a period long enough to collect meaningful enquiries without assuming causation.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-check-ai-mentions-after-changing-your-official-domain",
+    "title": "How to check AI mentions after changing your official domain",
+    "excerpt": "An AI answer can cite the old domain while customers use a new one.",
+    "body": "## What to change\n\nUse matching-path redirects where you control the old domain, and update public profiles and important references. Keep the new address consistent in metadata.\n\n## How to check it\n\nCompare the old and new source URLs in the citations and confirm they lead to accurate content.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-validate-your-real-world-coverage-in-cork-before-expanding-content",
+    "title": "How to validate your real-world coverage in Cork before expanding content",
+    "excerpt": "Town-focused pages can quickly outgrow operational capacity.",
+    "body": "## What to change\n\nMatch requested locations to past completed jobs and current crew capacity. If prospects cannot book in an area, leave it out of the published coverage.\n\n## How to check it\n\nAsk the person who schedules jobs to verify the page before publishing each expansion.\n\nSee the [local market guide](/locations/countries/ireland/cork) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-measure-enquiry-boundaries-for-crews-that-travel",
+    "title": "How to measure enquiry boundaries for crews that travel",
+    "excerpt": "A wide service area is useful only if travel time and job size make sense.",
+    "body": "## What to change\n\nRecord postcode, estimated travel, service and whether the quote was accepted. Explain different coverage for installation and maintenance if policies differ.\n\n## How to check it\n\nGroup leads by service and travel band rather than drawing conclusions from traffic by city alone.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-make-a-portfolio-page-useful-for-an-agency-buyer",
+    "title": "How to make a portfolio page useful for an agency buyer",
+    "excerpt": "A gallery shows aesthetics; a buyer also needs to know what was delivered.",
+    "body": "## What to change\n\nExplain the client’s objective, your role and the deliverables you can show. Report results only when the measurement and permission support them.\n\n## How to check it\n\nAsk a prospective buyer to identify the service behind each project and follow the link to the relevant offering.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-plan-redirects-when-merging-two-small-websites",
+    "title": "How to plan redirects when merging two small websites",
+    "excerpt": "A blanket redirect to the homepage can lose relevance for old links.",
+    "body": "## What to change\n\nInventory old URLs and match each useful page to a new page with the equivalent purpose. Decide what should return a genuine not-found response.\n\n## How to check it\n\nCheck representative product, service and legal pages after DNS changes.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-audit-the-top-ten-organic-landing-pages",
+    "title": "How to audit the top ten organic landing pages",
+    "excerpt": "A small shortlist makes it possible to diagnose real problems quickly.",
+    "body": "## What to change\n\nExport landing pages for a consistent period and annotate each with its purpose, conversion route and major known issues.\n\n## How to check it\n\nPick fixes where impact and evidence are both strongest, then rerun the same export after publication.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-a-publication-bio-that-proves-relevant-experience",
+    "title": "How to write a publication bio that proves relevant experience",
+    "excerpt": "A long list of keywords does not tell an editor why readers should trust you.",
+    "body": "## What to change\n\nDescribe the work you do, what you contributed to the article and one relevant example that can be verified.\n\n## How to check it\n\nCheck that the linked profile supports the same role and experience.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-write-evidence-notes-under-a-portfolio-result",
+    "title": "How to write evidence notes under a portfolio result",
+    "excerpt": "A metric without a source can be repeated as if it were universally proven.",
+    "body": "## What to change\n\nName the system, timeframe and exact thing counted. State when results are estimates or an external report.\n\n## How to check it\n\nCheck what the result would mean if read without the rest of the case study.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-explain-mobile-car-care-availability-in-los-angeles",
+    "title": "How to explain mobile car care availability in Los Angeles",
+    "excerpt": "Travel and parking arrangements can matter more than listing every neighbourhood.",
+    "body": "## What to change\n\nTell customers what access is required at home, work or a shared garage. Put ZIP-code coverage and travel conditions close to the appointment action.\n\n## How to check it\n\nCheck a handful of recent estimates for access-related cancellations and update the booking instructions accordingly.\n\nSee the [local market guide](/locations/countries/united-states/los-angeles) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "what-to-put-on-a-bangla-contact-page-for-a-local-business",
+    "title": "What to put on a Bangla contact page for a local business",
+    "excerpt": "Local readers should be able to recognise the address and contact route quickly.",
+    "body": "## What to change\n\nUse the local spelling of area names, a working map link, and clearly labelled call and message options. Check both language versions after changing the business number.\n\n## How to check it\n\nAsk a Bangla reader to find the branch and call from a low-width mobile screen.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-plan-a-page-for-prepaid-gift-vouchers",
+    "title": "How to plan a page for prepaid gift vouchers",
+    "excerpt": "Gift buyers need confidence about redemption terms before paying.",
+    "body": "## What to change\n\nExplain delivery method, eligible services, validity terms and how the recipient books. Put answers near checkout as well as on the voucher page.\n\n## How to check it\n\nComplete a test purchase and check the recipient can use the voucher from its confirmation alone.\n\n## Reference\n\n[Google’s SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)\n\nExplore [On-page SEO](/seo-services/on-page-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-verify-accessibility-of-a-call-button-and-enquiry-form",
+    "title": "How to verify accessibility of a call button and enquiry form",
+    "excerpt": "A visually obvious call button can still be difficult to use with keyboard or assistive technology.",
+    "body": "## What to change\n\nFollow the page using only a keyboard, check visible focus and inspect form labels and error descriptions.\n\n## How to check it\n\nCorrect one error with a screen reader or keyboard and verify the form reports success without moving focus unexpectedly.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-prioritise-a-site-audit-when-your-developer-has-one-day",
+    "title": "How to prioritise a site audit when your developer has one day",
+    "excerpt": "An audit only helps if a short list can be shipped and checked.",
+    "body": "## What to change\n\nRank issues by customer impact, breadth and implementation risk. Put broken contact paths and unintended indexing blockers ahead of minor polish.\n\n## How to check it\n\nAgree a verification step for every selected fix and defer tasks without a clear expected outcome.\n\n## Reference\n\n[Search Console performance documentation](https://support.google.com/webmasters/answer/7576553)\n\nExplore [SEO audits](/seo-services/seo-audits) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-clean-up-outdated-guest-article-backlinks",
+    "title": "How to clean up outdated guest article backlinks",
+    "excerpt": "A past contribution can keep sending visitors to an expired offer.",
+    "body": "## What to change\n\nReview older articles you wrote and identify references that no longer help readers. Supply updated destinations only where the editorial point still holds.\n\n## How to check it\n\nTest the update and check the destination offers the promised information.\n\n## Reference\n\n[Google’s link spam policy](https://developers.google.com/search/docs/essentials/spam-policies#link-spam)\n\nExplore [Link building](/seo-services/link-building) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-classify-ai-answer-errors-before-fixing-the-website",
+    "title": "How to classify AI answer errors before fixing the website",
+    "excerpt": "A wrong quote, a missing reference and a confused business identity are different problems.",
+    "body": "## What to change\n\nSave examples and tag them by error type. Fix authoritative facts for identity errors and improve the relevant source for missing context.\n\n## How to check it\n\nRetest each group independently instead of using one overall visibility score.\n\n## Reference\n\n[Google’s AI search features guidance](https://developers.google.com/search/docs/appearance/ai-features)\n\nExplore [AI visibility](/seo-services/ai-visibility) if this issue affects several pages or locations."
+  },
+  {
+    "slug": "how-to-keep-bilingual-business-information-consistent-in-quebec-city",
+    "title": "How to keep bilingual business information consistent in Quebec City",
+    "excerpt": "A translated booking page can retain a stale service name or phone number.",
+    "body": "## What to change\n\nCreate a short bilingual record for public contact details, hours and official service names. Update both versions from that record when operations change.\n\n## How to check it\n\nRun a parallel test enquiry through both pages and compare the response path.\n\nSee the [local market guide](/locations/countries/canada/quebec-city) for service coverage and search considerations.\n\n## Reference\n\n[Business Profile representation guidelines](https://support.google.com/business/answer/3038177)\n\nExplore [Local SEO](/seo-services/local-seo) if this issue affects several pages or locations."
   }
 ]
