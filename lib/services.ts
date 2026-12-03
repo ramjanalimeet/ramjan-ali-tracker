@@ -8,6 +8,7 @@ export type ServiceGroup = {
 };
 
 export const WEBSITE_DESIGN = {
+  id: "website-design",
   href: "/seo-services/website-design",
   name: "Website Design",
   blurb: "Custom-coded websites, WordPress, Shopify and more",
@@ -46,5 +47,3 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
 ];
 
 export const ALL_SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.items);
-
-export const SPECIALIST_ADD_ONS = [...SERVICE_GROUPS[1].items, WEBSITE_DESIGN];

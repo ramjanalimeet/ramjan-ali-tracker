@@ -63,7 +63,7 @@ export function Header() {
                     <div className="mega-cols">
                       {SERVICE_GROUPS.map((g) => (
                         <div key={g.title} className={g.title === "SEO by specialization" ? "mega-specialist" : undefined}>
-                          <p className="mega-title">{g.title}</p>
+                          {g.title !== "Additional services" && <p className="mega-title">{g.title}</p>}
                           <ul>
                             {g.items.map((s) => (
                               <li key={s.href}>

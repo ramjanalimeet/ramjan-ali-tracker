@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLANS, usd } from "@/lib/pricing";
-import { SPECIALIST_ADD_ONS, WEBSITE_DESIGN } from "@/lib/services";
+import { WEBSITE_DESIGN } from "@/lib/services";
 import { AVATAR } from "@/lib/site";
 
 /** What each plan covers, worded as on the pricing page's "At a glance". */
@@ -31,11 +31,21 @@ const PLAN_OPTIONS = [
     ticks: [] as string[],
     popular: false,
   },
+  {
+    id: WEBSITE_DESIGN.id,
+    label: WEBSITE_DESIGN.name,
+    price: usd(WEBSITE_DESIGN.price),
+    per: "one-time",
+    includes: "Custom code, WordPress, Shopify and more",
+    ticks: [
+      "SEO-friendly, mobile-ready website",
+      "Conversion-focused design for calls, quotes or sales",
+      "Service pages and a blog",
+      "Custom dashboards scoped to your workflow",
+    ],
+    popular: false,
+  },
 ];
-
-const addOnLabel = (name: string) => name === WEBSITE_DESIGN.name
-  ? `${name} · ${usd(WEBSITE_DESIGN.price)} one-time`
-  : name;
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -44,17 +54,14 @@ export function HirePopup({
   onClose,
   initialPlan = "Growth",
   initialStep = 1,
-  initialAddOn,
 }: {
   onClose: () => void;
   initialPlan?: string;
   initialStep?: 1 | 2;
-  initialAddOn?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<1 | 2>(initialStep);
   const [plan, setPlan] = useState(initialPlan);
-  const [addOns, setAddOns] = useState<string[]>(initialAddOn ? [initialAddOn] : []);
   const [f, setF] = useState({ name: "", email: "", phone: "", website: "", message: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -69,8 +76,9 @@ export function HirePopup({
 
   const close = () => ref.current?.close();
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
-  const toggle = (name: string) => setAddOns((s) => (s.includes(name) ? s.filter((x) => x !== name) : [...s, name]));
-  const planText = chosen ? `${chosen.label}${chosen.per ? ` · ${chosen.price}${chosen.per}` : ""}` : "";
+  const planText = chosen?.id === WEBSITE_DESIGN.id
+    ? `${chosen.label} · ${chosen.price} one-time`
+    : chosen ? `${chosen.label}${chosen.per ? ` · ${chosen.price}${chosen.per}` : ""}` : "";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -87,7 +95,7 @@ export function HirePopup({
           phone: f.phone,
           website: f.website,
           plan: planText,
-          services: [chosen?.id === "Custom" ? "" : chosen?.includes, ...addOns.map(addOnLabel)].filter(Boolean).join(", "),
+          services: chosen?.id === WEBSITE_DESIGN.id ? WEBSITE_DESIGN.name : chosen?.id === "Custom" ? "" : chosen?.includes ?? "",
           message: f.message,
           page: location.pathname,
         }),
@@ -172,18 +180,6 @@ export function HirePopup({
                     ))}
                   </div>
                 </fieldset>
-                <fieldset>
-                  <legend>
-                    Add specialist work <span className="hire-opt">optional</span>
-                  </legend>
-                  <div className="hire-chips">
-                    {SPECIALIST_ADD_ONS.map((s) => (
-                      <button type="button" key={s.href} className={`hire-chip${addOns.includes(s.name) ? " on" : ""}`} aria-pressed={addOns.includes(s.name)} onClick={() => toggle(s.name)}>
-                        <span aria-hidden="true">{addOns.includes(s.name) ? "✓" : "+"}</span> {addOnLabel(s.name)}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
                 <div className="hire-foot">
                   <span className="hire-hint">{planText}</span>
                   <button className="btn btn-dark" disabled={!plan}>
@@ -196,7 +192,6 @@ export function HirePopup({
                 <div className="hire-summary">
                   <span>
                     <b>{planText}</b>
-                    {addOns.length > 0 && ` + ${addOns.map(addOnLabel).join(", ")}`}
                   </span>
                   <button type="button" onClick={() => setStep(1)}>
                     Change
