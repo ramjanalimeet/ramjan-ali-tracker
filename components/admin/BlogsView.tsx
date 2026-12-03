@@ -98,7 +98,7 @@ function BlogEditor({ ctx, entry, close, saved }: { ctx: AppCtx; entry?: Dashboa
         <Field label="Title"><input required maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
         <Field label="URL slug"><input required maxLength={100} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" readOnly={Boolean(entry)} value={slug} onChange={(e) => setSlug(e.target.value)} placeholder="my-new-article" /></Field>
         <Field label="Summary"><textarea rows={2} maxLength={500} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} /></Field>
-        <Field label="Article"><textarea rows={10} maxLength={100000} value={body} onChange={(e) => setBody(e.target.value)} required={status !== "draft"} /></Field>
+        <Field label="Article (Markdown supported)"><textarea rows={10} maxLength={100000} value={body} onChange={(e) => setBody(e.target.value)} required={status !== "draft"} /></Field>
         <Field label="Status">
           <select value={status} onChange={(e) => setStatus(e.target.value as DashboardBlog["current_status"])}>
             <option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option>

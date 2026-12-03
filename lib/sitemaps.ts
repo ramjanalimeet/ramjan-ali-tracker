@@ -108,8 +108,8 @@ export function sitemapIndex() {
   return xml(`${HEAD}<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${items}\n</sitemapindex>\n`);
 }
 
-export function sitemap(name: SitemapName) {
-  const urls = SITEMAPS[name]()
+export function sitemap(name: SitemapName, additional: Entry[] = []) {
+  const urls = [...SITEMAPS[name](), ...additional]
     .map((e) => {
       const images = (e.images ?? []).map(
         (src) => `\n    <image:image><image:loc>${esc(src)}</image:loc></image:image>`,
