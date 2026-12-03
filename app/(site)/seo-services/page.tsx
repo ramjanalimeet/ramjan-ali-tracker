@@ -23,7 +23,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Do you build new websites?",
-    a: "I focus on SEO. Most sites can be fixed rather than rebuilt. If a rebuild is truly needed, I will tell you and can guide the SEO side of it.",
+    a: "Yes. I offer Website Design for custom-coded sites, WordPress, Shopify and other platforms. I can also advise whether your existing site would benefit from targeted fixes.",
   },
   {
     q: "Will you need access to my website?",

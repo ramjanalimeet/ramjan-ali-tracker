@@ -1,3 +1,4 @@
+import { WEBSITE_DESIGN } from "@/lib/services";
 import Link from "next/link";
 import { Testimonials } from "@/components/Testimonials";
 import { CtaBand } from "@/components/CtaBand";
@@ -141,6 +142,22 @@ export default function PricingPage() {
         </div>
       </section>
       <PricingSection id="plans" />
+      <section className="sec tight" aria-labelledby="website-design-price">
+        <div className="wrap">
+          <div className="card design-offer">
+            <div>
+              <p className="eyebrow">Additional service</p>
+              <h2 id="website-design-price">Website Design</h2>
+              <p>Custom-coded websites, WordPress, Shopify and other platforms.</p>
+              <Link href={WEBSITE_DESIGN.href}>Explore Website Design →</Link>
+            </div>
+            <div>
+              <p className="design-price"><strong>{usd(WEBSITE_DESIGN.price)}</strong> <span>one-time</span></p>
+              <a className="btn btn-dark" href="?hire=website-design" data-hire="website-design">Request website design →</a>
+            </div>
+          </div>
+        </div>
+      </section>
       <Testimonials title="Why clients stay." />
       <section className="sec tight">
         <div className="wrap rv">

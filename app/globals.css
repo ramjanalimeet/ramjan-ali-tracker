@@ -1787,6 +1787,10 @@ a.card:hover .go span {
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
+.mega-specialist {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
 .mega-title {
   font-size: 12px;
   font-weight: 600;
@@ -4602,4 +4606,47 @@ dialog.hire::backdrop {
   .case-reading-photo {
     width: min(100%, 300px);
   }
+}
+
+.design-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.design-price strong {
+  font-size: clamp(32px, 5vw, 48px);
+  line-height: 1;
+}
+.design-price span,
+.design-preview figcaption {
+  color: var(--mute);
+  font-size: 14px;
+}
+.design-preview {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: 0 20px 40px -28px rgb(17 18 16 / 35%);
+}
+.design-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.design-preview figcaption {
+  padding: 9px 8px 4px;
+}
+.design-offer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+}
+.design-offer > div:first-child {
+  flex: 1 1 340px;
 }

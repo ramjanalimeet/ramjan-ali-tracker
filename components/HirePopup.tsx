@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLANS, usd } from "@/lib/pricing";
-import { SERVICE_GROUPS } from "@/lib/services";
+import { SPECIALIST_ADD_ONS, WEBSITE_DESIGN } from "@/lib/services";
 import { AVATAR } from "@/lib/site";
 
 /** What each plan covers, worded as on the pricing page's "At a glance". */
@@ -33,8 +33,9 @@ const PLAN_OPTIONS = [
   },
 ];
 
-/** Specialist work that can be added to any plan (the "SEO by specialization" group). */
-const ADD_ONS = SERVICE_GROUPS.find((g) => g.title === "SEO by specialization")?.items ?? [];
+const addOnLabel = (name: string) => name === WEBSITE_DESIGN.name
+  ? `${name} · ${usd(WEBSITE_DESIGN.price)} one-time`
+  : name;
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -43,15 +44,17 @@ export function HirePopup({
   onClose,
   initialPlan = "Growth",
   initialStep = 1,
+  initialAddOn,
 }: {
   onClose: () => void;
   initialPlan?: string;
   initialStep?: 1 | 2;
+  initialAddOn?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [step, setStep] = useState<1 | 2>(initialStep);
   const [plan, setPlan] = useState(initialPlan);
-  const [addOns, setAddOns] = useState<string[]>([]);
+  const [addOns, setAddOns] = useState<string[]>(initialAddOn ? [initialAddOn] : []);
   const [f, setF] = useState({ name: "", email: "", phone: "", website: "", message: "" });
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState("");
@@ -84,7 +87,7 @@ export function HirePopup({
           phone: f.phone,
           website: f.website,
           plan: planText,
-          services: [chosen?.id === "Custom" ? "" : chosen?.includes, ...addOns].filter(Boolean).join(", "),
+          services: [chosen?.id === "Custom" ? "" : chosen?.includes, ...addOns.map(addOnLabel)].filter(Boolean).join(", "),
           message: f.message,
           page: location.pathname,
         }),
@@ -174,7 +177,7 @@ export function HirePopup({
                     Add specialist work <span className="hire-opt">optional</span>
                   </legend>
                   <div className="hire-chips">
-                    {ADD_ONS.map((s) => (
+                    {SPECIALIST_ADD_ONS.map((s) => (
                       <button type="button" key={s.href} className={`hire-chip${addOns.includes(s.name) ? " on" : ""}`} aria-pressed={addOns.includes(s.name)} onClick={() => toggle(s.name)}>
                         <span aria-hidden="true">{addOns.includes(s.name) ? "✓" : "+"}</span> {s.name}
                       </button>
@@ -193,7 +196,7 @@ export function HirePopup({
                 <div className="hire-summary">
                   <span>
                     <b>{planText}</b>
-                    {addOns.length > 0 && ` + ${addOns.join(", ")}`}
+                    {addOns.length > 0 && ` + ${addOns.map(addOnLabel).join(", ")}`}
                   </span>
                   <button type="button" onClick={() => setStep(1)}>
                     Change
