@@ -129,7 +129,7 @@ export function MobileCta() {
         )}
       </div>
       )}
-      {hire && <HirePopup initialPlan={design ? "Custom" : undefined} initialAddOn={design ? WEBSITE_DESIGN.name : undefined} onClose={() => setHire(false)} />}
+      {hire && <HirePopup initialPlan={design ? WEBSITE_DESIGN.id : undefined} onClose={() => setHire(false)} />}
     </>
   );
 }
