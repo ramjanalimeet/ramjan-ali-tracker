@@ -5,6 +5,8 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { AVATAR } from "@/lib/site";
+import { WEBSITE_DESIGN } from "@/lib/services";
+
 const HirePopup = dynamic(() => import("./HirePopup").then((mod) => mod.HirePopup), { ssr: false });
 
 const HIDE_KEY = "mcta-hidden";
@@ -20,6 +22,7 @@ const NO_BAR = new Set(["/contact", "/pricing", ...LEGAL_PAGES.map((p) => p.href
 export function MobileCta() {
   const [hidden, setHidden] = useState(false);
   const [hire, setHire] = useState(false);
+  const [design, setDesign] = useState(false);
   const [on, setOn] = useState(false);
   const pathname = usePathname();
   const noBar = NO_BAR.has(pathname.replace(/\/$/, "") || "/");
@@ -30,15 +33,17 @@ export function MobileCta() {
     } catch {
       /* storage blocked */
     }
-    const open = () => setHire(true);
+    const open = () => { setDesign(false); setHire(true); };
     const openFromLink = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest?.("[data-hire]");
       if (!link || event.defaultPrevented || event.button !== 0) return;
       event.preventDefault();
+      setDesign(link.getAttribute("data-hire") === "website-design");
       setHire(true);
     };
     const params = new URLSearchParams(location.search);
     if (params.has("hire")) {
+      setDesign(params.get("hire") === "website-design");
       setHire(true);
       params.delete("hire");
       const query = params.toString();
@@ -124,7 +129,7 @@ export function MobileCta() {
         )}
       </div>
       )}
-      {hire && <HirePopup onClose={() => setHire(false)} />}
+      {hire && <HirePopup initialPlan={design ? "Custom" : undefined} initialAddOn={design ? WEBSITE_DESIGN.name : undefined} onClose={() => setHire(false)} />}
     </>
   );
 }

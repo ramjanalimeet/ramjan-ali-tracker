@@ -7,6 +7,13 @@ export type ServiceGroup = {
   items: Service[];
 };
 
+export const WEBSITE_DESIGN = {
+  href: "/seo-services/website-design",
+  name: "Website Design",
+  blurb: "Custom-coded websites, WordPress, Shopify and more",
+  price: 600,
+} as const;
+
 /** Every service on the site, grouped the way the Services menu shows them. */
 export const SERVICE_GROUPS: ServiceGroup[] = [
   {
@@ -30,6 +37,14 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
       { href: "/seo-services/link-building", name: "Link Building", blurb: "Relevant links that build real authority" },
     ],
   },
+  {
+    title: "Additional services",
+    heading: "Website design for your business.",
+    intro: "A one-time website project, scoped around your business and the platform that fits it.",
+    items: [WEBSITE_DESIGN],
+  },
 ];
 
 export const ALL_SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.items);
+
+export const SPECIALIST_ADD_ONS = [...SERVICE_GROUPS[1].items, WEBSITE_DESIGN];

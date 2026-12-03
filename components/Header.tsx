@@ -62,7 +62,7 @@ export function Header() {
                   <div className="mega-box">
                     <div className="mega-cols">
                       {SERVICE_GROUPS.map((g) => (
-                        <div key={g.title}>
+                        <div key={g.title} className={g.title === "SEO by specialization" ? "mega-specialist" : undefined}>
                           <p className="mega-title">{g.title}</p>
                           <ul>
                             {g.items.map((s) => (
