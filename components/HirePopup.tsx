@@ -179,7 +179,7 @@ export function HirePopup({
                   <div className="hire-chips">
                     {SPECIALIST_ADD_ONS.map((s) => (
                       <button type="button" key={s.href} className={`hire-chip${addOns.includes(s.name) ? " on" : ""}`} aria-pressed={addOns.includes(s.name)} onClick={() => toggle(s.name)}>
-                        <span aria-hidden="true">{addOns.includes(s.name) ? "✓" : "+"}</span> {s.name}
+                        <span aria-hidden="true">{addOns.includes(s.name) ? "✓" : "+"}</span> {addOnLabel(s.name)}
                       </button>
                     ))}
                   </div>
