@@ -1,3 +1,5 @@
+import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
+import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
 import { POSTS } from "../lib/posts";
 // The dashboard's backend: one Durable Object with a SQLite database holding
@@ -102,6 +104,7 @@ CREATE TABLE IF NOT EXISTS bookings (
 CREATE TABLE IF NOT EXISTS blog_entries (
   slug TEXT PRIMARY KEY, title TEXT NOT NULL, excerpt TEXT NOT NULL, body TEXT NOT NULL,
   status TEXT NOT NULL, publish_at INTEGER, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS lead_notifications (
   id TEXT PRIMARY KEY, recipient TEXT NOT NULL, account_id TEXT NOT NULL, reply_to TEXT,
   subject TEXT NOT NULL, body TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, due_at INTEGER NOT NULL);
@@ -1253,12 +1256,42 @@ export class AdminStore extends DurableObject<Env> {
     return this.settingsOut(url);
   }
 
+  private stockEditorialQueue() {
+    const key = "editorial_queue_count";
+    if (this.setting(key) === String(EDITORIAL_QUEUE.length)) return;
+    this.ctx.storage.transactionSync(() => {
+      const existing = new Set(this.q<{ slug: string }>(
+        "SELECT slug FROM blog_entries UNION SELECT slug FROM editorial_blog_imports",
+      ).map(({ slug }) => slug));
+      const builtIn = new Set(POSTS.map(({ slug }) => slug));
+      const pending = EDITORIAL_QUEUE.filter(({ slug }) =>
+        !existing.has(slug) && !builtIn.has(slug) && !RESERVED_BLOG_SLUGS.has(slug),
+      );
+      const timestamp = now();
+      const occupied = this.q<{ publish_at: number }>(
+        "SELECT publish_at FROM blog_entries WHERE status IN ('scheduled','published') AND publish_at > ?", timestamp,
+      ).map(({ publish_at }) => publish_at);
+      const slots = editorialSlots(timestamp, occupied, pending.length);
+      for (const [index, { slug, title, excerpt, body }] of pending.entries()) {
+        this.sql.exec("INSERT INTO blog_entries VALUES (?, ?, ?, ?, 'scheduled', ?, ?)",
+          slug, title, excerpt, body, slots[index], timestamp);
+        this.sql.exec("INSERT INTO editorial_blog_imports VALUES (?)", slug);
+      }
+      this.setSetting(key, String(EDITORIAL_QUEUE.length));
+    });
+  }
+
   // ---------- automation (cron) ----------
 
   async tick(): Promise<void> {
     if (this.ticking) return;
     this.ticking = true;
     try {
+      try {
+        this.stockEditorialQueue();
+      } catch (error) {
+        this.log("error", `Editorial queue: ${errMsg(error)}`);
+      }
       await this.sendLeadNotifications();
 
       await this.pollMail();
