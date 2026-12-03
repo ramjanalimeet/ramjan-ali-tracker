@@ -61,19 +61,23 @@ export function Header() {
                 <div className="dd mega">
                   <div className="mega-box">
                     <div className="mega-cols">
-                      {SERVICE_GROUPS.map((g) => (
-                        <div key={g.title} className={g.title === "SEO by specialization" ? "mega-specialist" : undefined}>
-                          {g.title !== "Additional services" && <p className="mega-title">{g.title}</p>}
-                          <ul>
-                            {g.items.map((s) => (
-                              <li key={s.href}>
-                                <Link href={s.href}>
-                                  {s.name}
-                                  <small>{s.blurb}</small>
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
+                      {[false, true].map((specialist) => (
+                        <div className="mega-column" key={String(specialist)}>
+                          {SERVICE_GROUPS.filter((group) => (group.title === "SEO by specialization") === specialist).map((group) => (
+                            <div key={group.title}>
+                              <p className="mega-title">{group.title}</p>
+                              <ul>
+                                {group.items.map((service) => (
+                                  <li key={service.href}>
+                                    <Link href={service.href}>
+                                      {service.name}
+                                      <small>{service.blurb}</small>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>

@@ -25,6 +25,7 @@ export function MobileCta() {
   const [design, setDesign] = useState(false);
   const [on, setOn] = useState(false);
   const pathname = usePathname();
+  const designFirst = design || pathname.replace(/\/$/, "") === WEBSITE_DESIGN.href;
   const noBar = NO_BAR.has(pathname.replace(/\/$/, "") || "/");
 
   useEffect(() => {
@@ -118,7 +119,7 @@ export function MobileCta() {
                 </svg>
                 <span>Book Call</span>
               </a>
-              <button type="button" className="mcta-hire" onClick={() => setHire(true)}>
+              <button type="button" className="mcta-hire" onClick={() => { setDesign(false); setHire(true); }}>
                 Hire me
                 <span className="arr" aria-hidden="true">
                   →
@@ -129,7 +130,7 @@ export function MobileCta() {
         )}
       </div>
       )}
-      {hire && <HirePopup initialPlan={design ? WEBSITE_DESIGN.id : undefined} onClose={() => setHire(false)} />}
+      {hire && <HirePopup initialPlan={designFirst ? WEBSITE_DESIGN.id : undefined} onClose={() => setHire(false)} />}
     </>
   );
 }
