@@ -69,7 +69,7 @@
     "slug": "how-to-diagnose-a-sitemap-url-that-returns-a-redirect",
     "title": "How to diagnose a sitemap URL that returns a redirect",
     "excerpt": "A sitemap should help search engines find the preferred address of useful content.",
-    "body": "## What to change\n\nResolve the redirect and replace the listed URL with its preferred indexable destination if it belongs in the sitemap. Fix internal links that still go through the redirect.\n\n## How to check it\n\nFetch the sitemap and test the updated URL after the next deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nResolve the redirect and replace the listed URL with its preferred indexable destination if it belongs in the sitemap. Fix internal links that still go through the redirect.\n\n## How to check it\n\nFetch the sitemap and test the updated URL after the next deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "audit-local-enquiries-that-never-reached-the-right-team",
@@ -111,7 +111,7 @@
     "slug": "how-to-find-local-landing-pages-missing-from-navigation",
     "title": "How to find local landing pages missing from navigation",
     "excerpt": "A page in a sitemap can still be hard for people to reach.",
-    "body": "## What to change\n\nPick priority pages and try to reach them through the service or location directory. Add a descriptive link where the destination helps the reader.\n\n## How to check it\n\nRepeat the exercise from a mobile navigation menu and from the most relevant service page.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nPick priority pages and try to reach them through the service or location directory. Add a descriptive link where the destination helps the reader.\n\n## How to check it\n\nRepeat the exercise from a mobile navigation menu and from the most relevant service page.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-pages-that-get-clicks-but-generate-no-suitable-enquiries",
@@ -153,7 +153,7 @@
     "slug": "how-to-test-forms-after-a-site-speed-refactor",
     "title": "How to test forms after a site speed refactor",
     "excerpt": "A faster page can still lose leads if the form stops delivering messages.",
-    "body": "## What to change\n\nSubmit a test through the normal mobile and desktop paths. Verify what appears in the dashboard, confirmation state and any owner notification.\n\n## How to check it\n\nRecord expected results for valid input, missing fields and retries after an intermittent connection.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nSubmit a test through the normal mobile and desktop paths. Verify what appears in the dashboard, confirmation state and any owner notification.\n\n## How to check it\n\nRecord expected results for valid input, missing fields and retries after an intermittent connection.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "audit-your-google-maps-listing-from-a-first-time-customer-s-phone",
@@ -195,7 +195,7 @@
     "slug": "how-to-find-stalled-redirects-after-consolidating-locations",
     "title": "How to find stalled redirects after consolidating locations",
     "excerpt": "A redirect chain can survive after the original landing page is removed.",
-    "body": "## What to change\n\nFollow the old URL and record each hop, then point the original path straight to the relevant final page. Update links and sitemaps.\n\n## How to check it\n\nRun the same check on common old variants and confirm the final content matches the old intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nFollow the old URL and record each hop, then point the original path straight to the relevant final page. Update links and sitemaps.\n\n## How to check it\n\nRun the same check on common old variants and confirm the final content matches the old intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-activity-without-comparing-unequal-reporting-dates",
@@ -237,7 +237,7 @@
     "slug": "how-to-check-canonical-tags-on-shopify-collection-products",
     "title": "How to check canonical tags on Shopify collection products",
     "excerpt": "A product can appear through several collection routes and tracking parameters.",
-    "body": "## What to change\n\nCheck the canonical on the direct product page and common alternate URLs. Compare the sitemap and navigation links with the preferred product address.\n\n## How to check it\n\nInspect a few products in Search Console rather than changing a theme based on a single example.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nCheck the canonical on the direct product page and common alternate URLs. Compare the sitemap and navigation links with the preferred product address.\n\n## How to check it\n\nInspect a few products in Search Console rather than changing a theme based on a single example.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-lead-quality-after-you-add-an-emergency-service-page",
@@ -279,7 +279,7 @@
     "slug": "when-to-keep-filter-urls-out-of-a-product-sitemap",
     "title": "When to keep filter URLs out of a product sitemap",
     "excerpt": "Filters can produce many combinations that do not add useful landing pages.",
-    "body": "## What to change\n\nIdentify filters shoppers use and decide which combinations merit their own distinct curated pages. Keep the other controls usable for customers without listing every combination as a preferred landing page.\n\n## How to check it\n\nWatch crawl reports and review proposed indexable filtered pages for item availability and distinct intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nIdentify filters shoppers use and decide which combinations merit their own distinct curated pages. Keep the other controls usable for customers without listing every combination as a preferred landing page.\n\n## How to check it\n\nWatch crawl reports and review proposed indexable filtered pages for item availability and distinct intent.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "what-to-check-when-a-london-location-page-gets-impressions-from-the-wrong-borough",
@@ -321,7 +321,7 @@
     "slug": "how-to-keep-image-previews-when-replacing-a-website-portfolio",
     "title": "How to keep image previews when replacing a website portfolio",
     "excerpt": "A new file path can leave old previews and references stale.",
-    "body": "## What to change\n\nUse new unique paths for replaced images, update visible image tags and metadata, and verify the image fetch without authentication.\n\n## How to check it\n\nFetch the page and its actual image URL and compare what page and social previews point to.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nUse new unique paths for replaced images, update visible image tags and metadata, and verify the image fetch without authentication.\n\n## How to check it\n\nFetch the page and its actual image URL and compare what page and social previews point to.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-paid-and-organic-leads-that-reach-the-same-contact-form",
@@ -363,7 +363,7 @@
     "slug": "a-technical-seo-test-for-image-loading-on-service-pages",
     "title": "A technical SEO test for image loading on service pages",
     "excerpt": "Images can dominate the mobile payload or shift content while loading.",
-    "body": "## What to change\n\nIdentify the hero image and inspect its download size and displayed dimensions on a phone. Provide dimensions and sensible sizes for inline images.\n\n## How to check it\n\nUse browser performance tools to compare the page before and after the change on the same conditions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nIdentify the hero image and inspect its download size and displayed dimensions on a phone. Provide dimensions and sensible sizes for inline images.\n\n## How to check it\n\nUse browser performance tools to compare the page before and after the change on the same conditions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-compare-enquiry-quality-across-two-genuinely-different-branches",
@@ -405,7 +405,7 @@
     "slug": "how-to-test-whether-cookie-settings-break-conversion-reporting",
     "title": "How to test whether cookie settings break conversion reporting",
     "excerpt": "Consent choices can legitimately change which events analytics records.",
-    "body": "## What to change\n\nTest accept and decline states against your configured consent behaviour. Check that forms and confirmations still work in both states.\n\n## How to check it\n\nKeep evidence of expected and observed events without logging personal details from test submissions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nTest accept and decline states against your configured consent behaviour. Check that forms and confirmations still work in both states.\n\n## How to check it\n\nKeep evidence of expected and observed events without logging personal details from test submissions.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-a-location-page-before-deciding-to-retire-it",
@@ -447,7 +447,7 @@
     "slug": "how-to-update-internal-links-after-changing-a-service-slug",
     "title": "How to update internal links after changing a service slug",
     "excerpt": "Navigation can continue sending readers through a redirect even when the old address resolves.",
-    "body": "## What to change\n\nList links from menus, guides and location pages. Update the references to the new preferred path and keep the old redirect for existing bookmarks.\n\n## How to check it\n\nCheck both URLs and review the sitemap for leftover references.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nList links from menus, guides and location pages. Update the references to the new preferred path and keep the old redirect for existing bookmarks.\n\n## How to check it\n\nCheck both URLs and review the sitemap for leftover references.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-quote-button-copy-against-the-actual-sales-process",
@@ -489,7 +489,7 @@
     "slug": "how-to-prevent-staging-urls-appearing-in-client-search-results",
     "title": "How to prevent staging URLs appearing in client search results",
     "excerpt": "A public preview can expose content that was never intended to be indexed.",
-    "body": "## What to change\n\nProtect private staging environments with authentication. If an old preview was public, confirm the response it now serves and use the correct removal or indexing procedure.\n\n## How to check it\n\nCheck the public response from a fresh session and review affected URLs in Search Console where you have access.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nProtect private staging environments with authentication. If an old preview was public, confirm the response it now serves and use the correct removal or indexing procedure.\n\n## How to check it\n\nCheck the public response from a fresh session and review affected URLs in Search Console where you have access.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "a-content-audit-for-outdated-case-study-metrics",
@@ -531,7 +531,7 @@
     "slug": "how-to-spot-a-location-page-returning-a-soft-404",
     "title": "How to spot a location page returning a soft 404",
     "excerpt": "A template may return a successful status even when no town content exists.",
-    "body": "## What to change\n\nCheck a known supported town, an invalid slug and a recently removed page. Make missing routes return a proper error or a relevant redirect where appropriate.\n\n## How to check it\n\nCompare content and status for all three cases after deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nCheck a known supported town, an invalid slug and a recently removed page. Make missing routes return a proper error or a relevant redirect where appropriate.\n\n## How to check it\n\nCompare content and status for all three cases after deployment.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-credibility-signals-for-a-local-service-website",
@@ -573,7 +573,7 @@
     "slug": "how-to-troubleshoot-mismatched-www-and-apex-indexing",
     "title": "How to troubleshoot mismatched www and apex indexing",
     "excerpt": "Two hostnames can create conflicting versions of the same site.",
-    "body": "## What to change\n\nChoose one host and test that alternate hostname URLs redirect to their matching preferred URLs. Align canonicals, sitemap and navigation.\n\n## How to check it\n\nCheck deep paths and query preservation as well as the homepage.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nChoose one host and test that alternate hostname URLs redirect to their matching preferred URLs. Align canonicals, sitemap and navigation.\n\n## How to check it\n\nCheck deep paths and query preservation as well as the homepage.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-your-profile-after-takeovers-and-rebrands",
@@ -615,7 +615,7 @@
     "slug": "testing-page-titles-after-a-redesign",
     "title": "Testing page titles after a redesign",
     "excerpt": "A reusable template can accidentally give every location the same title.",
-    "body": "## What to change\n\nExtract rendered titles from samples of service, location and editorial pages. Compare them with each page’s actual subject.\n\n## How to check it\n\nInspect the generated HTML after deploy and review the list for blank or repeated titles.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nExtract rendered titles from samples of service, location and editorial pages. Compare them with each page’s actual subject.\n\n## How to check it\n\nInspect the generated HTML after deploy and review the list for blank or repeated titles.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-a-quote-funnel-when-mobile-visits-rise",
@@ -657,7 +657,7 @@
     "slug": "how-to-repair-broken-internal-anchor-links-after-editing-headings",
     "title": "How to repair broken internal anchor links after editing headings",
     "excerpt": "An in-page navigation can fail when a heading or ID changes.",
-    "body": "## What to change\n\nFollow each contents link on mobile and check that it lands at the matching section below any fixed header. Keep useful IDs stable across edits.\n\n## How to check it\n\nOpen the direct URL with its fragment in a new tab and confirm the intended section is visible.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nFollow each contents link on mobile and check that it lands at the matching section below any fixed header. Keep useful IDs stable across edits.\n\n## How to check it\n\nOpen the direct URL with its fragment in a new tab and confirm the intended section is visible.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-maps-and-organic-visibility-separately",
@@ -699,7 +699,7 @@
     "slug": "how-to-handle-tracking-parameters-on-booking-landing-pages",
     "title": "How to handle tracking parameters on booking landing pages",
     "excerpt": "Campaign links can create alternate versions of a page without changing the service described.",
-    "body": "## What to change\n\nLog which parameters are needed for attribution, and keep the canonical pointed at the preferred clean URL when the content is equivalent.\n\n## How to check it\n\nVerify campaign data still travels through the booking flow and the sitemap excludes campaign variants.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nLog which parameters are needed for attribution, and keep the canonical pointed at the preferred clean URL when the content is equivalent.\n\n## How to check it\n\nVerify campaign data still travels through the booking flow and the sitemap excludes campaign variants.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-abandoned-service-requests-without-advanced-analytics",
@@ -741,7 +741,7 @@
     "slug": "how-to-diagnose-services-missing-from-a-rendered-mobile-page",
     "title": "How to diagnose services missing from a rendered mobile page",
     "excerpt": "Template or script failures can hide parts of a page that look fine on a laptop.",
-    "body": "## What to change\n\nUse a narrow viewport and check whether headings and useful links appear in the rendered document. Test the navigation without relying on hover.\n\n## How to check it\n\nInspect the live URL in Search Console where possible and retest after fixing the template.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nUse a narrow viewport and check whether headings and useful links appear in the rendered document. Test the navigation without relying on hover.\n\n## How to check it\n\nInspect the live URL in Search Console where possible and retest after fixing the template.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-duplicate-business-listings-after-a-phone-number-change",
@@ -783,7 +783,7 @@
     "slug": "how-to-update-structured-business-hours-without-stale-snippets",
     "title": "How to update structured business hours without stale snippets",
     "excerpt": "A website may show today’s hours while structured data still describes a past schedule.",
-    "body": "## What to change\n\nUpdate the visible hours and any structured data that represents them. Keep holiday and regular opening details distinct.\n\n## How to check it\n\nCompare rendered HTML, the public listing and direct customer instructions in the same visit.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nUpdate the visible hours and any structured data that represents them. Keep holiday and regular opening details distinct.\n\n## How to check it\n\nCompare rendered HTML, the public listing and direct customer instructions in the same visit.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-local-seo-when-a-site-has-seasonal-traffic",
@@ -825,7 +825,7 @@
     "slug": "how-to-check-a-slow-location-finder-on-mobile-data",
     "title": "How to check a slow location finder on mobile data",
     "excerpt": "A location finder should help customers reach a page even if a map loads slowly.",
-    "body": "## What to change\n\nProvide searchable or browseable text links alongside the map. Avoid making the map script a prerequisite for accessing location information.\n\n## How to check it\n\nThrottle the connection and try to find, open and read a location without waiting for pins to render.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nProvide searchable or browseable text links alongside the map. Avoid making the map script a prerequisite for accessing location information.\n\n## How to check it\n\nThrottle the connection and try to find, open and read a location without waiting for pins to render.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-a-clinic-website-s-factual-maintenance-process",
@@ -867,7 +867,7 @@
     "slug": "how-to-plan-redirects-when-merging-two-small-websites",
     "title": "How to plan redirects when merging two small websites",
     "excerpt": "A blanket redirect to the homepage can lose relevance for old links.",
-    "body": "## What to change\n\nInventory old URLs and match each useful page to a new page with the equivalent purpose. Decide what should return a genuine not-found response.\n\n## How to check it\n\nCheck representative product, service and legal pages after DNS changes.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nInventory old URLs and match each useful page to a new page with the equivalent purpose. Decide what should return a genuine not-found response.\n\n## How to check it\n\nCheck representative product, service and legal pages after DNS changes.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-audit-the-top-ten-organic-landing-pages",
@@ -909,7 +909,7 @@
     "slug": "how-to-verify-accessibility-of-a-call-button-and-enquiry-form",
     "title": "How to verify accessibility of a call button and enquiry form",
     "excerpt": "A visually obvious call button can still be difficult to use with keyboard or assistive technology.",
-    "body": "## What to change\n\nFollow the page using only a keyboard, check visible focus and inspect form labels and error descriptions.\n\n## How to check it\n\nCorrect one error with a screen reader or keyboard and verify the form reports success without moving focus unexpectedly.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing/overview)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
+    "body": "## What to change\n\nFollow the page using only a keyboard, check visible focus and inspect form labels and error descriptions.\n\n## How to check it\n\nCorrect one error with a screen reader or keyboard and verify the form reports success without moving focus unexpectedly.\n\n## Reference\n\n[Google’s crawling and indexing documentation](https://developers.google.com/search/docs/crawling-indexing)\n\nExplore [Technical SEO](/seo-services/technical-seo) if this issue affects several pages or locations."
   },
   {
     "slug": "how-to-prioritise-a-site-audit-when-your-developer-has-one-day",
