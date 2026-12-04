@@ -1,0 +1,99 @@
+.offer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, .65fr);
+  align-items: stretch;
+  gap: clamp(16px, 3vw, 36px);
+  margin-top: clamp(24px, 4vw, 46px);
+  padding: clamp(12px, 1.6vw, 20px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+}
+
+.features {
+  padding: clamp(10px, 2vw, 24px);
+}
+
+.features h2 {
+  margin: 12px 0 8px;
+  font-size: clamp(32px, 4vw, 53px);
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+
+.features p {
+  max-width: 44ch;
+  color: var(--ink-2);
+}
+
+.features ul {
+  margin: 16px 0;
+}
+
+.details {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.package {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+  min-width: 0;
+  padding: clamp(20px, 3vw, 36px);
+  color: #fff;
+  background: var(--dark);
+  border-radius: calc(var(--r) - 5px);
+}
+
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+}
+
+.price strong {
+  font-size: clamp(46px, 5vw, 68px);
+  letter-spacing: -.07em;
+  line-height: 1;
+}
+
+.price span,
+.delivery p {
+  color: #c9cdc3;
+  font-size: 14px;
+}
+
+.delivery {
+  padding-top: 14px;
+  border-top: 1px solid #ffffff30;
+}
+
+.delivery strong {
+  color: var(--accent);
+  font-size: 18px;
+}
+
+.delivery p {
+  margin: 4px 0 0;
+}
+
+.package a {
+  width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 680px) {
+  .offer {
+    grid-template-columns: 1fr;
+  }
+}

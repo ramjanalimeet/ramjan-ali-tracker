@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { HirePopup } from "@/components/HirePopup";
 import { PLANS, type Plan, usd } from "@/lib/pricing";
 
@@ -50,10 +50,12 @@ export function PricingSection({
   alt = false,
   id,
   showAllLink = false,
+  children,
 }: {
   alt?: boolean;
   id?: string;
   showAllLink?: boolean;
+  children?: ReactNode;
 }) {
   return (
     <section className={alt ? "sec alt" : "sec"} id={id}>
@@ -69,6 +71,7 @@ export function PricingSection({
           </p>
         </div>
         <PricingPlans />
+        {children}
         {showAllLink && (
           <div className="cta-row rv">
             <Link className="btn btn-ghost" href="/pricing">

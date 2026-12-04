@@ -8,6 +8,7 @@ import { PricingSection } from "@/components/PricingPlans";
 import { AI_PLAN, PLANS, fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
+import styles from "./pricing.module.css";
 
 const TITLE = "Pricing | Local SEO & AI Search Visibility | Ramjan Ali Akash";
 const DESCRIPTION = `All-in-one monthly pricing for local businesses. Local SEO from ${usd(fromPrice())}/month, with GEO & AI Visibility included from ${usd(AI_PLAN.price)}/month.`;
@@ -141,23 +142,34 @@ export default function PricingPage() {
           </div>
         </div>
       </section>
-      <PricingSection id="plans" />
-      <section className="sec tight" aria-labelledby="website-design-price">
-        <div className="wrap">
-          <div className="card design-offer">
-            <div>
-              <p className="eyebrow">Additional service</p>
-              <h2 id="website-design-price">Website Design</h2>
-              <p>Custom-coded websites, WordPress, Shopify and other platforms.</p>
-              <Link href={WEBSITE_DESIGN.href}>Explore Website Design →</Link>
-            </div>
-            <div>
-              <p className="design-price"><strong>{usd(WEBSITE_DESIGN.price)}</strong> <span>one-time</span></p>
-              <a className="btn btn-dark" href="?hire=website-design" data-hire="website-design">Request website design →</a>
-            </div>
+      <PricingSection id="plans">
+        <section className={styles.offer} aria-labelledby="website-design-price">
+          <div className={styles.features}>
+            <span className="eyebrow">Additional service</span>
+            <h2 id="website-design-price">Website Design</h2>
+            <p>A mobile-friendly website built around how customers find and contact your business.</p>
+            <ul className="ticks">
+              <li>Custom-coded, WordPress or Shopify builds</li>
+              <li>SEO-friendly service pages and blog setup</li>
+              <li>Clear paths to request a quote, book or buy</li>
+              <li>Custom dashboards available by scope</li>
+            </ul>
+            <Link className={styles.details} href={WEBSITE_DESIGN.href}>
+              Explore Website Design <span aria-hidden="true">→</span>
+            </Link>
           </div>
-        </div>
-      </section>
+          <div className={styles.package}>
+            <p className={styles.price}><strong>{usd(WEBSITE_DESIGN.price)}</strong><span>USD · one-time</span></p>
+            <div className={styles.delivery}>
+              <strong>Ready in 7–15 days</strong>
+              <p>From scope approval and content handoff.</p>
+            </div>
+            <a className="btn btn-accent" href={`?hire=${WEBSITE_DESIGN.id}`} data-hire={WEBSITE_DESIGN.id}>
+              Request website design <span className="arr" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+      </PricingSection>
       <Testimonials title="Why clients stay." />
       <section className="sec tight">
         <div className="wrap rv">
