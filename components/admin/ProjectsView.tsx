@@ -154,6 +154,7 @@ function ProjectEditor({ project, close, saved, removed, paymentRecorded }: {
   paymentRecorded: (id: string, receivedCents: number) => void;
 }) {
   const [entry, setEntry] = useState<ProjectInput>(project ?? blankProject);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [preview, setPreview] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -184,108 +185,114 @@ function ProjectEditor({ project, close, saved, removed, paymentRecorded }: {
   }
 
   return (
-    <Modal title={project ? "Project details" : "New project"} className="adm-project-panel" onClose={close}
-      footer={<button type="submit" form="admin-project-form" className="adm-btn primary" disabled={busy}>
-        {busy ? "Saving…" : project ? "Save changes" : "Create project"}
-      </button>}>
-      <div className="adm-stack lg">
-        <form id="admin-project-form" className="adm-stack lg" onSubmit={submit}>
-          <Field label="Project name">
-            <input className="adm-project-title" placeholder="Untitled project" required maxLength={160} value={entry.title}
-              onChange={(event) => update("title", event.target.value)} />
-          </Field>
-          <div className="adm-project-properties">
-            <Field label="Status"><select aria-label="Status" value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
-              {PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}
-            </select></Field>
-            <Field label="Project type"><select aria-label="Project type" value={entry.projectType}
-              onChange={(event) => update("projectType", event.target.value as ProjectType)}>
-              {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
-            </select></Field>
-            <Field label="Start date"><input type="date" value={entry.startDate} onChange={(event) => update("startDate", event.target.value)} /></Field>
-            <Field label="End date"><input type="date" min={entry.startDate || undefined} value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
-            <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
-          </div>
-
-          <section className="adm-project-editor-section" aria-labelledby="project-client-title">
-            <h3 id="project-client-title">Client details</h3>
+    <>
+      <Modal title={project ? "Project details" : "New project"} className="adm-project-panel" onClose={close}
+        footer={<div className="adm-project-footer-actions">
+          {project && <button type="button" className="adm-btn danger" disabled={busy} onClick={() => setConfirmRemove(true)}>Remove project</button>}
+          <button type="submit" form="admin-project-form" className="adm-btn primary" disabled={busy}>
+            {busy ? "Saving…" : project ? "Save changes" : "Create project"}
+          </button>
+        </div>}>
+        <div className="adm-stack lg">
+          <form id="admin-project-form" className="adm-stack lg" onSubmit={submit}>
+            <Field label="Project name">
+              <input className="adm-project-title" placeholder="Untitled project" required maxLength={160} value={entry.title}
+                onChange={(event) => update("title", event.target.value)} />
+            </Field>
             <div className="adm-project-properties">
-              <Field label="Client name"><input maxLength={160} value={entry.client} onChange={(e) => update("client", e.target.value)} /></Field>
-              <Field label="Email"><input type="email" maxLength={500} value={entry.clientEmail ?? ""} onChange={(e) => update("clientEmail", e.target.value)} /></Field>
-              <Field label="Phone"><input type="tel" maxLength={500} value={entry.clientPhone ?? ""} onChange={(e) => update("clientPhone", e.target.value)} /></Field>
-              <Field label="Website"><input type="url" placeholder="https://" maxLength={500} value={entry.clientWebsite ?? ""} onChange={(e) => update("clientWebsite", e.target.value)} /></Field>
+              <Field label="Status"><select aria-label="Status" value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
+                {PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}
+              </select></Field>
+              <Field label="Project type"><select aria-label="Project type" value={entry.projectType}
+                onChange={(event) => update("projectType", event.target.value as ProjectType)}>
+                {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
+              </select></Field>
+              <Field label="Start date"><input type="date" value={entry.startDate} onChange={(event) => update("startDate", event.target.value)} /></Field>
+              <Field label="End date"><input type="date" min={entry.startDate || undefined} value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
+              <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
             </div>
-          </section>
-          <details className="adm-project-access">
-            <summary>Login details</summary>
-            <div className="adm-project-properties">
-              <Field label="Login page"><input type="url" placeholder="https://" maxLength={500} value={entry.loginUrl ?? ""} onChange={(e) => update("loginUrl", e.target.value)} /></Field>
-              <Field label="Username or email"><input autoComplete="off" maxLength={500} value={entry.loginUsername ?? ""} onChange={(e) => update("loginUsername", e.target.value)} /></Field>
-              <Field label="Password manager reference"><input placeholder="Vault or item name" maxLength={500} value={entry.loginReference ?? ""} onChange={(e) => update("loginReference", e.target.value)} /></Field>
-            </div>
-          </details>
-        </form>
-        {project && <ProjectPayments projectId={project.id} projectType={entry.projectType} recorded={(total) => paymentRecorded(project.id, total)} />}
 
-          <section className="adm-project-editor-section" aria-labelledby="project-fields-title">
-            <div className="adm-project-toolbar">
-              <h3 id="project-fields-title">Custom fields</h3>
-              <button type="button" className="adm-btn sm" disabled={entry.fields.length >= 20}
-                onClick={() => update("fields", [...entry.fields, { name: "", value: "", type: "Text" }])}>Add field</button>
-            </div>
-            {entry.fields.map((field, index) => (
-              <div className="adm-project-field" key={index}>
-                <input form="admin-project-form" aria-label={`Field ${index + 1} name`} placeholder="Field name" required maxLength={80} value={field.name}
-                  onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, name: event.target.value } : item))} />
-                <select aria-label={`Field ${index + 1} type`} value={field.type ?? "Text"}
-                  onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index
-                    ? { ...item, type: event.target.value as FieldType, value: "" } : item))}>
-                  {FIELD_TYPES.map((type) => <option key={type}>{type}</option>)}
-                </select>
-                <input form="admin-project-form" aria-label={`Field ${index + 1} value`} placeholder="Value" maxLength={500}
-                  type={{ Text: "text", Date: "date", Number: "number", Link: "url" }[field.type ?? "Text"]}
-                  step={field.type === "Number" ? "any" : undefined} value={field.value}
-                  onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, value: event.target.value } : item))} />
-                <button type="button" className="adm-icon-btn" aria-label={`Remove field ${index + 1}`}
-                  onClick={() => update("fields", entry.fields.filter((_, pos) => pos !== index))}><Icon name="x" size={16} /></button>
+            <section className="adm-project-editor-section" aria-labelledby="project-client-title">
+              <h3 id="project-client-title">Client details</h3>
+              <div className="adm-project-properties">
+                <Field label="Client name"><input maxLength={160} value={entry.client} onChange={(e) => update("client", e.target.value)} /></Field>
+                <Field label="Email"><input type="email" maxLength={500} value={entry.clientEmail ?? ""} onChange={(e) => update("clientEmail", e.target.value)} /></Field>
+                <Field label="Phone"><input type="tel" maxLength={500} value={entry.clientPhone ?? ""} onChange={(e) => update("clientPhone", e.target.value)} /></Field>
+                <Field label="Website"><input type="url" placeholder="https://" maxLength={500} value={entry.clientWebsite ?? ""} onChange={(e) => update("clientWebsite", e.target.value)} /></Field>
               </div>
-            ))}
-          </section>
+            </section>
+            <details className="adm-project-access">
+              <summary>Login details</summary>
+              <div className="adm-project-properties">
+                <Field label="Login page"><input type="url" placeholder="https://" maxLength={500} value={entry.loginUrl ?? ""} onChange={(e) => update("loginUrl", e.target.value)} /></Field>
+                <Field label="Username or email"><input autoComplete="off" maxLength={500} value={entry.loginUsername ?? ""} onChange={(e) => update("loginUsername", e.target.value)} /></Field>
+                <Field label="Password manager reference"><input placeholder="Vault or item name" maxLength={500} value={entry.loginReference ?? ""} onChange={(e) => update("loginReference", e.target.value)} /></Field>
+              </div>
+            </details>
+          </form>
+          {project && <ProjectPayments projectId={project.id} projectType={entry.projectType} recorded={(total) => paymentRecorded(project.id, total)} />}
 
-          <section className="adm-project-editor-section" aria-labelledby="project-notes-title">
-            <div className="adm-project-toolbar">
-              <h3 id="project-notes-title">Project notes</h3>
-              <button type="button" className="adm-btn sm" aria-pressed={preview} onClick={() => setPreview(!preview)}>
-                {preview ? "Edit notes" : "Preview notes"}
-              </button>
-            </div>
-            {preview ? <div className="adm-project-notes">
-              {entry.notes.trim() ? <Markdown remarkPlugins={[remarkGfm]} disallowedElements={["img"]} skipHtml>{entry.notes}</Markdown> : <p>No notes yet.</p>}
-            </div> : <textarea aria-label="Project notes" rows={8} maxLength={30000} value={entry.notes}
-              placeholder={"Write a brief, meeting notes or a checklist…\n# Heading\n- [ ] Next task"}
-              onChange={(event) => update("notes", event.target.value)} />}
-          </section>
-          {error && <p className="adm-error" role="alert">{error}</p>}
-          {project && <RemoveProject project={project} removed={removed} />}
-      </div>
-    </Modal>
+            <section className="adm-project-editor-section" aria-labelledby="project-fields-title">
+              <div className="adm-project-toolbar">
+                <h3 id="project-fields-title">Custom fields</h3>
+                <button type="button" className="adm-btn sm" disabled={entry.fields.length >= 20}
+                  onClick={() => update("fields", [...entry.fields, { name: "", value: "", type: "Text" }])}>Add field</button>
+              </div>
+              {entry.fields.map((field, index) => (
+                <div className="adm-project-field" key={index}>
+                  <input form="admin-project-form" aria-label={`Field ${index + 1} name`} placeholder="Field name" required maxLength={80} value={field.name}
+                    onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, name: event.target.value } : item))} />
+                  <select aria-label={`Field ${index + 1} type`} value={field.type ?? "Text"}
+                    onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index
+                      ? { ...item, type: event.target.value as FieldType, value: "" } : item))}>
+                    {FIELD_TYPES.map((type) => <option key={type}>{type}</option>)}
+                  </select>
+                  <input form="admin-project-form" aria-label={`Field ${index + 1} value`} placeholder="Value" maxLength={500}
+                    type={{ Text: "text", Date: "date", Number: "number", Link: "url" }[field.type ?? "Text"]}
+                    step={field.type === "Number" ? "any" : undefined} value={field.value}
+                    onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, value: event.target.value } : item))} />
+                  <button type="button" className="adm-icon-btn" aria-label={`Remove field ${index + 1}`}
+                    onClick={() => update("fields", entry.fields.filter((_, pos) => pos !== index))}><Icon name="x" size={16} /></button>
+                </div>
+              ))}
+            </section>
+
+            <section className="adm-project-editor-section" aria-labelledby="project-notes-title">
+              <div className="adm-project-toolbar">
+                <h3 id="project-notes-title">Project notes</h3>
+                <button type="button" className="adm-btn sm" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+                  {preview ? "Edit notes" : "Preview notes"}
+                </button>
+              </div>
+              {preview ? <div className="adm-project-notes">
+                {entry.notes.trim() ? <Markdown remarkPlugins={[remarkGfm]} disallowedElements={["img"]} skipHtml>{entry.notes}</Markdown> : <p>No notes yet.</p>}
+              </div> : <textarea aria-label="Project notes" rows={8} maxLength={30000} value={entry.notes}
+                placeholder={"Write a brief, meeting notes or a checklist…\n# Heading\n- [ ] Next task"}
+                onChange={(event) => update("notes", event.target.value)} />}
+            </section>
+            {error && <p className="adm-error" role="alert">{error}</p>}
+        </div>
+      </Modal>
+      {project && confirmRemove && <RemoveProject project={project} removed={removed} close={() => setConfirmRemove(false)} />}
+    </>
   );
 }
 
-function RemoveProject({ project, removed }: { project: Project; removed: (id: string) => void }) {
+function RemoveProject({ project, removed, close }: { project: Project; removed: (id: string) => void; close: () => void }) {
   const [title, setTitle] = useState("");
-  const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
-  const confirmed = title === project.title && confirmation === "CONFIRM";
 
   async function remove(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!confirmed || busy) return;
+    if (title !== project.title || busy) return;
     setBusy(true);
     setError("");
     try {
-      await api(`projects/${project.id}`, { method: "DELETE", body: { title, confirmation, revision: project.revision } });
+      await api(`projects/${project.id}/remove`, {
+        body: { title, confirmation: "CONFIRM", revision: project.revision },
+      });
       removed(project.id);
     } catch (e) {
       setError((e as Error).message);
@@ -295,20 +302,29 @@ function RemoveProject({ project, removed }: { project: Project; removed: (id: s
   }
 
   return (
-    <details className="adm-project-remove">
-      <summary>Remove project</summary>
+    <Modal title="Confirm project removal" onClose={close}>
       <form className="adm-stack" onSubmit={remove}>
-        <p>This removes the project from Projects. Its payment history stays in Earnings.</p>
-        <Field label="Type project name"><input placeholder={project.title} value={title}
-          onChange={(e) => setTitle(e.target.value)} autoComplete="off" required /></Field>
-        <Field label="Type CONFIRM"><input value={confirmation} onChange={(e) => setConfirmation(e.target.value)}
+        <p>Remove this project from Projects. Its payments will stay in Earnings.</p>
+        <div className="adm-project-toolbar adm-project-remove-name">
+          <strong>{project.title}</strong>
+          <button type="button" className="adm-btn sm" onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(project.title);
+              setCopied(true);
+            } catch { setError("Select and copy the project name above."); }
+          }}>{copied ? "Copied" : "Copy name"}</button>
+        </div>
+        <Field label="Paste or type the project name"><input value={title} onChange={(e) => setTitle(e.target.value)}
           autoComplete="off" required /></Field>
         {error && <p className="adm-error" role="alert">{error}</p>}
-        <button type="submit" className="adm-btn danger self-start" disabled={!confirmed || busy}>
-          {busy ? "Removing…" : "Confirm removal"}
-        </button>
+        <div className="adm-project-tools-inline">
+          <button className="adm-btn" type="button" onClick={close} disabled={busy}>Cancel</button>
+          <button type="submit" className="adm-btn danger" disabled={title !== project.title || busy}>
+            {busy ? "Removing…" : "Confirm removal"}
+          </button>
+        </div>
       </form>
-    </details>
+    </Modal>
   );
 }
 

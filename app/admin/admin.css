@@ -3206,64 +3206,41 @@ body:has(.adm-login) {
 }
 .adm-earnings-header-filters .adm-project-search { margin-inline-start: 0; }
 .adm-payments-table tbody tr.adm-payment-editable { cursor: pointer; }
-.adm-project-remove {
-  padding: 12px;
-  color: #992a24;
-  border: 1px solid #f1d3cf;
-  border-radius: var(--a-r);
-}
-.adm-project-remove summary { cursor: pointer; font-weight: 650; }
-.adm-project-remove form { margin-top: 10px; }
-.adm-meeting-month-controls {
+.adm-project-footer-actions {
+  width: 100%;
   display: flex;
-  align-items: end;
-  gap: 7px;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.adm-project-footer-actions .danger { margin-inline-end: auto; }
+.adm-project-remove-name {
+  padding: 10px;
+  background: var(--a-side);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  overflow-wrap: anywhere;
+}
+.adm-workspace-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.adm-workspace-table table { min-width: 550px; }
+.adm-workspace-table tbody tr { cursor: default; }
+.adm-workspace-table td.adm-workspace-note {
+  max-width: 340px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.adm-workspace-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .adm-meeting-list { margin-top: 8px; }
 .adm-meeting-list li > .adm-project-status { white-space: nowrap; }
-.adm-meeting-calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin-top: 14px;
-}
-.adm-meeting-weekday {
-  padding: 3px;
-  text-align: center;
-  font-size: 12px;
-  color: var(--a-ink-2);
-}
-.adm-meeting-calendar-grid button {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  min-height: 42px;
-  padding: 5px;
-  background: var(--a-bg);
-  border: 1px solid var(--a-line);
-  border-radius: 6px;
-  color: var(--a-ink);
-  cursor: pointer;
-}
-.adm-meeting-calendar-grid button:hover,
-.adm-meeting-calendar-grid button[aria-pressed="true"] {
-  background: var(--a-active);
-  color: var(--a-active-ink);
-}
-.adm-meeting-calendar-grid button[aria-current="date"] { border-color: var(--a-green); }
-.adm-meeting-calendar-grid button b {
-  padding: 0 4px;
-  border-radius: 4px;
-  background: var(--a-active);
-  color: var(--a-active-ink);
-  font-size: 11px;
-}
-.adm-meeting-month-list {
-  border-top: 1px solid var(--a-line);
-  margin-top: 14px;
-  padding-top: 12px;
-}
-.adm-meeting-month-list h3 { font-size: 14px; margin: 0 0 6px; }
 @media (max-width: 760px) {
   .adm .adm-side .adm-nav { min-width: 0; overflow-x: auto; }
   .adm .adm-side .adm-nav-item { flex-shrink: 0; }
