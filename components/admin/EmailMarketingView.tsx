@@ -494,7 +494,7 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard 
               </>
             ) : <Field label="Template name"><input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></Field>}
             <Field label="Subject"><input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
-            <Field label="Message"><textarea required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+            <Field label="Message"><textarea aria-label="Message" required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
             {composing && (
               <>
                 <Field label="Send time (Dhaka)" hint="Leave blank to queue for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" value={sendTime} onChange={(event) => setSendTime(event.target.value)} /></Field>
@@ -503,7 +503,7 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard 
                 {followUp && (
                   <>
                     <Field label="Days after first email"><input type="number" name="followDays" min={1} max={30} defaultValue={draft?.followUp?.days ?? 3} required /></Field>
-                    <Field label="Follow-up message"><textarea name="followBody" rows={4} maxLength={20000} defaultValue={draft?.followUp?.body ?? ""} required /></Field>
+                    <Field label="Follow-up message"><textarea name="followBody" aria-label="Follow-up message" rows={4} maxLength={20000} defaultValue={draft?.followUp?.body ?? ""} required /></Field>
                   </>
                 )}
               </>
