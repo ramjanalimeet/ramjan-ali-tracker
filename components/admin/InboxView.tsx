@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AppCtx } from "./AdminApp";
 import type { Message } from "./types";
 import { api, Brand, Empty, fmtDateTime, Icon, Modal, timeAgo } from "./ui";
@@ -27,15 +27,18 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
   const [refreshing, setRefreshing] = useState(false);
 
   const { toast } = ctx;
-  const load = useCallback(
-    (showError = true) =>
-      Promise.all([api<Message[]>("inbox"), api<Message[]>("inbox?box=spam")])
-        .then(([inbox, spam]) => { setItems(inbox); setSpamItems(spam); })
-        .catch((e) => {
-          if (showError) toast(e.message, "error");
-        }),
-    [toast],
-  );
+  const inboxRequest = useRef(0);
+  const load = useCallback(async (showError = true) => {
+    const request = ++inboxRequest.current;
+    try {
+      const [inbox, spam] = await Promise.all([api<Message[]>("inbox"), api<Message[]>("inbox?box=spam")]);
+      if (request !== inboxRequest.current) return;
+      setItems((current) => JSON.stringify(current) === JSON.stringify(inbox) ? current : inbox);
+      setSpamItems((current) => JSON.stringify(current) === JSON.stringify(spam) ? current : spam);
+    } catch (e) {
+      if (showError && request === inboxRequest.current) toast((e as Error).message, "error");
+    }
+  }, [toast]);
   useEffect(() => {
     void load();
     const refresh = () => {
@@ -44,6 +47,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
     const timer = window.setInterval(refresh, 5_000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
+      ++inboxRequest.current;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };
@@ -60,14 +64,16 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
   const refreshNow = async () => {
     setRefreshing(true);
     await load();
-    window.setTimeout(() => setRefreshing(false), 250);
+    setRefreshing(false);
   };
 
   const open = async (m: Message) => {
     setSel(m.contact_id || m.id);
     if (!m.read) {
+      ++inboxRequest.current;
       setItems((list) => list?.map((x) => (x.id === m.id ? { ...x, read: 1 } : x)) ?? null);
       await api(`inbox/${m.id}/read`, { body: {} }).catch(() => {});
+      void load(false);
       ctx.refreshBadge();
     }
   };
@@ -84,6 +90,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
             className="adm-link"
             onClick={async () => {
               await api("inbox/read-all", { body: {} });
+              ++inboxRequest.current;
               setItems((l) => l?.map((x) => ({ ...x, read: 1 })) ?? null);
               ctx.refreshBadge();
             }}
@@ -169,7 +176,10 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
   const [writtenReply, setReply] = useState<string | null>(null);
   const reply = writtenReply ?? (firstFormReply ? template : "");
   const [busy, setBusy] = useState<"" | "send" | "ai">("");
-  const threadEnd = useRef<HTMLDivElement>(null);
+  const threadScroller = useRef<HTMLDivElement>(null);
+  const followThread = useRef(true);
+  const threadRequest = useRef(0);
+  const sendingReply = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const imageInput = useRef<HTMLInputElement>(null);
   const videoInput = useRef<HTMLInputElement>(null);
@@ -195,13 +205,11 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
   }, [m.id, canReply, ctx.accounts]);
 
   const loadThread = useCallback(() => {
-    if (!hasThread || document.visibilityState !== "visible") return;
+    if (!hasThread || sendingReply.current || document.visibilityState !== "visible") return;
+    const request = ++threadRequest.current;
     void api<Message[]>(`inbox/${m.id}/thread`).then((next) => {
-      setThread((current) => {
-        const currentKey = current.map((item) => `${item.id}:${item.created_at}`).join("|");
-        const nextKey = next.map((item) => `${item.id}:${item.created_at}`).join("|");
-        return currentKey === nextKey ? current : next;
-      });
+      if (request !== threadRequest.current) return;
+      setThread((current) => JSON.stringify(current) === JSON.stringify(next) ? current : next);
     }).catch(() => {});
   }, [m.id, hasThread]);
 
@@ -210,13 +218,15 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
     const timer = window.setInterval(loadThread, 5_000);
     document.addEventListener("visibilitychange", loadThread);
     return () => {
+      ++threadRequest.current;
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", loadThread);
     };
   }, [loadThread]);
 
-  useEffect(() => {
-    threadEnd.current?.scrollIntoView({ block: "end" });
+  useLayoutEffect(() => {
+    const area = threadScroller.current;
+    if (area && followThread.current) area.scrollTop = area.scrollHeight;
   }, [thread]);
 
   const addFiles = async (files: FileList | null) => {
@@ -294,7 +304,10 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
         <input autoFocus value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder={confirmAction === "spam" ? "Type spam" : m.from_addr} />
       </Modal>}
 
-      <div className="adm-thread">
+      <div className="adm-thread" ref={threadScroller} onScroll={(event) => {
+        const area = event.currentTarget;
+        followThread.current = area.scrollHeight - area.clientHeight - area.scrollTop < 48;
+      }}>
         {thread.map((t) => (
           <article key={t.id} className={`adm-bubble ${t.direction}`}>
             <header>
@@ -319,7 +332,6 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
             </div>}
           </article>
         ))}
-        <div ref={threadEnd} />
       </div>
 
       {canReply ? (
@@ -334,6 +346,9 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
             const sentAttachments = attachments;
             const sentAt = Date.now();
             const optimisticId = `sending-${sentAt}`;
+            followThread.current = true;
+            sendingReply.current = true;
+            ++threadRequest.current;
             setThread((current) => [...current, {
               ...m,
               id: optimisticId,
@@ -362,6 +377,7 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
               setAttachments(sentAttachments);
               ctx.toast((err as Error).message, "error");
             } finally {
+              sendingReply.current = false;
               setBusy("");
             }
           }}

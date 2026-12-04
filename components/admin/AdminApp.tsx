@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
@@ -118,8 +118,13 @@ function Login({ onDone }: { onDone: () => void }) {
   );
 }
 
+function viewFromHash(): View {
+  if (typeof window === "undefined") return "overview";
+  return NAV.find((item) => item.id === window.location.hash.slice(1))?.id ?? "overview";
+}
+
 function Shell() {
-  const [view, setView] = useState<View>("overview");
+  const [view, setView] = useState<View>(viewFromHash);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [unread, setUnread] = useState(0);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
@@ -127,6 +132,7 @@ function Shell() {
   const [navOpen, setNavOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const unreadRef = useRef<number | null>(null);
+  const badgeRequest = useRef(0);
 
   const toast = useCallback((msg: string, kind: "ok" | "error" = "ok") => {
     const id = Date.now() + Math.random();
@@ -139,8 +145,10 @@ function Shell() {
   }, []);
 
   const refreshBadge = useCallback(() => {
-    api<{ unread: number }>("overview")
+    const request = ++badgeRequest.current;
+    api<{ unread: number }>("inbox/unread-count")
       .then((o) => {
+        if (request !== badgeRequest.current || unreadRef.current === o.unread) return;
         const previous = unreadRef.current;
         if (previous !== null && o.unread > previous) {
           const added = o.unread - previous;
@@ -160,7 +168,7 @@ function Shell() {
     const fromHash = () => {
       const h = location.hash.slice(1);
       if (h === "settings") setSettings("email");
-      else setView(NAV.find((item) => item.id === h)?.id ?? "overview");
+      else setView(viewFromHash());
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -168,10 +176,15 @@ function Shell() {
     refreshBadge();
     const t = setInterval(refreshBadge, 5_000);
     return () => {
+      ++badgeRequest.current;
       window.removeEventListener("hashchange", fromHash);
       clearInterval(t);
     };
   }, [reloadAccounts, refreshBadge]);
+
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [view]);
 
   const go = (v: View) => {
     setView(v);
