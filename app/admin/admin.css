@@ -2826,3 +2826,62 @@ body:has(.adm-login) {
     justify-self: start;
   }
 }
+
+.adm-marketing-nav {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--a-line);
+}
+.adm-marketing-nav > p {
+  margin: 0 0 5px;
+  padding-inline: 10px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.adm-marketing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.adm-marketing-recipients {
+  min-width: 0;
+  max-height: 160px;
+  overflow: auto;
+  border: 1px solid var(--a-line);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.adm label.adm-marketing-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.adm-marketing-check input[type="checkbox"] {
+  flex: none;
+  width: auto;
+}
+.adm-marketing-mobile,
+.adm-marketing-tabs {
+  display: none;
+}
+@media (min-width: 761px) {
+  .adm-side .adm-nav {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+@media (max-width: 760px) {
+  .adm-side .adm-marketing-nav { display: none; }
+  .adm-side .adm-marketing-mobile { display: flex; }
+  .adm-marketing-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--a-line);
+  }
+  .adm-marketing-tabs button { flex: none; }
+}

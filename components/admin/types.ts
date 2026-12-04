@@ -107,4 +107,4 @@ export interface Settings {
   unsubscribeLine: string;
 }
 
-export type View = "overview" | "inbox" | "blogs" | "contacts";
+export type View = "overview" | "inbox" | "blogs" | "contacts" | import("./EmailMarketingView").MarketingPage;

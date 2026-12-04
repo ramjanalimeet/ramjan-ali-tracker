@@ -205,7 +205,21 @@ function ResendInboxRow({ account, ctx, onConnect }: { account?: Account; ctx: A
   );
 }
 
-function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; account?: Account; initialProvider?: string; onDone: () => void }) {
+export function MarketingMailboxes({ ctx }: { ctx: AppCtx }) {
+  const [editing, setEditing] = useState<Account | "new" | null>(null);
+  if (editing) return <EmailForm ctx={ctx} account={typeof editing === "object" ? editing : undefined}
+    initialProvider="gmail" gmailOnly onDone={() => setEditing(null)} />;
+  const gmail = ctx.accounts.filter((account) => account.config.smtpHost === "smtp.gmail.com");
+  return (
+    <div className="adm-stack">
+      <p className="adm-hint">Connect Gmail or Google Workspace to send scheduled emails and receive campaign replies.</p>
+      {gmail.map((account) => <AccountRow key={account.id} a={account} ctx={ctx} onEdit={() => setEditing(account)} />)}
+      <button className="adm-btn primary self-start" onClick={() => setEditing("new")}>Add Gmail account</button>
+    </div>
+  );
+}
+
+function EmailForm({ ctx, account, initialProvider, gmailOnly, onDone }: { ctx: AppCtx; account?: Account; initialProvider?: string; gmailOnly?: boolean; onDone: () => void }) {
   const c = account?.config ?? {};
   const guess = initialProvider || (c.provider === "resend" ? "resend" : PROVIDERS.find((p) => p.smtpHost && p.smtpHost === c.smtpHost)?.id ?? (account ? "custom" : "gmail"));
   const [provider, setProvider] = useState(guess);
@@ -263,7 +277,7 @@ function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; acc
       </button>
       <h3>{account ? "Edit email account" : "Add an email account"}</h3>
       <Field label="Provider">
-        <select value={provider} onChange={(e) => setProvider(e.target.value)}>
+        <select value={provider} disabled={gmailOnly} onChange={(e) => setProvider(e.target.value)}>
           {PROVIDERS.map((x) => (
             <option key={x.id} value={x.id}>
               {x.label}
