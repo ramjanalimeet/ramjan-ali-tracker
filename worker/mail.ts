@@ -332,7 +332,7 @@ const latin1 = (u: Uint8Array) => {
 export async function fetchNewMail(
   cfg: EmailConfig,
   limit = 25,
-): Promise<{ mails: InMail[]; uid: number; validity: number }> {
+): Promise<{ mails: InMail[]; uid: number; validity: number; hasMore: boolean }> {
   const c = withDefaults(cfg);
   if (!c.imapHost || !c.password) throw new Error("IMAP host and password are required");
   const conn = new Conn(c.imapHost, c.imapPort ?? 993, "on");
@@ -351,10 +351,10 @@ export async function fetchNewMail(
       if (b) validity = Number(b[1]);
     }
     let last = c.imapUid ?? 0;
-    if (!last || c.imapValidity !== validity) {
+    if (c.imapUid === undefined || c.imapValidity !== validity) {
       // First sync (or mailbox was reset): start from now.
       await imap.cmd("LOGOUT").catch(() => {});
-      return { mails: [], uid: Math.max(uidNext - 1, 0), validity };
+      return { mails: [], uid: Math.max(uidNext - 1, 0), validity, hasMore: false };
     }
     const search = await imap.cmd(`UID SEARCH UID ${last + 1}:*`);
     const uids = search.lines
@@ -363,7 +363,9 @@ export async function fetchNewMail(
       .map(Number)
       .filter((n) => n > last)
       .sort((a, b) => a - b)
-      .slice(0, limit);
+      .slice(0, limit + 1);
+    const hasMore = uids.length > limit;
+    if (hasMore) uids.pop();
     const mails: InMail[] = [];
     for (const u of uids) {
       const r = await imap.cmd(`UID FETCH ${u} (BODY.PEEK[HEADER] BODY.PEEK[TEXT]<0.20000>)`);
@@ -388,7 +390,7 @@ export async function fetchNewMail(
       last = u;
     }
     await imap.cmd("LOGOUT").catch(() => {});
-    return { mails, uid: Math.max(last, uids.length ? uids[uids.length - 1] : last), validity };
+    return { mails, uid: Math.max(last, uids.length ? uids[uids.length - 1] : last), validity, hasMore };
   } finally {
     await conn.close();
   }

@@ -2869,6 +2869,16 @@ body:has(.adm-login) {
   margin-inline-start: 3px;
   opacity: .8;
 }
+.adm-outbox-followup {
+  min-width: 0;
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  padding: 12px;
+}
+.adm-outbox-followup legend {
+  padding: 0 5px;
+  font-weight: 600;
+}
 .adm-outbox-message {
   background: var(--a-side);
   border: 1px solid var(--a-line);
