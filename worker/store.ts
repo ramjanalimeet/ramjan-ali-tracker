@@ -71,6 +71,25 @@ interface Campaign {
   createdAt: number;
 }
 
+// Spreadsheet clipboard rows use tabs and quote cells containing tabs or line breaks.
+function spreadsheetRows(input: string): string[][] {
+  const rows: string[][] = [];
+  const cell = /(?:"((?:[^"]|"")*)"|([^"\t\r\n]*))(\t|\r\n|\r|\n|$)/y;
+  let row: string[] = [];
+  while (cell.lastIndex < input.length) {
+    const match = cell.exec(input);
+    if (!match) throw new Error("Copy the cells directly from your spreadsheet");
+    const [, quoted, plain, delimiter] = match;
+    row.push((quoted === undefined ? plain : quoted.replaceAll('""', '"')).trim());
+    if (delimiter === "\t") continue;
+    if (row.some(Boolean)) rows.push(row);
+    row = [];
+  }
+  if (row.some(Boolean)) rows.push(row);
+  if (rows[0]?.[0].toLowerCase() === "email") rows.shift();
+  return rows;
+}
+
 const EMAIL_ADDRESS = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const RESERVED_BLOG_SLUGS = new Set(["local-seo", "google-maps", "technical-seo", "content-seo", "seo-strategy"]);
 
@@ -108,6 +127,8 @@ CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS marketing_leads (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
   subscribed_at INTEGER NOT NULL, unsubscribed_at INTEGER, token TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS marketing_lead_details (
+  lead_id TEXT PRIMARY KEY, business TEXT NOT NULL, website TEXT NOT NULL, phone TEXT NOT NULL, notes TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_templates (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_jobs (
@@ -1304,23 +1325,35 @@ export class AdminStore extends DurableObject<Env> {
   private async marketing(req: Request, section?: string, id?: string) {
     const method = req.method;
     if (section === "leads" && method === "GET") {
-      return json(this.q("SELECT id,email,name,consent_source,subscribed_at,unsubscribed_at FROM marketing_leads ORDER BY subscribed_at DESC LIMIT 1000"));
+      return json(this.q(`SELECT l.id,l.email,l.name,l.consent_source,l.subscribed_at,l.unsubscribed_at,
+        d.business,d.website,d.phone,d.notes FROM marketing_leads l
+        LEFT JOIN marketing_lead_details d ON d.lead_id=l.id ORDER BY l.subscribed_at DESC LIMIT 1000`));
     }
     if (section === "leads" && method === "POST" && id === "bulk") {
-      const b = await this.body<{ emails?: string; source?: string; consent?: boolean }>(req);
+      const b = await this.body<{ emails?: string; format?: string; source?: string; consent?: boolean }>(req);
       const source = typeof b.source === "string" ? b.source.trim() : "";
       if (!source || source.length > 300 || b.consent !== true) return err("Document where everyone on the list opted in", 400);
-      if (typeof b.emails !== "string" || b.emails.length > 128000) return err("Paste up to 500 email addresses at a time", 400);
-      const entries = b.emails.split(/[,;\s]+/).filter(Boolean);
-      if (!entries.length || entries.length > 500) return err("Paste between 1 and 500 email addresses", 400);
+      if (typeof b.emails !== "string" || b.emails.length > 1500000) return err("Paste up to 500 leads at a time", 400);
+      let entries: string[][];
+      try {
+        entries = b.format === "spreadsheet"
+          ? spreadsheetRows(b.emails)
+          : b.emails.split(/[,;\s]+/).filter(Boolean).map((email) => [email]);
+      } catch {
+        return err("Copy the cells directly from your spreadsheet and try again", 400);
+      }
+      if (!entries.length || entries.length > 500) return err("Paste between 1 and 500 leads", 400);
 
       const result = { added: 0, duplicates: 0, optedOut: 0, invalid: 0 };
       const seen = new Set<string>();
       const subscribedAt = now();
       this.ctx.storage.transactionSync(() => {
         for (const entry of entries) {
-          const email = entry.toLowerCase();
-          if (email.length > 254 || !EMAIL_ADDRESS.test(email)) {
+          const [address, name = "", business = "", website = "", phone = "", notes = ""] = entry;
+          const email = address.toLowerCase();
+          if (entry.length > 6 || email.length > 254 || !EMAIL_ADDRESS.test(email)
+            || name.length > 120 || business.length > 160 || website.length > 500
+            || phone.length > 60 || notes.length > 2000) {
             result.invalid++;
             continue;
           }
@@ -1335,8 +1368,13 @@ export class AdminStore extends DurableObject<Env> {
           } else if (existing) {
             result.duplicates++;
           } else {
+            const leadId = uid();
             this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
-              uid(), email, "", source, subscribedAt, uid() + uid());
+              leadId, email, name, source, subscribedAt, uid() + uid());
+            if (business || website || phone || notes) {
+              this.sql.exec("INSERT INTO marketing_lead_details(lead_id,business,website,phone,notes) VALUES(?,?,?,?,?)",
+                leadId, business, website, phone, notes);
+            }
             result.added++;
           }
         }

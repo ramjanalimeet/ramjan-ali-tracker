@@ -11,7 +11,7 @@ export const MARKETING_PAGES = [
 ] as const;
 
 export type MarketingPage = (typeof MARKETING_PAGES)[number]["id"];
-type Lead = { id: string; email: string; name: string; consent_source: string; unsubscribed_at: number | null };
+type Lead = { id: string; email: string; name: string; business?: string | null; website?: string | null; phone?: string | null; notes?: string | null; consent_source: string; unsubscribed_at: number | null };
 type Template = { id: string; name: string; subject: string; body: string };
 type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null };
 
@@ -74,7 +74,16 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
         {!ready ? <div className="adm-skel" /> : page === "email-leads" ? (
           leads.length ? <ul className="adm-list">{leads.map((lead) => (
             <li key={lead.id}>
-              <div><b>{lead.name || lead.email}</b><span>{lead.name && `${lead.email} · `}{lead.unsubscribed_at ? "Unsubscribed" : `Opted in · ${lead.consent_source}`}</span></div>
+              <div>
+                <b>{lead.name || lead.email}</b>
+                <span>{[lead.name && lead.email, lead.business, lead.unsubscribed_at ? "Unsubscribed" : `Opted in · ${lead.consent_source}`].filter(Boolean).join(" · ")}</span>
+                {(lead.website || lead.phone || lead.notes) && <details>
+                  <summary>Lead details</summary>
+                  {lead.website && <p style={{ overflowWrap: "anywhere" }}>Website · {lead.website}</p>}
+                  {lead.phone && <p>Phone · {lead.phone}</p>}
+                  {lead.notes && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{lead.notes}</p>}
+                </details>}
+              </div>
               {!lead.unsubscribed_at && <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/leads/${lead.id}`)}>Unsubscribe</button>}
             </li>
           ))}</ul> : <Empty icon="users" title="No email leads yet" />
@@ -114,6 +123,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
 type BulkResult = { added: number; duplicates: number; optedOut: number; invalid: number };
 
 function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Promise<void> }) {
+  const [format, setFormat] = useState("emails");
   const [result, setResult] = useState<BulkResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -126,7 +136,7 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
     setError("");
     try {
       setResult(await api<BulkResult>("marketing/leads/bulk", {
-        body: { emails: form.get("emails"), source: form.get("source"), consent: form.has("consent") },
+        body: { emails: form.get("emails"), format, source: form.get("source"), consent: form.has("consent") },
       }));
       await reload();
     } catch (e) { setError((e as Error).message); }
@@ -139,16 +149,26 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
         <div className="adm-stack">
           <div role="status">
             <p><strong>{result.added} {result.added === 1 ? "lead" : "leads"} added</strong></p>
-            <p>{result.duplicates} duplicates, {result.invalid} invalid addresses and {result.optedOut} opt-outs skipped.</p>
+            <p>{result.duplicates} duplicates, {result.invalid} invalid rows and {result.optedOut} opt-outs skipped.</p>
           </div>
           <button className="adm-btn primary" onClick={close}>Done</button>
         </div>
       ) : (
         <form className="adm-stack" onSubmit={submit}>
-          <Field label="Email addresses">
-            <textarea name="emails" rows={7} maxLength={128000} required aria-describedby="bulk-email-help" />
+          <Field label="List format">
+            <select value={format} onChange={(e) => setFormat(e.target.value)}>
+              <option value="emails">Email addresses only</option>
+              <option value="spreadsheet">Spreadsheet with lead details</option>
+            </select>
           </Field>
-          <p id="bulk-email-help">Paste up to 500 addresses, one per line or separated by commas or semicolons.</p>
+          <Field label={format === "spreadsheet" ? "Spreadsheet rows" : "Email addresses"}>
+            <textarea name="emails" rows={7} maxLength={1500000} required aria-describedby="bulk-email-help" />
+          </Field>
+          {format === "spreadsheet" ? (
+            <p id="bulk-email-help">Copy up to 500 rows from Excel or Google Sheets in this column order. <strong>Email, Owner name, Business, Website, Phone, Notes.</strong> Only Email is required. Keep blank cells in their columns. You can include the header row.</p>
+          ) : (
+            <p id="bulk-email-help">Paste up to 500 addresses, one per line or separated by commas or semicolons.</p>
+          )}
           <Field label="Where they opted in"><input name="source" required maxLength={300} placeholder="e.g. Newsletter signup form" /></Field>
           <label className="adm-marketing-check"><input type="checkbox" name="consent" required /> Everyone on this list agreed to receive marketing emails.</label>
           {error && <p className="adm-error" role="alert">{error}</p>}
