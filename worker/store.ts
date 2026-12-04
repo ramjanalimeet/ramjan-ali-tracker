@@ -71,28 +71,6 @@ interface Campaign {
   createdAt: number;
 }
 
-// Delimited files and spreadsheet clipboard rows can quote cells with embedded line breaks.
-function delimitedLeadRows(input: string, separator: "," | "\t"): string[][] {
-  const rows: string[][] = [];
-  const cell = separator === ","
-    ? /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\r|\n|$)/y
-    : /(?:"((?:[^"]|"")*)"|([^"\t\r\n]*))(\t|\r\n|\r|\n|$)/y;
-  input = input.replace(/^\uFEFF/, "");
-  let row: string[] = [];
-  while (cell.lastIndex < input.length) {
-    const match = cell.exec(input);
-    if (!match) throw new Error("Invalid delimited lead data");
-    const [, quoted, plain, delimiter] = match;
-    row.push((quoted === undefined ? plain : quoted.replaceAll('""', '"')).trim());
-    if (delimiter === separator) continue;
-    if (row.some(Boolean)) rows.push(row);
-    row = [];
-  }
-  if (row.some(Boolean)) rows.push(row);
-  if (rows[0]?.[0].toLowerCase() === "email") rows.shift();
-  return rows;
-}
-
 const EMAIL_ADDRESS = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const RESERVED_BLOG_SLUGS = new Set(["local-seo", "google-maps", "technical-seo", "content-seo", "seo-strategy"]);
 
@@ -130,21 +108,9 @@ CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS marketing_leads (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
   subscribed_at INTEGER NOT NULL, unsubscribed_at INTEGER, token TEXT NOT NULL UNIQUE);
-CREATE TABLE IF NOT EXISTS marketing_lead_archive (lead_id TEXT PRIMARY KEY);
-CREATE TABLE IF NOT EXISTS marketing_lead_details (
-  lead_id TEXT PRIMARY KEY, business TEXT NOT NULL, website TEXT NOT NULL, phone TEXT NOT NULL, notes TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS marketing_drafts (
-  id TEXT PRIMARY KEY, content TEXT NOT NULL, updated_at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS marketing_templates (
-  id TEXT PRIMARY KEY, name TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_jobs (
   id TEXT PRIMARY KEY, lead_id TEXT NOT NULL, account_id TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
   due_at INTEGER NOT NULL, status TEXT NOT NULL, sent_at INTEGER, error TEXT, contact_id TEXT);
-CREATE TABLE IF NOT EXISTS marketing_followups (job_id TEXT PRIMARY KEY, parent_id TEXT NOT NULL UNIQUE, delay_days INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS marketing_sequence_jobs (
-  job_id TEXT PRIMARY KEY, root_id TEXT NOT NULL, step INTEGER NOT NULL, message_id TEXT);
-CREATE INDEX IF NOT EXISTS marketing_sequence_root ON marketing_sequence_jobs(root_id, step);
-CREATE INDEX IF NOT EXISTS marketing_due ON marketing_jobs(status, due_at);
 CREATE INDEX IF NOT EXISTS marketing_contact ON marketing_jobs(contact_id, status);
 CREATE TABLE IF NOT EXISTS lead_notifications (
   id TEXT PRIMARY KEY, recipient TEXT NOT NULL, account_id TEXT NOT NULL, reply_to TEXT,
@@ -164,12 +130,11 @@ export class AdminStore extends DurableObject<Env> {
     this.sql = ctx.storage.sql;
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(SCHEMA);
-      if (!this.setting("marketing_leads_reset_2026_12_04")) {
+      if (!this.setting("email_marketing_retired")) {
         this.ctx.storage.transactionSync(() => {
-          this.sql.exec("INSERT OR IGNORE INTO marketing_lead_archive(lead_id) SELECT id FROM marketing_leads");
-          this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Lead archived'
-            WHERE status IN ('scheduled','waiting') AND lead_id IN (SELECT lead_id FROM marketing_lead_archive)`);
-          this.setSetting("marketing_leads_reset_2026_12_04", "done");
+          this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Email marketing retired'
+            WHERE status IN ('scheduled','waiting')`);
+          this.setSetting("email_marketing_retired", "done");
         });
       }
       if (!this.setting("session_secret")) this.setSetting("session_secret", uid() + uid() + uid());
@@ -339,7 +304,6 @@ export class AdminStore extends DurableObject<Env> {
     }
 
 
-    if (res === "marketing") return this.marketing(req, id, action);
 
     if (res === "blogs") return this.blogs(req, id);
 
@@ -405,13 +369,11 @@ export class AdminStore extends DurableObject<Env> {
       if (m === "GET") {
         const ch = url.searchParams.get("channel");
         const spam = url.searchParams.get("box") === "spam";
-        const marketing = url.searchParams.get("marketing") === "1";
         const rows = this.q<MessageRow>(
             `SELECT m.*, c.name AS contact_name, c.company AS contact_company FROM messages m LEFT JOIN contacts c ON c.id=m.contact_id
              WHERE m.direction='in' AND m.channel IN ('email','form','booking')
              AND ${spam ? "" : "NOT "}EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))
              ${ch ? "AND m.channel=?" : ""}
-             ${marketing ? "AND m.channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=m.contact_id AND j.account_id=m.account_id AND j.status='sent' AND (j.sent_at<=m.created_at OR EXISTS (SELECT 1 FROM marketing_sequence_jobs s WHERE s.job_id=j.id AND s.message_id=m.in_reply_to)))" : ""}
              ORDER BY m.created_at DESC LIMIT 300`,
             ...(ch ? [ch] : []),
           );
@@ -428,9 +390,7 @@ export class AdminStore extends DurableObject<Env> {
         return json({ ok: true });
       }
       if (m === "POST" && id === "read-all") {
-        const marketing = url.searchParams.get("marketing") === "1";
-        this.sql.exec(`UPDATE messages SET read=1 WHERE direction='in' AND channel IN ('email','form','booking')
-          ${marketing ? "AND channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=messages.contact_id AND j.account_id=messages.account_id AND j.status='sent' AND (j.sent_at<=messages.created_at OR EXISTS (SELECT 1 FROM marketing_sequence_jobs s WHERE s.job_id=j.id AND s.message_id=messages.in_reply_to)))" : ""}`);
+        this.sql.exec("UPDATE messages SET read=1 WHERE direction='in' AND channel IN ('email','form','booking')");
         return json({ ok: true });
       }
       if (m === "POST" && action === "reply") return json(await this.reply(id, await this.body(req)));
@@ -511,10 +471,9 @@ export class AdminStore extends DurableObject<Env> {
     if (res === "ai" && m === "POST") {
       const key = this.setting("anthropic_key");
       if (!key) return err("Add an Anthropic API key in Settings → General to use AI writing.");
-      const b = await this.body<{ kind?: "email" | "reply" | "marketing"; brief?: string }>(req);
-      const kind = b.kind === "reply" || b.kind === "marketing" ? b.kind : "email";
+      const b = await this.body<{ kind?: "email" | "reply"; brief?: string }>(req);
+      const kind = b.kind === "reply" ? "reply" : "email";
       const brief = String(b.brief ?? "");
-      if (kind === "marketing" && (!brief.trim() || brief.length > 8000)) return err("Enter a short brief for the email", 400);
       return json({ text: await aiWrite(key, kind, brief) });
     }
 
@@ -1339,325 +1298,6 @@ export class AdminStore extends DurableObject<Env> {
     });
   }
 
-  private marketingLead(email: string) {
-    return this.one<{ id: string; unsubscribed_at: number | null; archived: number }>(`
-      SELECT l.id,l.unsubscribed_at,EXISTS(SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) AS archived
-      FROM marketing_leads l WHERE l.email=?`, email);
-  }
-
-  private saveMarketingLead(email: string, name: string, source: string, subscribedAt: number, archivedId?: string) {
-    if (archivedId) {
-      this.sql.exec("UPDATE marketing_leads SET name=?,consent_source=?,subscribed_at=? WHERE id=?",
-        name, source, subscribedAt, archivedId);
-      this.sql.exec("DELETE FROM marketing_lead_archive WHERE lead_id=?", archivedId);
-      return archivedId;
-    }
-    const id = uid();
-    this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
-      id, email, name, source, subscribedAt, uid() + uid());
-    return id;
-  }
-
-  private async marketing(req: Request, section?: string, id?: string) {
-    const method = req.method;
-    if (section === "leads" && method === "GET") {
-      return json(this.q(`SELECT l.id,l.email,l.name,l.consent_source,l.subscribed_at,l.unsubscribed_at,
-        d.business,d.website,d.phone,d.notes FROM marketing_leads l
-        LEFT JOIN marketing_lead_details d ON d.lead_id=l.id
-        WHERE NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) ORDER BY l.subscribed_at DESC LIMIT 1000`));
-    }
-    if (section === "leads" && method === "POST" && id === "bulk") {
-      const b = await this.body<{ emails?: string; format?: string; source?: string; consent?: boolean }>(req);
-      const source = typeof b.source === "string" ? b.source.trim() : "";
-      if (!source || source.length > 300 || b.consent !== true) return err("Document where everyone on the list opted in", 400);
-      if (typeof b.emails !== "string" || b.emails.length > 1500000) return err("Paste up to 500 leads at a time", 400);
-      let entries: string[][];
-      try {
-        entries = b.format === "spreadsheet" || b.format === "csv"
-          ? delimitedLeadRows(b.emails, b.format === "csv" ? "," : "\t")
-          : b.emails.split(/[,;\s]+/).filter(Boolean).map((email) => [email]);
-      } catch {
-        return err(b.format === "csv" ? "Check the CSV for unclosed quotes or export it again" : "Copy the cells directly from your spreadsheet and try again", 400);
-      }
-      if (!entries.length || entries.length > 500) return err("Paste between 1 and 500 leads", 400);
-
-      const result = { added: 0, duplicates: 0, optedOut: 0, invalid: 0 };
-      const seen = new Set<string>();
-      const subscribedAt = now();
-      this.ctx.storage.transactionSync(() => {
-        for (const entry of entries) {
-          const [address, name = "", business = "", website = "", phone = "", notes = ""] = entry;
-          const email = address.toLowerCase();
-          if (entry.length > 6 || email.length > 254 || !EMAIL_ADDRESS.test(email)
-            || name.length > 120 || business.length > 160 || website.length > 500
-            || phone.length > 60 || notes.length > 2000) {
-            result.invalid++;
-            continue;
-          }
-          if (seen.has(email)) {
-            result.duplicates++;
-            continue;
-          }
-          seen.add(email);
-          const existing = this.marketingLead(email);
-          if (existing?.unsubscribed_at != null || this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) {
-            result.optedOut++;
-          } else if (existing && !existing.archived) {
-            result.duplicates++;
-          } else {
-            const leadId = this.saveMarketingLead(email, name, source, subscribedAt, existing?.id);
-            if (business || website || phone || notes) {
-              this.sql.exec(`INSERT INTO marketing_lead_details(lead_id,business,website,phone,notes) VALUES(?,?,?,?,?)
-                ON CONFLICT(lead_id) DO UPDATE SET business=excluded.business,website=excluded.website,
-                phone=excluded.phone,notes=excluded.notes`, leadId, business, website, phone, notes);
-            }
-            result.added++;
-          }
-        }
-      });
-      return json(result);
-    }
-    if (section === "leads" && method === "POST" && !id) {
-      const b = await this.body<{ email?: string; name?: string; source?: string; consent?: boolean }>(req);
-      const email = addrOf(String(b.email ?? ""));
-      const source = String(b.source ?? "").trim().slice(0, 300);
-      if (!EMAIL_ADDRESS.test(email) || !source || b.consent !== true) return err("Enter an email and document where they opted in", 400);
-      const existing = this.marketingLead(email);
-      if (existing && !existing.archived) return err("This email is already in Email Leads", 409);
-      if (existing?.unsubscribed_at != null || this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) return err("This contact has opted out", 409);
-      this.ctx.storage.transactionSync(() => {
-        this.saveMarketingLead(email, String(b.name ?? "").trim().slice(0, 120), source, now(), existing?.id);
-      });
-      return json({ ok: true });
-    }
-    if (section === "leads" && method === "DELETE" && id) {
-      this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE id=? AND unsubscribed_at IS NULL", now(), id);
-      this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE lead_id=? AND status IN ('scheduled','waiting')", id);
-      return json({ ok: true });
-    }
-    if (section === "templates" && method === "GET") return json(this.q("SELECT * FROM marketing_templates ORDER BY updated_at DESC LIMIT 200"));
-    if (section === "templates" && method === "DELETE" && id) {
-      this.sql.exec("DELETE FROM marketing_templates WHERE id=?", id);
-      return json({ ok: true });
-    }
-    if (section === "templates" && method === "POST") {
-      const b = await this.body<{ name?: string; subject?: string; body?: string }>(req);
-      const name = String(b.name ?? "").trim();
-      const subject = String(b.subject ?? "").trim();
-      const body = String(b.body ?? "").trim();
-      if (!name || name.length > 100 || !subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Check the template name, subject and message", 400);
-      if (id && !this.one("SELECT id FROM marketing_templates WHERE id=?", id)) return err("Template not found", 404);
-      this.sql.exec("INSERT INTO marketing_templates VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,subject=excluded.subject,body=excluded.body,updated_at=excluded.updated_at",
-        id ?? uid(), name, subject, body, now());
-      return json({ ok: true });
-    }
-    if (section === "drafts" && method === "GET") {
-      return json(this.q<{ id: string; content: string; updated_at: number }>(
-        "SELECT id,content,updated_at FROM marketing_drafts ORDER BY updated_at DESC",
-      ).map(({ id, content, updated_at }) => ({ ...JSON.parse(content), id, updated_at })));
-    }
-    if (section === "drafts" && method === "POST") {
-      const b = await this.body<{ subject?: string; body?: string; accountId?: string; leadIds?: string[];
-        sendTime?: string; followUps?: { days?: string; body?: string }[]; followUp?: { days?: string; body?: string } }>(req);
-      const limit = (value: unknown, max: number) => typeof value === "string" ? value.slice(0, max) : "";
-      const draft = {
-        subject: limit(b?.subject, 200),
-        body: limit(b?.body, 20000),
-        accountId: limit(b?.accountId, 128),
-        leadIds: Array.isArray(b?.leadIds) ? [...new Set(b.leadIds.filter((lead) => typeof lead === "string" && lead.length <= 128))].slice(0, 50) : [],
-        sendTime: limit(b?.sendTime, 32),
-        followUps: (Array.isArray(b?.followUps) ? b.followUps : b?.followUp ? [b.followUp] : [])
-          .slice(0, 3).map((step) => ({ days: limit(step?.days, 2), body: limit(step?.body, 20000) })),
-      };
-      if (!draft.subject.trim() && !draft.body.trim() && !draft.followUps.some((step) => step.body.trim())) return err("Write a subject or message first", 400);
-      const draftId = id ?? uid();
-      const updatedAt = now();
-      const content = JSON.stringify(draft);
-      const changed = id
-        ? this.sql.exec("UPDATE marketing_drafts SET content=?,updated_at=? WHERE id=?", content, updatedAt, id).rowsWritten
-        : this.sql.exec("INSERT INTO marketing_drafts VALUES(?,?,?)", draftId, content, updatedAt).rowsWritten;
-      return changed ? json({ id: draftId }) : err("Draft no longer exists", 404);
-    }
-    if (section === "drafts" && method === "DELETE" && id) {
-      this.sql.exec("DELETE FROM marketing_drafts WHERE id=?", id);
-      return json({ ok: true });
-    }
-    if (section === "jobs" && method === "GET" && id) {
-      const message = this.one("SELECT body FROM marketing_jobs WHERE id=?", id);
-      return message ? json(message) : err("Email not found", 404);
-    }
-    if (section === "jobs" && method === "GET") return json(this.q(
-      `SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient,f.delay_days,
-        COALESCE(s.step, CASE WHEN f.job_id IS NOT NULL THEN 1 ELSE 0 END) AS step
-        FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
-        LEFT JOIN marketing_followups f ON f.job_id=j.id LEFT JOIN marketing_sequence_jobs s ON s.job_id=j.id
-        ORDER BY j.due_at DESC LIMIT 1000`,
-    ));
-    if (section === "jobs" && method === "DELETE" && id) {
-      const changed = this.ctx.storage.transactionSync(() => {
-        const updated = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status IN ('scheduled','waiting')", id).rowsWritten;
-        if (updated) this.cancelMarketingDescendants(id);
-        return updated;
-      });
-      return changed ? json({ ok: true }) : err("This email is no longer scheduled", 409);
-    }
-    if (section === "jobs" && method === "POST" && !id) {
-      const b = await this.body<{ draftId?: string; leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUps?: { days?: number; body?: string }[]; followUp?: { days?: number; body?: string } }>(req);
-      const subject = String(b.subject ?? "").trim();
-      const body = String(b.body ?? "").trim();
-      const followUps = b.followUps ?? (b.followUp ? [b.followUp] : []);
-      if (!Array.isArray(followUps) || followUps.length > 3 || followUps.some((step) =>
-        !step || typeof step.body !== "string" || !step.body.trim() || step.body.length > 20000
-        || typeof step.days !== "number" || !Number.isInteger(step.days) || step.days < 1 || step.days > 30)) {
-        return err("Use up to three follow-ups, each with a message and a delay of 1–30 days", 400);
-      }
-      const dueAt = b.dueAt ?? now();
-      if (!subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Enter a subject and message", 400);
-      if (!Number.isSafeInteger(dueAt) || (b.dueAt !== undefined && dueAt <= now())) return err("Choose a future send time", 400);
-      const account = this.emailAccounts().find((account) => account.id === b.accountId && account.status === "ok" && withDefaults(account.cfg).smtpHost === "smtp.gmail.com" && account.cfg.password);
-      if (!account) return err("Connect and test a Gmail mailbox first", 400);
-      const ids = Array.isArray(b.leadIds) ? [...new Set(b.leadIds)] : [];
-      if (!ids.length || ids.length > 50 || ids.some((lead) => typeof lead !== "string")) return err("Select 1–50 email leads", 400);
-      const eligible = this.q(
-        `SELECT l.id FROM marketing_leads l WHERE l.id IN (${ids.map(() => "?").join(",")})
-         AND l.unsubscribed_at IS NULL
-         AND NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id)
-         AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')`, ...ids,
-      );
-      if (eligible.length !== ids.length) return err("One or more leads no longer accept marketing email", 409);
-      if (b.draftId !== undefined && (typeof b.draftId !== "string" || !this.one("SELECT id FROM marketing_drafts WHERE id=?", b.draftId))) {
-        return err("This draft was already queued or removed", 409);
-      }
-      this.ctx.storage.transactionSync(() => {
-        for (const lead of ids) {
-          const root = uid();
-          this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'scheduled')",
-            root, lead, account.id, subject, body, dueAt);
-          if (followUps.length) this.sql.exec("INSERT INTO marketing_sequence_jobs(job_id,root_id,step) VALUES(?,?,0)", root, root);
-          let previous = root;
-          let plannedAt = dueAt;
-          const followSubject = (/^re:/i.test(subject) ? subject : `Re: ${subject}`).slice(0, 200);
-          for (const [index, step] of followUps.entries()) {
-            const child = uid();
-            const delay = step.days!;
-            plannedAt += delay * DAY;
-            this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'waiting')",
-              child, lead, account.id, followSubject, step.body!.trim(), plannedAt);
-            this.sql.exec("INSERT INTO marketing_followups VALUES(?,?,?)", child, previous, delay);
-            this.sql.exec("INSERT INTO marketing_sequence_jobs(job_id,root_id,step) VALUES(?,?,?)", child, root, index + 1);
-            previous = child;
-          }
-        }
-        if (b.draftId) this.sql.exec("DELETE FROM marketing_drafts WHERE id=?", b.draftId);
-      });
-      return json({ ok: true, count: ids.length });
-    }
-    return err("Not found", 404);
-  }
-
-  private cancelMarketingDescendants(jobId: string) {
-    this.sql.exec(`WITH RECURSIVE pending(id) AS (
-      SELECT job_id FROM marketing_followups WHERE parent_id=?
-      UNION ALL SELECT f.job_id FROM marketing_followups f JOIN pending p ON p.id=f.parent_id
-    )
-    UPDATE marketing_jobs SET status='cancelled', error='Previous email was not sent'
-    WHERE status IN ('scheduled','waiting') AND id IN (SELECT id FROM pending)`, jobId);
-  }
-
-  private cancelRepliedMarketing(jobId?: string) {
-    this.sql.exec(`UPDATE marketing_jobs AS j SET status='cancelled', error='Recipient replied'
-      WHERE j.status IN ('scheduled','waiting') ${jobId ? "AND j.id=?" : ""} AND EXISTS (
-        SELECT 1 FROM marketing_followups f
-        LEFT JOIN marketing_sequence_jobs s ON s.job_id=f.job_id
-        JOIN marketing_jobs root ON root.id=COALESCE(s.root_id,f.parent_id)
-        JOIN messages m ON m.contact_id=root.contact_id AND m.account_id=root.account_id
-        WHERE f.job_id=j.id AND m.channel='email' AND m.direction='in' AND (
-          m.created_at>=root.sent_at OR EXISTS (
-            SELECT 1 FROM marketing_sequence_jobs sent
-            WHERE sent.root_id=s.root_id AND sent.message_id=m.in_reply_to
-          )
-        )
-      )`, ...(jobId ? [jobId] : []));
-  }
-
-  private async sendScheduledMarketing(inboxBacklog: Set<string>) {
-    this.sql.exec(`UPDATE marketing_jobs AS j SET status='cancelled', error='Recipient opted out'
-      WHERE j.status IN ('scheduled','waiting') AND EXISTS (
-        SELECT 1 FROM marketing_leads l WHERE l.id=j.lead_id AND (
-          l.unsubscribed_at IS NOT NULL OR EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')
-        )
-      )`);
-    this.sql.exec(`WITH RECURSIVE stopped(id) AS (
-      SELECT f.job_id FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
-        WHERE p.status IN ('failed','cancelled')
-      UNION SELECT f.job_id FROM marketing_followups f JOIN stopped s ON s.id=f.parent_id
-    )
-    UPDATE marketing_jobs SET status='cancelled', error='Previous email was not sent'
-    WHERE status='waiting' AND id IN (SELECT id FROM stopped)`);
-    this.cancelRepliedMarketing();
-    const dhakaMidnight = Math.floor((now() + 6 * 3600_000) / DAY) * DAY - 6 * 3600_000;
-    const jobs = this.q<{ id: string; account_id: string; email: string; name: string; token: string; subject: string; body: string; opted_out: number; parent_id: string | null; parent_message_id: string | null; root_message_id: string | null }>(
-      `SELECT j.*, l.email, l.name, l.token, (l.unsubscribed_at IS NOT NULL OR EXISTS (
-        SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
-      )) AS opted_out, f.parent_id, parent.message_id AS parent_message_id, root.message_id AS root_message_id
-      FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
-      LEFT JOIN marketing_followups f ON f.job_id=j.id
-      LEFT JOIN marketing_sequence_jobs parent ON parent.job_id=f.parent_id
-      LEFT JOIN marketing_sequence_jobs step ON step.job_id=j.id
-      LEFT JOIN marketing_sequence_jobs root ON root.job_id=step.root_id
-      WHERE j.status='scheduled' AND j.due_at<=? ORDER BY j.due_at LIMIT 30`, now(),
-    );
-    if (!jobs.length) return;
-    const accounts = this.emailAccounts();
-    let attempts = 0;
-    for (const job of jobs) {
-      if (attempts >= 3) break;
-      if (inboxBacklog.has(job.account_id) && job.parent_id) continue;
-      if (job.parent_id) this.cancelRepliedMarketing(job.id);
-      const account = accounts.find((account) => account.id === job.account_id && account.status === "ok" && withDefaults(account.cfg).smtpHost === "smtp.gmail.com" && account.cfg.password);
-      const inboxUnavailable = accounts.some((candidate) => candidate.id === job.account_id && candidate.last_error?.startsWith("Inbox:"));
-      if (!job.opted_out && inboxUnavailable) continue;
-      if (job.opted_out || !account) {
-        this.sql.exec("UPDATE marketing_jobs SET status=?, error=? WHERE id=? AND status='scheduled'",
-          job.opted_out ? "cancelled" : "failed", job.opted_out ? "Recipient opted out" : "Gmail mailbox unavailable", job.id);
-        this.cancelMarketingDescendants(job.id);
-        continue;
-      }
-      const sent = this.one<{ n: number }>("SELECT COUNT(*) AS n FROM messages WHERE direction='out' AND account_id=? AND created_at>=?", account.id, dhakaMidnight)?.n ?? 0;
-      if (sent >= (account.cfg.dailyLimit ?? 40)) continue;
-      // Recheck consent when claiming a job, since an earlier SMTP call may have yielded.
-      const claimed = this.sql.exec(`UPDATE marketing_jobs SET status='sending' WHERE id=? AND status='scheduled' AND EXISTS (
-        SELECT 1 FROM marketing_leads l WHERE l.id=marketing_jobs.lead_id AND l.unsubscribed_at IS NULL
-        AND NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) AND NOT EXISTS (
-          SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
-        )
-      )`, job.id).rowsWritten;
-      if (!claimed) continue;
-      attempts++;
-      const body = `${job.body}\n\nUnsubscribe: https://ramjanaliakash.com/api/marketing/unsubscribe?token=${encodeURIComponent(job.token)}`;
-      try {
-        const inReplyTo = job.parent_message_id || undefined;
-        const references = [...new Set([job.root_message_id, inReplyTo].filter(Boolean))].join(" ") || undefined;
-        const messageId = await sendMail(account.cfg, { to: job.email, subject: job.subject, body, replyTo: account.cfg.email, inReplyTo, references });
-        this.ctx.storage.transactionSync(() => {
-          const sentAt = now();
-          const contactId = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", job.email)?.id
-            ?? this.upsertContact({ email: job.email, name: job.name, source: "email-marketing" });
-          this.recordOut({ accountId: account.id, contactId, to: job.email, subject: job.subject, body: job.body, messageId, from: account.cfg.email });
-          this.sql.exec("UPDATE marketing_jobs SET status='sent', sent_at=?, contact_id=? WHERE id=?", sentAt, contactId, job.id);
-          this.sql.exec("UPDATE marketing_sequence_jobs SET message_id=? WHERE job_id=?", messageId, job.id);
-          this.sql.exec(`UPDATE marketing_jobs AS j SET status='scheduled', due_at=? + ? * (
-            SELECT delay_days FROM marketing_followups WHERE job_id=j.id
-          ) WHERE j.status='waiting' AND j.id IN (SELECT job_id FROM marketing_followups WHERE parent_id=?)`, sentAt, DAY, job.id);
-        });
-      } catch {
-        // An SMTP timeout can happen after acceptance. Do not retry automatically.
-        this.sql.exec("UPDATE marketing_jobs SET status='failed', error=? WHERE id=?", "Delivery could not be confirmed. Check Gmail before sending again.", job.id);
-        this.cancelMarketingDescendants(job.id);
-      }
-    }
-  }
-
   private stockEditorialQueue() {
     const key = "editorial_queue_count";
     if (this.setting(key) === String(EDITORIAL_QUEUE.length)) return;
@@ -1696,21 +1336,18 @@ export class AdminStore extends DurableObject<Env> {
       }
       await this.sendLeadNotifications();
 
-      const inboxBacklog = await this.pollMail();
-      await this.sendScheduledMarketing(inboxBacklog);
+      await this.pollMail();
     } finally {
       this.ticking = false;
     }
   }
 
   private async pollMail() {
-    const inboxBacklog = new Set<string>();
     for (const acc of this.emailAccounts()) {
       const c = withDefaults(acc.cfg);
       if (!c.imapHost || !c.password) continue;
       try {
         const r = await fetchNewMail(c);
-        if (r.hasMore) inboxBacklog.add(acc.id);
         for (const mail of r.mails) {
           const contact = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", mail.from);
           const refs = [mail.inReplyTo, ...mail.references.split(/\s+/)].filter(Boolean);
@@ -1762,7 +1399,6 @@ export class AdminStore extends DurableObject<Env> {
         this.log("warn", `Checking ${c.email} failed: ${errMsg(e)}`);
       }
     }
-    return inboxBacklog;
   }
 
 }

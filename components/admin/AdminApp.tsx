@@ -3,12 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
-import { EmailMarketingView, MARKETING_PAGES, type MarketingPage } from "./EmailMarketingView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
-import { MarketingMailboxes, SettingsModal, type SettingsTab } from "./SettingsModal";
+import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import type { Account, View } from "./types";
-import { api, Icon, Modal } from "./ui";
+import { api, Icon } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
@@ -17,12 +16,10 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
 
-const NAV = [...MAIN_NAV, ...MARKETING_PAGES];
 
 export interface AppCtx {
   accounts: Account[];
   reloadAccounts: () => Promise<void>;
-  openMarketingSettings: () => void;
   openSettings: (tab?: SettingsTab) => void;
   go: (v: View) => void;
   toast: (msg: string, kind?: "ok" | "error") => void;
@@ -105,7 +102,6 @@ function Shell() {
   const [view, setView] = useState<View>("overview");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [unread, setUnread] = useState(0);
-  const [marketingSettings, setMarketingSettings] = useState(false);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
   const [toasts, setToasts] = useState<{ id: number; msg: string; kind: string }[]>([]);
   const [navOpen, setNavOpen] = useState(false);
@@ -143,11 +139,8 @@ function Shell() {
   useEffect(() => {
     const fromHash = () => {
       const h = location.hash.slice(1);
-      const match = NAV.find((item) => item.id === h);
-      if (match) setView(match.id);
-      if (["email-scheduled", "email-sent", "email-templates"].includes(h)) setView("email-outbox");
-      if (h === "email-settings") { setView("email-leads"); setMarketingSettings(true); }
-      if (location.hash === "#settings") setSettings("email");
+      if (h === "settings") setSettings("email");
+      else setView(MAIN_NAV.find((item) => item.id === h)?.id ?? "overview");
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -167,9 +160,8 @@ function Shell() {
     if (v === "inbox" && "Notification" in window && Notification.permission === "default") void Notification.requestPermission();
   };
 
-  const ctx: AppCtx = { accounts, reloadAccounts, openMarketingSettings: () => setMarketingSettings(true), openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
-  const current = NAV.find((n) => n.id === view)!;
-  const marketing = MARKETING_PAGES.some(({ id }) => id === view);
+  const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
+  const current = MAIN_NAV.find((n) => n.id === view)!;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -204,19 +196,6 @@ function Shell() {
               {n.id === "inbox" && unread > 0 && <span className="adm-badge">{unread > 99 ? "99+" : unread}</span>}
             </button>
           ))}
-          <button className={`adm-nav-item adm-marketing-mobile${marketing ? " active" : ""}`} onClick={() => go("email-leads")}>
-            <Icon name="mail" /><span>Email</span>
-          </button>
-          <div className="adm-marketing-nav" aria-label="Email Marketing">
-            <p>Email Marketing</p>
-            {MARKETING_PAGES.map((item) => (
-              <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
-                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
-                <Icon name={item.icon} /><span>{item.label}</span>
-              </button>
-            ))}
-            <button className="adm-nav-item" onClick={ctx.openMarketingSettings}><Icon name="settings" /><span>Email Settings</span></button>
-          </div>
         </nav>
         <div className="adm-side-foot">
           <button className="adm-nav-item" onClick={() => setSettings("email")}>
@@ -236,33 +215,13 @@ function Shell() {
             <Icon name={current.icon} size={16} /> {current.label}
           </span>
         </div>
-        {marketing && (
-          <nav className="adm-marketing-tabs" aria-label="Email Marketing">
-            {MARKETING_PAGES.map((item) => (
-              <button key={item.id} className={`adm-chip${view === item.id ? " on" : ""}`}
-                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>{item.label}</button>
-            ))}
-            <button className="adm-chip" onClick={ctx.openMarketingSettings}>Email Settings</button>
-          </nav>
-        )}
         <div className="adm-page">
           {view === "overview" && <OverviewView ctx={ctx} />}
           {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
           {view === "blogs" && <BlogsView ctx={ctx} />}
           {view === "contacts" && <ContactsView ctx={ctx} />}
-          {view === "email-inbox" && <InboxView key="email-inbox" ctx={ctx} marketing />}
-          {view !== "email-inbox" && marketing && <EmailMarketingView key={view} ctx={ctx} page={view as MarketingPage} />}
         </div>
       </div>
-
-      {marketingSettings && (
-        <Modal title="Email Settings" onClose={() => {
-          setMarketingSettings(false);
-          if (location.hash === "#email-settings") history.replaceState(null, "", `#${view}`);
-        }} wide>
-          <MarketingMailboxes ctx={ctx} />
-        </Modal>
-      )}
 
       {settings && (
         <SettingsModal

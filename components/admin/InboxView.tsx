@@ -19,7 +19,7 @@ function messageMeta(message: Message): { fields?: Record<string, string>; attac
   try { return JSON.parse(message.meta || "{}"); } catch { return {}; }
 }
 
-export function InboxView({ ctx, marketing = false }: { ctx: AppCtx; marketing?: boolean }) {
+export function InboxView({ ctx }: { ctx: AppCtx }) {
   const [items, setItems] = useState<Message[] | null>(null);
   const [spamItems, setSpamItems] = useState<Message[]>([]);
   const [filter, setFilter] = useState("");
@@ -27,17 +27,14 @@ export function InboxView({ ctx, marketing = false }: { ctx: AppCtx; marketing?:
   const [refreshing, setRefreshing] = useState(false);
 
   const { toast } = ctx;
-  const inboxPath = marketing ? "inbox?marketing=1" : "inbox";
-  const spamPath = marketing ? "inbox?box=spam&marketing=1" : "inbox?box=spam";
-  const filters = marketing ? FILTERS.filter((f) => f.id === "" || f.id === "spam") : FILTERS;
   const load = useCallback(
     (showError = true) =>
-      Promise.all([api<Message[]>(inboxPath), api<Message[]>(spamPath)])
+      Promise.all([api<Message[]>("inbox"), api<Message[]>("inbox?box=spam")])
         .then(([inbox, spam]) => { setItems(inbox); setSpamItems(spam); })
         .catch((e) => {
           if (showError) toast(e.message, "error");
         }),
-    [toast, inboxPath, spamPath],
+    [toast],
   );
   useEffect(() => {
     void load();
@@ -58,7 +55,7 @@ export function InboxView({ ctx, marketing = false }: { ctx: AppCtx; marketing?:
     [items, spamItems, filter],
   );
   const current = [...(items ?? []), ...spamItems].find((m) => (m.contact_id || m.id) === sel) ?? null;
-  const counts = useMemo(() => Object.fromEntries(filters.map((f) => [f.id, f.id === "spam" ? spamItems.length : (items ?? []).filter((m) => !f.id || m.channel === f.id).length])), [items, spamItems, filters]);
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, f.id === "spam" ? spamItems.length : (items ?? []).filter((m) => !f.id || m.channel === f.id).length])), [items, spamItems]);
 
   const refreshNow = async () => {
     setRefreshing(true);
@@ -79,14 +76,14 @@ export function InboxView({ ctx, marketing = false }: { ctx: AppCtx; marketing?:
     <div className={`adm-inbox${current ? " has-sel" : ""}`}>
       <div className="adm-inbox-list">
         <div className="adm-inbox-top">
-          <h1>{marketing ? "Email Inbox" : "Inbox"}</h1>
+          <h1>Inbox</h1>
           <button className={`adm-icon-btn adm-refresh${refreshing ? " spinning" : ""}`} type="button" onClick={() => void refreshNow()} aria-label="Refresh inbox" title="Refresh inbox" disabled={refreshing}>
             <Icon name="refresh" size={16} />
           </button>
           <button
             className="adm-link"
             onClick={async () => {
-              await api(marketing ? "inbox/read-all?marketing=1" : "inbox/read-all", { body: {} });
+              await api("inbox/read-all", { body: {} });
               setItems((l) => l?.map((x) => ({ ...x, read: 1 })) ?? null);
               ctx.refreshBadge();
             }}
@@ -95,7 +92,7 @@ export function InboxView({ ctx, marketing = false }: { ctx: AppCtx; marketing?:
           </button>
         </div>
         <div className="adm-chips">
-          {filters.map((f) => (
+          {FILTERS.map((f) => (
             <button key={f.id} className={`adm-chip${filter === f.id ? " on" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
               {f.label}<span>{counts[f.id] ?? 0}</span>
             </button>
