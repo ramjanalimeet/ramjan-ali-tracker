@@ -108,7 +108,7 @@ export function ProjectsView() {
                 <table>
                   <thead><tr>
                     <th scope="col">Project</th><th scope="col">Client</th><th scope="col">Status</th>
-                    <th scope="col">Type</th><th scope="col">Due date</th><th scope="col">Value</th><th scope="col">Received</th>
+                    <th scope="col">Type</th><th scope="col">Start date</th><th scope="col">End date</th><th scope="col">Value</th><th scope="col">Received</th>
                   </tr></thead>
                   <tbody>
                     {visible.map((project) => <tr key={project.id} onClick={() => setEditing(project)}>
@@ -119,6 +119,7 @@ export function ProjectsView() {
                       <td>{project.client || "—"}</td>
                       <td><span className={`adm-project-status status-${project.status.toLowerCase()}`}>{project.status}</span></td>
                       <td>{project.projectType}</td>
+                      <td>{project.startDate ? dueDateFormat.format(new Date(project.startDate)) : "—"}</td>
                       <td>{project.dueDate ? dueDateFormat.format(new Date(project.dueDate)) : "—"}</td>
                       <td>{money(project.valueCents)}</td><td>{money(project.receivedCents)}</td>
                     </tr>)}
@@ -136,16 +137,20 @@ export function ProjectsView() {
       </>}
 
       {editing && <ProjectEditor project={editing === "new" ? undefined : editing}
-        close={() => setEditing(null)} saved={saved} paymentRecorded={(id, receivedCents) =>
+        close={() => setEditing(null)} saved={saved} removed={(id) => {
+          setProjects((current) => current.filter((item) => item.id !== id));
+          setEditing(null);
+        }} paymentRecorded={(id, receivedCents) =>
           setProjects((current) => current.map((item) => item.id === id ? { ...item, receivedCents } : item))} />}
     </div>
   );
 }
 
-function ProjectEditor({ project, close, saved, paymentRecorded }: {
+function ProjectEditor({ project, close, saved, removed, paymentRecorded }: {
   project?: Project;
   close: () => void;
   saved: (project: Project) => void;
+  removed: (id: string) => void;
   paymentRecorded: (id: string, receivedCents: number) => void;
 }) {
   const [entry, setEntry] = useState<ProjectInput>(project ?? blankProject);
@@ -198,7 +203,7 @@ function ProjectEditor({ project, close, saved, paymentRecorded }: {
               {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
             </select></Field>
             <Field label="Start date"><input type="date" value={entry.startDate} onChange={(event) => update("startDate", event.target.value)} /></Field>
-            <Field label="Due date"><input type="date" min={entry.startDate || undefined} value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
+            <Field label="End date"><input type="date" min={entry.startDate || undefined} value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
             <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
           </div>
 
@@ -261,8 +266,49 @@ function ProjectEditor({ project, close, saved, paymentRecorded }: {
               onChange={(event) => update("notes", event.target.value)} />}
           </section>
           {error && <p className="adm-error" role="alert">{error}</p>}
+          {project && <RemoveProject project={project} removed={removed} />}
       </div>
     </Modal>
+  );
+}
+
+function RemoveProject({ project, removed }: { project: Project; removed: (id: string) => void }) {
+  const [title, setTitle] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const confirmed = title === project.title && confirmation === "CONFIRM";
+
+  async function remove(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!confirmed || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`projects/${project.id}`, { method: "DELETE", body: { title, confirmation, revision: project.revision } });
+      removed(project.id);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <details className="adm-project-remove">
+      <summary>Remove project</summary>
+      <form className="adm-stack" onSubmit={remove}>
+        <p>This removes the project from Projects. Its payment history stays in Earnings.</p>
+        <Field label="Type project name"><input placeholder={project.title} value={title}
+          onChange={(e) => setTitle(e.target.value)} autoComplete="off" required /></Field>
+        <Field label="Type CONFIRM"><input value={confirmation} onChange={(e) => setConfirmation(e.target.value)}
+          autoComplete="off" required /></Field>
+        {error && <p className="adm-error" role="alert">{error}</p>}
+        <button type="submit" className="adm-btn danger self-start" disabled={!confirmed || busy}>
+          {busy ? "Removing…" : "Confirm removal"}
+        </button>
+      </form>
+    </details>
   );
 }
 
@@ -270,7 +316,8 @@ type PaymentHistory = { payments: ProjectPayment[]; receivedCents: number };
 
 function ProjectPayments({ projectId, projectType, recorded }: { projectId: string; projectType: ProjectType; recorded: (cents: number) => void }) {
   const [history, setHistory] = useState<PaymentHistory | null>(null);
-  const [adding, setAdding] = useState(false);
+  const [editor, setEditor] = useState<ProjectPayment | "new" | null>(null);
+  const editing = editor && editor !== "new" ? editor : null;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const request = useRef<{ id: string; key: string } | null>(null);
@@ -283,9 +330,9 @@ function ProjectPayments({ projectId, projectType, recorded }: { projectId: stri
     return () => { active = false; };
   }, [projectId]);
 
-  async function addPayment(event: FormEvent<HTMLFormElement>) {
+  async function savePayment(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !editor) return;
     const form = new FormData(event.currentTarget);
     const payment = {
       amountCents: Math.round(Number(form.get("amount")) * 100),
@@ -299,12 +346,13 @@ function ProjectPayments({ projectId, projectType, recorded }: { projectId: stri
     setError("");
     try {
       const data = await api<PaymentHistory>(`projects/${projectId}/payments`, {
-        body: { ...payment, id: request.current.id },
+        method: editing ? "PATCH" : "POST",
+        body: { ...payment, id: editing?.id ?? request.current.id },
       });
       setHistory(data);
       recorded(data.receivedCents);
       request.current = null;
-      setAdding(false);
+      setEditor(null);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -316,21 +364,22 @@ function ProjectPayments({ projectId, projectType, recorded }: { projectId: stri
     <section className="adm-project-editor-section adm-project-payments" aria-labelledby="project-payments-title">
       <div className="adm-project-toolbar">
         <h3 id="project-payments-title">Payments</h3>
-        <button type="button" className="adm-btn sm" onClick={() => setAdding(true)} disabled={adding || (!history && !error)}>Add payment</button>
+        <button type="button" className="adm-btn sm" onClick={() => { setEditor("new"); setError(""); }} disabled={Boolean(editor) || (!history && !error)}>Add payment</button>
       </div>
-      {adding && (
-        <form className="adm-card adm-stack" onSubmit={addPayment}>
+      {editor && (
+        <form key={editing?.id ?? "new"} className="adm-card adm-stack" onSubmit={savePayment}>
+          {editing && <strong>Edit payment</strong>}
           <div className="adm-project-properties">
-            <Field label="Amount (USD)"><input name="amount" type="number" min=".01" max={1000000000} step=".01" required /></Field>
-            <Field label="Date received"><input name="paidOn" type="date" defaultValue={dhakaDay()} max={dhakaDay()} required /></Field>
+            <Field label="Amount (USD)"><input name="amount" defaultValue={editing ? editing.amountCents / 100 : undefined} type="number" min=".01" max={1000000000} step=".01" required /></Field>
+            <Field label="Date received"><input name="paidOn" type="date" defaultValue={editing?.paidOn ?? dhakaDay()} max={dhakaDay()} required /></Field>
           </div>
-          <Field label="Payment type"><select aria-label="Payment type" name="projectType" defaultValue={projectType}>
+          <Field label="Payment type"><select aria-label="Payment type" name="projectType" defaultValue={editing?.projectType ?? projectType}>
             {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
           </select></Field>
-          <Field label="Payment note"><input name="note" placeholder="e.g. December retainer" maxLength={500} /></Field>
+          <Field label="Payment note"><input name="note" defaultValue={editing?.note ?? ""} placeholder="e.g. December retainer" maxLength={500} /></Field>
           <div className="adm-project-tools-inline">
-            <button type="button" className="adm-btn" disabled={busy} onClick={() => setAdding(false)}>Cancel</button>
-            <button type="submit" className="adm-btn primary" disabled={busy}>{busy ? "Recording…" : "Record payment"}</button>
+            <button type="button" className="adm-btn" disabled={busy} onClick={() => { setEditor(null); setError(""); }}>Cancel</button>
+            <button type="submit" className="adm-btn primary" disabled={busy}>{busy ? "Saving…" : editing ? "Save payment" : "Record payment"}</button>
           </div>
         </form>
       )}
@@ -338,13 +387,19 @@ function ProjectPayments({ projectId, projectType, recorded }: { projectId: stri
       {history ? (
         <div className="adm-project-table adm-payments-table">
           <table aria-label="Project payment history">
-            <thead><tr><th scope="col">Date received</th><th scope="col">Type</th><th scope="col">Note</th><th scope="col">Amount</th></tr></thead>
-            <tbody>{history.payments.length ? history.payments.map((payment) => <tr key={payment.id}>
+            <thead><tr><th scope="col">Date received</th><th scope="col">Type</th><th scope="col">Note</th><th scope="col">Amount</th><th scope="col">Actions</th></tr></thead>
+            <tbody>{history.payments.length ? history.payments.map((payment) => <tr key={payment.id} className={payment.paidOn ? "adm-payment-editable" : undefined}
+              onClick={() => { if (payment.paidOn && !editor) { setEditor(payment); setError(""); } }}>
               <td>{payment.paidOn ? dueDateFormat.format(new Date(payment.paidOn)) : "Undated"}</td>
               <td>{payment.projectType ?? projectType}</td><td>{payment.note || "—"}</td>
               <td>{money(payment.amountCents)}</td>
-            </tr>) : <tr><td colSpan={4}>No payments recorded yet.</td></tr>}</tbody>
-            <tfoot><tr><th colSpan={3} scope="row">Total received</th><td>{money(history.receivedCents)}</td></tr></tfoot>
+              <td>{payment.paidOn && <button type="button" className="adm-btn sm" disabled={Boolean(editor)} onClick={(event) => {
+                event.stopPropagation();
+                setEditor(payment);
+                setError("");
+              }}>Edit</button>}</td>
+            </tr>) : <tr><td colSpan={5}>No payments recorded yet.</td></tr>}</tbody>
+            <tfoot><tr><th colSpan={3} scope="row">Total received</th><td>{money(history.receivedCents)}</td><td /></tr></tfoot>
           </table>
         </div>
       ) : !error && <p role="status">Loading payments…</p>}

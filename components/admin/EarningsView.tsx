@@ -56,23 +56,8 @@ export function EarningsView() {
 
   return (
     <div className="adm-stack adm-project-page">
-      <header className="adm-head"><h1>Earnings</h1></header>
-      <div className="adm-project-summary adm-earnings-summary" aria-label="Earnings summary">
-        {stats.map(({ label, value, icon, tone }) => (
-          <div className="adm-project-stat" key={label}>
-            <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
-            <span>{label}</span>
-            <strong>{value ?? "—"}</strong>
-            {icon === "globe" && <small>Fixed rate · ৳{BDT_PER_USD} per USD</small>}
-          </div>
-        ))}
-      </div>
-      <section className="adm-card flush" aria-label="Earnings history">
-        <div className="adm-project-tools">
-          <h2>Payment history</h2>
-          {rows && <span className="adm-hint" role="status">{rows.length} {rows.length === 1 ? "entry" : "entries"} · {usd.format(filteredTotal / 100)}</span>}
-        </div>
-        <div className="adm-earnings-filters">
+      <header className="adm-head"><h1>Earnings</h1>
+        <div className="adm-earnings-filters adm-earnings-header-filters">
           <Field label="Period">
             <select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)}>
               <option value="all">All dates</option><option value="month">By month</option><option value="dates">Date range</option>
@@ -88,6 +73,22 @@ export function EarningsView() {
             <Icon name="search" size={16} />
             <input type="search" aria-label="Search earnings" placeholder="Search earnings" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
+        </div>
+      </header>
+      <div className="adm-project-summary adm-earnings-summary" aria-label="Earnings summary">
+        {stats.map(({ label, value, icon, tone }) => (
+          <div className="adm-project-stat" key={label}>
+            <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
+            <span>{label}</span>
+            <strong>{value ?? "—"}</strong>
+            {icon === "globe" && <small>Fixed rate · ৳{BDT_PER_USD} per USD</small>}
+          </div>
+        ))}
+      </div>
+      <section className="adm-card flush" aria-label="Earnings history">
+        <div className="adm-project-tools">
+          <h2>Payment history</h2>
+          {rows && <span className="adm-hint" role="status">{rows.length} {rows.length === 1 ? "entry" : "entries"} · {usd.format(filteredTotal / 100)}</span>}
         </div>
         {error ? <p className="adm-project-empty adm-error" role="alert">{error}</p> : rows ? (
           rows.length ? (

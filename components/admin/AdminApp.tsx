@@ -5,6 +5,7 @@ import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
+import { MeetingsView } from "./MeetingsView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
@@ -14,6 +15,7 @@ import { api, Icon } from "./ui";
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "inbox", label: "Inbox", icon: "inbox" },
+  { id: "meetings", label: "Meetings", icon: "calendar" },
   { id: "blogs", label: "Blogs", icon: "book" },
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
@@ -227,9 +229,10 @@ function Shell() {
             <Icon name={current.icon} size={16} /> {current.label}
           </span>
         </div>
-        <div className={`adm-page${view === "projects" || view === "earnings" ? " adm-project-page-wrap" : ""}`}>
+        <div className={`adm-page${view === "projects" || view === "earnings" || view === "meetings" ? " adm-project-page-wrap" : ""}`}>
           {view === "overview" && <OverviewView ctx={ctx} />}
           {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
+          {view === "meetings" && <MeetingsView />}
           {view === "blogs" && <BlogsView ctx={ctx} />}
           {view === "contacts" && <ContactsView ctx={ctx} />}
           {view === "projects" && <ProjectsView />}
