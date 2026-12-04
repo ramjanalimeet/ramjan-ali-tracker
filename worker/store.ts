@@ -1,3 +1,4 @@
+import { PROJECT_STATUSES, type Project, type ProjectInput } from "../lib/projects";
 import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
@@ -105,6 +106,8 @@ CREATE TABLE IF NOT EXISTS blog_entries (
   slug TEXT PRIMARY KEY, title TEXT NOT NULL, excerpt TEXT NOT NULL, body TEXT NOT NULL,
   status TEXT NOT NULL, publish_at INTEGER, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS projects (
+  id TEXT PRIMARY KEY, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_leads (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
   subscribed_at INTEGER NOT NULL, unsubscribed_at INTEGER, token TEXT NOT NULL UNIQUE);
@@ -326,6 +329,16 @@ export class AdminStore extends DurableObject<Env> {
       }
     }
 
+    if (res === "projects" && !action) {
+      if (m === "GET" && !id) {
+        const rows = this.q<{ id: string; content: string; revision: number }>(
+          "SELECT id,content,revision FROM projects ORDER BY updated_at DESC, id",
+        );
+        return json(rows.map(({ id, content, revision }): Project => ({ ...JSON.parse(content), id, revision })));
+      }
+      if (m === "POST") return this.saveProject(req, id);
+    }
+
     if (res === "contacts") {
       if (m === "GET") {
         const q = `%${url.searchParams.get("q") ?? ""}%`;
@@ -478,6 +491,42 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     return err("Not found", 404);
+  }
+
+  private async saveProject(req: Request, id?: string) {
+    const b = await this.body<Partial<Project>>(req);
+    const validText = (value: unknown, max: number): value is string =>
+      typeof value === "string" && value.length <= max;
+    const validMoney = (value: unknown): value is number =>
+      typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
+    if (!b || !validText(b.title, 160) || !b.title.trim() || !validText(b.client, 160)
+      || !b.status || !PROJECT_STATUSES.includes(b.status) || !validText(b.notes, 30000)
+      || !validMoney(b.valueCents) || !validMoney(b.receivedCents)
+      || !Array.isArray(b.fields) || b.fields.length > 20
+      || b.fields.some((field) => !field || !validText(field.name, 80) || !field.name.trim() || !validText(field.value, 500))) {
+      return err("Check the project title, status, amounts and custom fields", 400);
+    }
+    if (typeof b.dueDate !== "string" || (b.dueDate && (!/^\d{4}-\d{2}-\d{2}$/.test(b.dueDate)
+      || !Number.isFinite(Date.parse(b.dueDate)) || new Date(b.dueDate).toISOString().slice(0, 10) !== b.dueDate))) {
+      return err("Choose a valid due date", 400);
+    }
+    const project: ProjectInput = {
+      title: b.title.trim(), client: b.client.trim(), status: b.status, dueDate: b.dueDate,
+      valueCents: b.valueCents, receivedCents: b.receivedCents, notes: b.notes,
+      fields: b.fields.map(({ name, value }) => ({ name: name.trim(), value: value.trim() })),
+    };
+    const projectId = id ?? uid();
+    const content = JSON.stringify(project);
+    if (!id) {
+      this.sql.exec("INSERT INTO projects VALUES(?,?,1,?)", projectId, content, now());
+      return json({ ...project, id: projectId, revision: 1 }, 201);
+    }
+    if (typeof b.revision !== "number" || !Number.isSafeInteger(b.revision) || b.revision < 1) {
+      return err("Reload this project before saving", 400);
+    }
+    const changed = this.sql.exec("UPDATE projects SET content=?,revision=revision+1,updated_at=? WHERE id=? AND revision=?",
+      content, now(), id, b.revision).rowsWritten;
+    return changed ? json({ ...project, id, revision: b.revision + 1 }) : err("This project changed in another tab. Reload the page before editing it again.", 409);
   }
 
   // ---------- overview ----------

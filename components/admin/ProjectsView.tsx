@@ -1,0 +1,234 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { PROJECT_STATUSES, type Project, type ProjectInput, type ProjectStatus } from "@/lib/projects";
+import { api, Empty, Field, Icon, Modal } from "./ui";
+
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const dueDateFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const money = (cents: number) => currency.format(cents / 100);
+
+const blankProject: ProjectInput = {
+  title: "", client: "", status: "Pending", dueDate: "",
+  valueCents: 0, receivedCents: 0, notes: "", fields: [],
+};
+
+export function ProjectsView() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [filter, setFilter] = useState<"All" | ProjectStatus>("All");
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<Project | "new" | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [refresh, setRefresh] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    api<Project[]>("projects").then((items) => {
+      if (active) {
+        setProjects(items);
+        setLoading(false);
+      }
+    }).catch((error: Error) => {
+      if (active) {
+        setLoadError(error.message);
+        setLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, [refresh]);
+
+  const term = query.trim().toLowerCase();
+  const visible = projects.filter((project) => (filter === "All" || project.status === filter) &&
+    (!term || [project.title, project.client, ...project.fields.map((field) => field.value)]
+      .some((value) => value.toLowerCase().includes(term))));
+  const active = projects.filter((project) => project.status === "Active").length;
+  const pending = projects.filter((project) => project.status === "Pending").length;
+  const received = projects.reduce((total, project) => total + project.receivedCents, 0);
+  const outstanding = projects.reduce((total, project) => total + Math.max(0, project.valueCents - project.receivedCents), 0);
+  const stats = [
+    { label: "Total projects", value: projects.length, icon: "folder", tone: "neutral" },
+    { label: "Active", value: active, icon: "sparkle", tone: "green" },
+    { label: "Pending", value: pending, icon: "clock", tone: "amber" },
+    { label: "Earnings received", value: money(received), icon: "form", tone: "green" },
+    { label: "Outstanding", value: money(outstanding), icon: "calendar", tone: "neutral" },
+  ];
+
+  function saved(project: Project) {
+    setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
+    setEditing(null);
+    setQuery("");
+    if (filter !== "All" && filter !== project.status) setFilter("All");
+  }
+
+  return (
+    <div className="adm-stack lg">
+      <header className="adm-head">
+        <h1>Projects</h1>
+        <button type="button" className="adm-btn primary" onClick={() => setEditing("new")} disabled={loading || Boolean(loadError)}>New project</button>
+      </header>
+
+      {loadError ? <section className="adm-card adm-stack">
+        <p className="adm-error" role="alert">{loadError}</p>
+        <button type="button" className="adm-btn self-start" onClick={() => {
+          setLoading(true);
+          setLoadError("");
+          setRefresh((current) => current + 1);
+        }}>Try again</button>
+      </section> : <>
+        <div className="adm-project-summary" aria-label="Project summary">
+          {stats.map(({ label, value, icon, tone }) => (
+            <div className="adm-project-stat" key={label}>
+              <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
+              <span>{label}</span>
+              <strong>{loading ? "—" : value}</strong>
+            </div>
+          ))}
+        </div>
+
+        <section className="adm-card flush adm-project-list" aria-label="Client projects">
+          <div className="adm-project-tools">
+            <div className="adm-chips" role="group" aria-label="Filter projects by status">
+              {(["All", ...PROJECT_STATUSES] as const).map((status) => (
+                <button type="button" className={`adm-chip${filter === status ? " on" : ""}`} key={status}
+                  aria-pressed={filter === status} onClick={() => setFilter(status)}>{status}</button>
+              ))}
+            </div>
+            <label className="adm-project-search">
+              <Icon name="search" size={16} />
+              <input type="search" placeholder="Search projects" aria-label="Search projects" value={query}
+                onChange={(event) => setQuery(event.target.value)} />
+            </label>
+          </div>
+          {loading ? <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading projects" /></div>
+            : visible.length ? (
+              <div className="adm-project-table" role="region" aria-label="Projects table" tabIndex={0}>
+                <table>
+                  <thead><tr>
+                    <th scope="col">Project</th><th scope="col">Client</th><th scope="col">Status</th>
+                    <th scope="col">Due date</th><th scope="col">Value</th><th scope="col">Received</th>
+                  </tr></thead>
+                  <tbody>
+                    {visible.map((project) => <tr key={project.id} onClick={() => setEditing(project)}>
+                      <th scope="row"><button type="button" onClick={(event) => {
+                        event.stopPropagation();
+                        setEditing(project);
+                      }}><Icon name="form" size={16} /><span>{project.title}</span></button></th>
+                      <td>{project.client || "—"}</td>
+                      <td><span className={`adm-project-status status-${project.status.toLowerCase()}`}>{project.status}</span></td>
+                      <td>{project.dueDate ? dueDateFormat.format(new Date(project.dueDate)) : "—"}</td>
+                      <td>{money(project.valueCents)}</td><td>{money(project.receivedCents)}</td>
+                    </tr>)}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="adm-project-empty">
+                <Empty icon={projects.length ? "search" : "folder"} title={projects.length ? "No matching projects" : "No projects yet"}>
+                  {projects.length ? "Try another search or status." : "Create a project to track client work and payments."}
+                </Empty>
+              </div>
+            )}
+        </section>
+      </>}
+
+      {editing && <ProjectEditor project={editing === "new" ? undefined : editing}
+        close={() => setEditing(null)} saved={saved} />}
+    </div>
+  );
+}
+
+function ProjectEditor({ project, close, saved }: {
+  project?: Project;
+  close: () => void;
+  saved: (project: Project) => void;
+}) {
+  const [entry, setEntry] = useState<ProjectInput>(project ?? blankProject);
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  function update<K extends keyof ProjectInput>(key: K, value: ProjectInput[K]) {
+    setEntry((current) => ({ ...current, [key]: value }));
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await api<Project>(project ? `projects/${project.id}` : "projects", {
+        body: {
+          ...entry, revision: project?.revision,
+          valueCents: Math.round(Number(form.get("value")) * 100),
+          receivedCents: Math.round(Number(form.get("received")) * 100),
+        },
+      });
+      saved(updated);
+    } catch (error) {
+      setError((error as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Modal title={project ? "Project details" : "New project"} className="adm-project-panel" onClose={close}
+      footer={<button type="submit" form="admin-project-form" className="adm-btn primary" disabled={busy}>
+        {busy ? "Saving…" : project ? "Save changes" : "Create project"}
+      </button>}>
+      <form id="admin-project-form" className="adm-stack lg" onSubmit={submit}>
+        <Field label="Project name">
+          <input className="adm-project-title" placeholder="Untitled project" required maxLength={160} value={entry.title}
+            onChange={(event) => update("title", event.target.value)} />
+        </Field>
+        <div className="adm-project-properties">
+          <Field label="Client"><input maxLength={160} value={entry.client} onChange={(event) => update("client", event.target.value)} /></Field>
+          <Field label="Status"><select aria-label="Status" value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
+            {PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}
+          </select></Field>
+          <Field label="Due date"><input type="date" value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
+          <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
+          <Field label="Received (USD)"><input name="received" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.receivedCents / 100} /></Field>
+        </div>
+
+        <section className="adm-project-editor-section" aria-labelledby="project-fields-title">
+          <div className="adm-project-toolbar">
+            <h3 id="project-fields-title">Custom fields</h3>
+            <button type="button" className="adm-btn sm" disabled={entry.fields.length >= 20}
+              onClick={() => update("fields", [...entry.fields, { name: "", value: "" }])}>Add field</button>
+          </div>
+          {entry.fields.map((field, index) => (
+            <div className="adm-project-field" key={index}>
+              <input aria-label={`Field ${index + 1} name`} placeholder="Field name" required maxLength={80} value={field.name}
+                onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, name: event.target.value } : item))} />
+              <input aria-label={`Field ${index + 1} value`} placeholder="Value" maxLength={500} value={field.value}
+                onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, value: event.target.value } : item))} />
+              <button type="button" className="adm-icon-btn" aria-label={`Remove field ${index + 1}`}
+                onClick={() => update("fields", entry.fields.filter((_, pos) => pos !== index))}><Icon name="x" size={16} /></button>
+            </div>
+          ))}
+        </section>
+
+        <section className="adm-project-editor-section" aria-labelledby="project-notes-title">
+          <div className="adm-project-toolbar">
+            <h3 id="project-notes-title">Project notes</h3>
+            <button type="button" className="adm-btn sm" aria-pressed={preview} onClick={() => setPreview(!preview)}>
+              {preview ? "Edit notes" : "Preview notes"}
+            </button>
+          </div>
+          {preview ? <div className="adm-project-notes">
+            {entry.notes.trim() ? <Markdown remarkPlugins={[remarkGfm]} disallowedElements={["img"]} skipHtml>{entry.notes}</Markdown> : <p>No notes yet.</p>}
+          </div> : <textarea aria-label="Project notes" rows={8} maxLength={30000} value={entry.notes}
+            placeholder={"Write a brief, meeting notes or a checklist…\n# Heading\n- [ ] Next task"}
+            onChange={(event) => update("notes", event.target.value)} />}
+        </section>
+        {error && <p className="adm-error" role="alert">{error}</p>}
+      </form>
+    </Modal>
+  );
+}
