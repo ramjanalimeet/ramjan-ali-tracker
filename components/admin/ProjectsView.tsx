@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { dhakaDay, PROJECT_STATUSES, PROJECT_TYPES, type Project, type ProjectInput, type ProjectPayment, type ProjectStatus, type ProjectType } from "@/lib/projects";
+import { dhakaDay, FIELD_TYPES, type FieldType, PROJECT_STATUSES, PROJECT_TYPES, type Project, type ProjectInput, type ProjectPayment, type ProjectStatus, type ProjectType } from "@/lib/projects";
 import { api, Empty, Field, Icon, Modal } from "./ui";
 
 const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -91,7 +91,7 @@ export function ProjectsView() {
         <section className="adm-card flush adm-project-list" aria-label="Client projects">
           <div className="adm-project-tools">
             <div className="adm-chips" role="group" aria-label="Filter projects by status">
-              {(["All", ...PROJECT_STATUSES] as const).map((status) => (
+              {([...PROJECT_STATUSES, "All"] as const).map((status) => (
                 <button type="button" className={`adm-chip${filter === status ? " on" : ""}`} key={status}
                   aria-pressed={filter === status} onClick={() => setFilter(status)}>{status}</button>
               ))}
@@ -190,7 +190,6 @@ function ProjectEditor({ project, close, saved, paymentRecorded }: {
               onChange={(event) => update("title", event.target.value)} />
           </Field>
           <div className="adm-project-properties">
-            <Field label="Client"><input maxLength={160} value={entry.client} onChange={(event) => update("client", event.target.value)} /></Field>
             <Field label="Status"><select aria-label="Status" value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
               {PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}
             </select></Field>
@@ -203,20 +202,44 @@ function ProjectEditor({ project, close, saved, paymentRecorded }: {
             <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
           </div>
 
+          <section className="adm-project-editor-section" aria-labelledby="project-client-title">
+            <h3 id="project-client-title">Client details</h3>
+            <div className="adm-project-properties">
+              <Field label="Client name"><input maxLength={160} value={entry.client} onChange={(e) => update("client", e.target.value)} /></Field>
+              <Field label="Email"><input type="email" maxLength={500} value={entry.clientEmail ?? ""} onChange={(e) => update("clientEmail", e.target.value)} /></Field>
+              <Field label="Phone"><input type="tel" maxLength={500} value={entry.clientPhone ?? ""} onChange={(e) => update("clientPhone", e.target.value)} /></Field>
+              <Field label="Website"><input type="url" placeholder="https://" maxLength={500} value={entry.clientWebsite ?? ""} onChange={(e) => update("clientWebsite", e.target.value)} /></Field>
+            </div>
+          </section>
+          <details className="adm-project-access">
+            <summary>Login details</summary>
+            <div className="adm-project-properties">
+              <Field label="Login page"><input type="url" placeholder="https://" maxLength={500} value={entry.loginUrl ?? ""} onChange={(e) => update("loginUrl", e.target.value)} /></Field>
+              <Field label="Username or email"><input autoComplete="off" maxLength={500} value={entry.loginUsername ?? ""} onChange={(e) => update("loginUsername", e.target.value)} /></Field>
+              <Field label="Password manager reference"><input placeholder="Vault or item name" maxLength={500} value={entry.loginReference ?? ""} onChange={(e) => update("loginReference", e.target.value)} /></Field>
+            </div>
+          </details>
         </form>
-        {project && <ProjectPayments projectId={project.id} recorded={(total) => paymentRecorded(project.id, total)} />}
+        {project && <ProjectPayments projectId={project.id} projectType={entry.projectType} recorded={(total) => paymentRecorded(project.id, total)} />}
 
           <section className="adm-project-editor-section" aria-labelledby="project-fields-title">
             <div className="adm-project-toolbar">
               <h3 id="project-fields-title">Custom fields</h3>
               <button type="button" className="adm-btn sm" disabled={entry.fields.length >= 20}
-                onClick={() => update("fields", [...entry.fields, { name: "", value: "" }])}>Add field</button>
+                onClick={() => update("fields", [...entry.fields, { name: "", value: "", type: "Text" }])}>Add field</button>
             </div>
             {entry.fields.map((field, index) => (
               <div className="adm-project-field" key={index}>
                 <input form="admin-project-form" aria-label={`Field ${index + 1} name`} placeholder="Field name" required maxLength={80} value={field.name}
                   onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, name: event.target.value } : item))} />
-                <input aria-label={`Field ${index + 1} value`} placeholder="Value" maxLength={500} value={field.value}
+                <select aria-label={`Field ${index + 1} type`} value={field.type ?? "Text"}
+                  onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index
+                    ? { ...item, type: event.target.value as FieldType, value: "" } : item))}>
+                  {FIELD_TYPES.map((type) => <option key={type}>{type}</option>)}
+                </select>
+                <input form="admin-project-form" aria-label={`Field ${index + 1} value`} placeholder="Value" maxLength={500}
+                  type={{ Text: "text", Date: "date", Number: "number", Link: "url" }[field.type ?? "Text"]}
+                  step={field.type === "Number" ? "any" : undefined} value={field.value}
                   onChange={(event) => update("fields", entry.fields.map((item, pos) => pos === index ? { ...item, value: event.target.value } : item))} />
                 <button type="button" className="adm-icon-btn" aria-label={`Remove field ${index + 1}`}
                   onClick={() => update("fields", entry.fields.filter((_, pos) => pos !== index))}><Icon name="x" size={16} /></button>
@@ -245,7 +268,7 @@ function ProjectEditor({ project, close, saved, paymentRecorded }: {
 
 type PaymentHistory = { payments: ProjectPayment[]; receivedCents: number };
 
-function ProjectPayments({ projectId, recorded }: { projectId: string; recorded: (cents: number) => void }) {
+function ProjectPayments({ projectId, projectType, recorded }: { projectId: string; projectType: ProjectType; recorded: (cents: number) => void }) {
   const [history, setHistory] = useState<PaymentHistory | null>(null);
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -268,6 +291,7 @@ function ProjectPayments({ projectId, recorded }: { projectId: string; recorded:
       amountCents: Math.round(Number(form.get("amount")) * 100),
       paidOn: String(form.get("paidOn")),
       note: String(form.get("note")).trim(),
+      projectType: form.get("projectType"),
     };
     const key = JSON.stringify(payment);
     if (request.current?.key !== key) request.current = { id: crypto.randomUUID(), key };
@@ -300,6 +324,9 @@ function ProjectPayments({ projectId, recorded }: { projectId: string; recorded:
             <Field label="Amount (USD)"><input name="amount" type="number" min=".01" max={1000000000} step=".01" required /></Field>
             <Field label="Date received"><input name="paidOn" type="date" defaultValue={dhakaDay()} max={dhakaDay()} required /></Field>
           </div>
+          <Field label="Payment type"><select aria-label="Payment type" name="projectType" defaultValue={projectType}>
+            {PROJECT_TYPES.map((type) => <option key={type}>{type}</option>)}
+          </select></Field>
           <Field label="Payment note"><input name="note" placeholder="e.g. December retainer" maxLength={500} /></Field>
           <div className="adm-project-tools-inline">
             <button type="button" className="adm-btn" disabled={busy} onClick={() => setAdding(false)}>Cancel</button>
@@ -311,13 +338,13 @@ function ProjectPayments({ projectId, recorded }: { projectId: string; recorded:
       {history ? (
         <div className="adm-project-table adm-payments-table">
           <table aria-label="Project payment history">
-            <thead><tr><th scope="col">Date received</th><th scope="col">Note</th><th scope="col">Amount</th></tr></thead>
+            <thead><tr><th scope="col">Date received</th><th scope="col">Type</th><th scope="col">Note</th><th scope="col">Amount</th></tr></thead>
             <tbody>{history.payments.length ? history.payments.map((payment) => <tr key={payment.id}>
               <td>{payment.paidOn ? dueDateFormat.format(new Date(payment.paidOn)) : "Undated"}</td>
-              <td>{payment.note || "—"}</td>
+              <td>{payment.projectType ?? projectType}</td><td>{payment.note || "—"}</td>
               <td>{money(payment.amountCents)}</td>
-            </tr>) : <tr><td colSpan={3}>No payments recorded yet.</td></tr>}</tbody>
-            <tfoot><tr><th colSpan={2} scope="row">Total received</th><td>{money(history.receivedCents)}</td></tr></tfoot>
+            </tr>) : <tr><td colSpan={4}>No payments recorded yet.</td></tr>}</tbody>
+            <tfoot><tr><th colSpan={3} scope="row">Total received</th><td>{money(history.receivedCents)}</td></tr></tfoot>
           </table>
         </div>
       ) : !error && <p role="status">Loading payments…</p>}
