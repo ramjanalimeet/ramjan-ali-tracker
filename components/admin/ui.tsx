@@ -58,6 +58,7 @@ export function initials(s: string): string {
 const P: Record<string, ReactNode> = {
   more: <><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none" /><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" /><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none" /></>,
   home: <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
+  folder: <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
   inbox: (
     <>
       <path d="M3 13h5l1.5 3h5L16 13h5" />
@@ -227,12 +228,14 @@ export function Modal({
   children,
   wide,
   footer,
+  className,
 }: {
   title: ReactNode;
   onClose: () => void;
   children: ReactNode;
   wide?: boolean;
   footer?: ReactNode;
+  className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -242,7 +245,7 @@ export function Modal({
   return (
     <dialog
       ref={ref}
-      className={`adm-modal${wide ? " wide" : ""}`}
+      className={`adm-modal${wide ? " wide" : ""}${className ? ` ${className}` : ""}`}
       onClose={onClose}
       onClick={(e) => e.target === ref.current && onClose()}
     >
