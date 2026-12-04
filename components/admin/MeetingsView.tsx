@@ -1,19 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { dhakaDay } from "@/lib/projects";
 import type { Booking } from "./types";
-import { api, Empty, Field, Icon } from "./ui";
+import { api, Empty, Icon } from "./ui";
 
 type Meetings = {
   counts: { upcoming: number; month: number; past: number; cancelled: number };
   upcoming: Booking[];
   recent: Booking[];
-  monthly: Booking[];
 };
 
-const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-const dayFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 const meetingTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
 
 function joinLink(url: string) {
@@ -43,46 +40,25 @@ function MeetingRows({ meetings }: { meetings: Booking[] }) {
 }
 
 export function MeetingsView() {
-  const today = dhakaDay();
-  const [month, setMonth] = useState(today.slice(0, 7));
-  const [selectedDay, setSelectedDay] = useState("");
   const [tab, setTab] = useState<"upcoming" | "recent">("upcoming");
-  const [result, setResult] = useState<{ month: string; data?: Meetings; error?: string } | null>(null);
+  const [result, setResult] = useState<{ data?: Meetings; error?: string } | null>(null);
   const [refresh, setRefresh] = useState(0);
   useEffect(() => {
     let active = true;
-    api<Meetings>(`meetings?month=${encodeURIComponent(month)}`).then((data) => {
-      if (active) setResult({ month, data });
-    }).catch((error: Error) => { if (active) setResult({ month, error: error.message }); });
+    api<Meetings>("meetings").then((data) => {
+      if (active) setResult({ data });
+    }).catch((error: Error) => { if (active) setResult({ error: error.message }); });
     return () => { active = false; };
-  }, [month, refresh]);
+  }, [refresh]);
 
-  const data = result?.month === month ? result.data : undefined;
-  const error = result?.month === month ? result.error : undefined;
-  const base = new Date(`${month}-01T00:00:00Z`);
-  const offset = (base.getUTCDay() + 6) % 7;
-  const next = new Date(base);
-  next.setUTCMonth(next.getUTCMonth() + 1);
-  const days = Math.round((next.getTime() - base.getTime()) / 86400000);
-  const grouped = new Map<string, Booking[]>();
-  for (const item of data?.monthly ?? []) {
-    const key = dhakaDay(item.start_at);
-    grouped.set(key, [...(grouped.get(key) ?? []), item]);
-  }
-  const chosen = selectedDay.startsWith(month) ? selectedDay : "";
+  const data = result?.data;
+  const error = result?.error;
   const labels = [
     { label: "Upcoming", value: data?.counts.upcoming, icon: "calendar", tone: "green" },
-    { label: monthFormat.format(base), value: data?.counts.month, icon: "calendar", tone: "neutral" },
+    { label: monthFormat.format(Date.now()), value: data?.counts.month, icon: "calendar", tone: "neutral" },
     { label: "Past meetings", value: data?.counts.past, icon: "clock", tone: "neutral" },
     { label: "Cancelled", value: data?.counts.cancelled, icon: "x", tone: "amber" },
   ];
-  function shiftMonth(direction: number) {
-    const date = new Date(base);
-    date.setUTCMonth(date.getUTCMonth() + direction);
-    setMonth(date.toISOString().slice(0, 7));
-    setSelectedDay("");
-  }
-
   return (
     <div className="adm-stack adm-project-page">
       <header className="adm-head">
@@ -109,35 +85,6 @@ export function MeetingsView() {
         {data ? data[tab].length ? <MeetingRows meetings={data[tab]} /> :
           <Empty icon="calendar" title={tab === "upcoming" ? "No upcoming meetings" : "No recent meetings"} />
           : !error && <div className="adm-skel" />}
-      </section>
-      <section className="adm-card adm-meetings-calendar" aria-label="Monthly meeting overview">
-        <div className="adm-project-toolbar">
-          <h2>Monthly overview</h2>
-          <div className="adm-meeting-month-controls">
-            <button type="button" className="adm-btn sm" aria-label="Previous month" onClick={() => shiftMonth(-1)}>‹</button>
-            <Field label="Month"><input type="month" value={month} onChange={(e) => { if (/^\d{4}-\d{2}$/.test(e.target.value)) setMonth(e.target.value); setSelectedDay(""); }} /></Field>
-            <button type="button" className="adm-btn sm" aria-label="Next month" onClick={() => shiftMonth(1)}>›</button>
-          </div>
-        </div>
-        <div className="adm-meeting-calendar-grid">
-          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day) => <span className="adm-meeting-weekday" key={day}>{day}</span>)}
-          {Array.from({ length: offset }, (_, i) => <span aria-hidden="true" key={`empty-${i}`} />)}
-          {Array.from({ length: days }, (_, i) => {
-            const key = `${month}-${String(i + 1).padStart(2, "0")}`;
-            const count = grouped.get(key)?.length ?? 0;
-            return <button type="button" key={key} aria-pressed={chosen === key} aria-current={key === today ? "date" : undefined}
-              aria-label={`${dayFormat.format(new Date(key))}, ${count} ${count === 1 ? "meeting" : "meetings"}`}
-              onClick={() => setSelectedDay(key)}>
-              <span>{i + 1}</span>{count > 0 && <b>{count}</b>}
-            </button>;
-          })}
-        </div>
-        <div className="adm-meeting-month-list">
-          <h3>{chosen ? dayFormat.format(new Date(chosen)) : monthFormat.format(base)}</h3>
-          {data && ((chosen ? grouped.get(chosen) : data.monthly)?.length
-            ? <MeetingRows meetings={(chosen ? grouped.get(chosen) : data.monthly) ?? []} />
-            : <p className="adm-hint">No meetings {chosen ? "on this date" : "this month"}.</p>)}
-        </div>
       </section>
     </div>
   );

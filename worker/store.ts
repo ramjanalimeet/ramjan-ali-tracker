@@ -1,3 +1,4 @@
+import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
 import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
 import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
@@ -108,6 +109,9 @@ CREATE TABLE IF NOT EXISTS blog_entries (
 CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS workspace_records (
+  id TEXT PRIMARY KEY, kind TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS workspace_records_kind ON workspace_records(kind, updated_at);
 CREATE TABLE IF NOT EXISTS archived_projects (project_id TEXT PRIMARY KEY, archived_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
@@ -335,6 +339,17 @@ export class AdminStore extends DurableObject<Env> {
       }
     }
 
+    if (res === "workspace" && id && WORKSPACE_PAGES.some((kind) => kind === id)) {
+      const kind = id as WorkspacePage;
+      if (m === "GET" && !action) {
+        const records = this.q<{ id: string; content: string; revision: number }>(
+          "SELECT id,content,revision FROM workspace_records WHERE kind=? ORDER BY updated_at DESC,id", kind,
+        );
+        return json(records.map((row) => ({ ...JSON.parse(row.content), id: row.id, revision: row.revision })));
+      }
+      if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
+    }
+
     if (res === "projects") {
       if (id && action === "payments") {
         if (m === "GET") return this.projectTotals(id);
@@ -342,7 +357,7 @@ export class AdminStore extends DurableObject<Env> {
       }
       if (!action && m === "GET" && !id) return json(this.projectRecords());
       if (!action && m === "POST") return this.saveProject(req, id);
-      if (!action && m === "DELETE" && id) return this.removeProject(req, id);
+      if (id && ((m === "POST" && action === "remove") || (m === "DELETE" && !action))) return this.removeProject(req, id);
     }
 
     if (res === "earnings" && m === "GET" && !action) {
@@ -485,7 +500,6 @@ export class AdminStore extends DurableObject<Env> {
           COUNT(CASE WHEN status='cancelled' THEN 1 END) AS cancelled FROM meetings`, timestamp, from, to, timestamp),
         upcoming: this.q(`${rows} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
         recent: this.q(`${rows} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
-        monthly: this.q(`${rows} SELECT * FROM meetings WHERE start_at>=? AND start_at<? ORDER BY start_at ASC`, from, to),
       });
     }
 
@@ -537,6 +551,49 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     return err("Not found", 404);
+  }
+
+  private async saveWorkspaceRecord(req: Request, kind: WorkspacePage, id?: string) {
+    const b = await this.body<Partial<WorkspaceEntry> & { revision?: number; markPaid?: boolean }>(req);
+    const text = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
+    const money = (value: unknown): value is number =>
+      typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 100_000_000_000;
+    if (!b || !text(b.title, 160) || !b.title.trim() || !text(b.notes, 12000) || !text(b.date, 10)
+      || (b.date !== "" && !this.projectDate(b.date))) return err("Check the name, date and notes", 400);
+
+    const destination: WorkspacePage = b.markPaid && kind === "money-owed" && id ? "money-paid" : kind;
+    const record: WorkspaceEntry = { title: b.title.trim(), date: b.date, notes: b.notes, status: "", format: "", link: "", amount: 0, received: 0 };
+    if (kind === "youtube-content") {
+      if (!CONTENT_STAGES.some((value) => value === b.status) || !CONTENT_FORMATS.some((value) => value === b.format)
+        || !text(b.link, 500) || (b.link !== "" && !/^https?:\/\//i.test(b.link))) return err("Check the content stage, format and link", 400);
+      record.status = b.status!;
+      record.format = b.format!;
+      record.link = b.link.trim();
+    } else if (kind === "sponsorship") {
+      if (!SPONSOR_STAGES.some((value) => value === b.status) || !b.date || !money(b.amount) || !money(b.received)) {
+        return err("Enter a sponsorship date, stage and valid amounts", 400);
+      }
+      record.status = b.status!;
+      record.amount = b.amount;
+      record.received = b.received;
+    } else {
+      if (!money(b.amount) || b.amount <= 0 || (destination === "money-paid" && (!b.date || b.date > dhakaDay()))) {
+        return err("Enter a positive amount and, for payments, a valid payment date", 400);
+      }
+      record.amount = b.amount;
+    }
+    const data = JSON.stringify(record);
+    if (!id) {
+      const newId = uid();
+      this.sql.exec("INSERT INTO workspace_records VALUES(?,?,?,1,?)", newId, kind, data, now());
+      return json({ ...record, id: newId, revision: 1 }, 201);
+    }
+    if (typeof b.revision !== "number" || !Number.isSafeInteger(b.revision) || b.revision < 1) return err("Reload before saving this record", 400);
+    const changed = this.sql.exec(
+      "UPDATE workspace_records SET kind=?,content=?,revision=revision+1,updated_at=? WHERE id=? AND kind=? AND revision=?",
+      destination, data, now(), id, kind, b.revision,
+    ).rowsWritten;
+    return changed ? json({ ...record, id, revision: b.revision + 1 }) : err("This entry changed. Reload it before saving again.", 409);
   }
 
   private projectRecords(id?: string) {

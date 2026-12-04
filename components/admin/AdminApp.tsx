@@ -5,6 +5,8 @@ import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
+import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
+import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
 import { MeetingsView } from "./MeetingsView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
@@ -19,10 +21,21 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "blogs", label: "Blogs", icon: "book" },
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
-const PROJECT_NAV = [
-  { id: "projects", label: "Projects", icon: "folder" },
-  { id: "earnings", label: "Earnings", icon: "form" },
+const NAV_GROUPS = [
+  { title: "Project Management", items: [
+    { id: "projects", label: "Projects", icon: "folder" },
+    { id: "earnings", label: "Earnings", icon: "form" },
+  ] },
+  { title: "YouTube Management", items: [
+    { id: "youtube-content", label: "Content", icon: "book" },
+    { id: "sponsorship", label: "Sponsorship", icon: "sparkle" },
+  ] },
+  { title: "Personal Finance", items: [
+    { id: "money-paid", label: "Money paid", icon: "form" },
+    { id: "money-owed", label: "Money owed", icon: "clock" },
+  ] },
 ] as const;
+const NAV: { id: View; label: string; icon: string }[] = [...MAIN_NAV, ...NAV_GROUPS.flatMap(({ items }) => [...items])];
 
 export interface AppCtx {
   accounts: Account[];
@@ -147,7 +160,7 @@ function Shell() {
     const fromHash = () => {
       const h = location.hash.slice(1);
       if (h === "settings") setSettings("email");
-      else setView([...MAIN_NAV, ...PROJECT_NAV].find((item) => item.id === h)?.id ?? "overview");
+      else setView(NAV.find((item) => item.id === h)?.id ?? "overview");
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -168,7 +181,8 @@ function Shell() {
   };
 
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
-  const current = [...MAIN_NAV, ...PROJECT_NAV].find((n) => n.id === view)!;
+  const current = NAV.find((n) => n.id === view)!;
+  const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -203,13 +217,15 @@ function Shell() {
               {n.id === "inbox" && unread > 0 && <span className="adm-badge">{unread > 99 ? "99+" : unread}</span>}
             </button>
           ))}
-          <div className="adm-project-nav" role="group" aria-label="Project Management">
-            <p>Project Management</p>
-            {PROJECT_NAV.map((item) => <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
-              aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
-              <Icon name={item.icon} /><span>{item.label}</span>
-            </button>)}
-          </div>
+          {NAV_GROUPS.map(({ title, items }) => (
+            <div key={title} className="adm-project-nav" role="group" aria-label={title}>
+              <p>{title}</p>
+              {items.map((item) => <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
+                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
+                <Icon name={item.icon} /><span>{item.label}</span>
+              </button>)}
+            </div>
+          ))}
         </nav>
         <div className="adm-side-foot">
           <button className="adm-nav-item" onClick={() => setSettings("email")}>
@@ -229,7 +245,7 @@ function Shell() {
             <Icon name={current.icon} size={16} /> {current.label}
           </span>
         </div>
-        <div className={`adm-page${view === "projects" || view === "earnings" || view === "meetings" ? " adm-project-page-wrap" : ""}`}>
+        <div className={`adm-page${view === "projects" || view === "earnings" || view === "meetings" || workspacePage ? " adm-project-page-wrap" : ""}`}>
           {view === "overview" && <OverviewView ctx={ctx} />}
           {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
           {view === "meetings" && <MeetingsView />}
@@ -237,6 +253,7 @@ function Shell() {
           {view === "contacts" && <ContactsView ctx={ctx} />}
           {view === "projects" && <ProjectsView />}
           {view === "earnings" && <EarningsView />}
+          {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
         </div>
       </div>
 
