@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { AppCtx } from "./AdminApp";
-import { api, Empty, Field, fmtDateTime, Modal } from "./ui";
+import { api, Empty, Field, fmtDateTime, Icon, Modal } from "./ui";
 
 export const MARKETING_PAGES = [
   { id: "email-leads", label: "Email Leads", icon: "users" },
@@ -71,24 +71,10 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
         <button className={`adm-chip${!sent ? " on" : ""}`} aria-pressed={!sent} onClick={() => setSent(false)}>Scheduled</button>
         <button className={`adm-chip${sent ? " on" : ""}`} aria-pressed={sent} onClick={() => setSent(true)}>Sent</button>
       </div>}
-      <section className="adm-card">
-        {!ready ? <div className="adm-skel" /> : page === "email-leads" ? (
-          leads.length ? <ul className="adm-list">{leads.map((lead) => (
-            <li key={lead.id}>
-              <div>
-                <b>{lead.name || lead.email}</b>
-                <span>{[lead.name && lead.email, lead.business, lead.unsubscribed_at ? "Unsubscribed" : `Opted in · ${lead.consent_source}`].filter(Boolean).join(" · ")}</span>
-                {(lead.website || lead.phone || lead.notes) && <details>
-                  <summary>Lead details</summary>
-                  {lead.website && <p style={{ overflowWrap: "anywhere" }}>Website · {lead.website}</p>}
-                  {lead.phone && <p>Phone · {lead.phone}</p>}
-                  {lead.notes && <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{lead.notes}</p>}
-                </details>}
-              </div>
-              {!lead.unsubscribed_at && <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/leads/${lead.id}`)}>Unsubscribe</button>}
-            </li>
-          ))}</ul> : <Empty icon="users" title="No email leads yet" />
-        ) : rows.length ? (
+      {page === "email-leads" ? (
+        <LeadSheet leads={leads} ready={ready} busy={busy} unsubscribe={(id) => void remove(`marketing/leads/${id}`)} />
+      ) : <section className="adm-card">
+        {!ready ? <div className="adm-skel" /> : rows.length ? (
           <ul className="adm-list">{rows.map((job) => (
             <li key={job.id}>
               <div><b>{job.subject}</b><span>{job.recipient} · {fmtDateTime(job.sent_at ?? job.due_at)} · {job.status === "sending" ? "Sending or awaiting confirmation" : job.status === "waiting" ? "Follow-up · waiting for first email" : job.status}</span>{job.error && <span>{job.error}</span>}</div>
@@ -96,7 +82,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
             </li>
           ))}</ul>
         ) : <Empty icon="mail" title={sent ? "No sent marketing emails" : "No emails in the queue"} />}
-      </section>
+      </section>}
       {page === "email-outbox" && <details className="adm-card">
         <summary>Saved templates</summary>
         <ul className="adm-list">{templates.map((template) => (
@@ -118,6 +104,87 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
           }} />
       )}
     </div>
+  );
+}
+
+function LeadSheet({ leads, ready, busy, unsubscribe }: {
+  leads: Lead[];
+  ready: boolean;
+  busy: boolean;
+  unsubscribe: (id: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string | null>(null);
+  const detail = leads.find((lead) => lead.id === selected);
+  const term = query.trim().toLowerCase();
+  const matches = term
+    ? leads.filter((lead) => [lead.business, lead.name, lead.email, lead.website, lead.phone, lead.notes]
+      .some((value) => value?.toLowerCase().includes(term)))
+    : leads;
+  const count = term ? `${matches.length} of ${leads.length} leads` : `${leads.length} ${leads.length === 1 ? "lead" : "leads"}`;
+
+  return (
+    <section className="adm-card flush adm-lead-sheet" aria-label="Email lead list">
+      <div className="adm-lead-toolbar">
+        <span role="status">{ready ? count : "Loading leads…"}</span>
+        <label className="adm-lead-search">
+          <Icon name="search" size={16} />
+          <input type="search" aria-label="Search email leads" placeholder="Search leads" value={query}
+            onChange={(event) => setQuery(event.target.value)} />
+        </label>
+      </div>
+      {!ready ? <div className="adm-lead-empty"><div className="adm-skel" /></div> : matches.length ? (
+        <div className="adm-lead-grid" tabIndex={0} role="region" aria-label="Scrollable email leads table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Business</th>
+                <th scope="col">Owner</th>
+                <th scope="col">Email</th>
+                <th scope="col">Status</th>
+                <th scope="col">Source</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {matches.map((lead) => (
+                <tr key={lead.id}>
+                  <td className="adm-lead-business">{lead.business || "—"}</td>
+                  <td>{lead.name || "—"}</td>
+                  <td className="adm-lead-email">{lead.email}</td>
+                  <td><span className={`adm-lead-status${lead.unsubscribed_at ? "" : " active"}`}>
+                    {lead.unsubscribed_at ? "Unsubscribed" : "Opted in"}
+                  </span></td>
+                  <td>{lead.consent_source || "—"}</td>
+                  <td>
+                    <button className="adm-btn sm" aria-label={`Details for ${lead.email}`}
+                      onClick={() => setSelected(lead.id)}>Details</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div className="adm-lead-empty"><Empty icon={term ? "search" : "users"}
+          title={term ? "No leads match your search" : "No email leads yet"} /></div>
+      )}
+      {detail && (
+        <Modal title={detail.business || detail.name || "Lead details"} onClose={() => setSelected(null)}>
+          <div className="adm-stack">
+            <dl className="adm-lead-details">
+              <dt>Email</dt><dd>{detail.email}</dd>
+              <dt>Owner</dt><dd>{detail.name || "—"}</dd>
+              <dt>Website</dt><dd>{detail.website || "—"}</dd>
+              <dt>Phone</dt><dd>{detail.phone || "—"}</dd>
+              <dt>Notes</dt><dd>{detail.notes || "—"}</dd>
+            </dl>
+            {!detail.unsubscribed_at && <button className="adm-btn" disabled={busy}
+              onClick={() => unsubscribe(detail.id)}>Unsubscribe</button>}
+          </div>
+        </Modal>
+      )}
+    </section>
   );
 }
 
