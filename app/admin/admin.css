@@ -2087,7 +2087,6 @@ body:has(.adm-login) {
 @keyframes adm-pop {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.99);
   }
 }
 .adm-modal-box {
@@ -3014,7 +3013,7 @@ body:has(.adm-login) {
   animation: adm-project-enter 180ms ease-out;
 }
 @keyframes adm-project-enter {
-  from { transform: translateX(100%); }
+  from { opacity: 0; transform: translateX(12px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .adm-modal.adm-project-panel[open] { animation: none; }
@@ -3244,4 +3243,60 @@ body:has(.adm-login) {
 @media (max-width: 760px) {
   .adm .adm-side .adm-nav { min-width: 0; overflow-x: auto; }
   .adm .adm-side .adm-nav-item { flex-shrink: 0; }
+}
+
+/* Keep dashboard surfaces anchored when the viewport or scrollbars change. */
+html:has(:is(.adm, .adm-login, .adm-boot)) {
+  scroll-behavior: auto;
+  scrollbar-gutter: stable;
+}
+html:has(.adm-modal[open]) {
+  overflow: hidden;
+}
+.adm-inbox {
+  grid-template-columns: minmax(280px, 390px) minmax(0, 1fr);
+}
+.adm-inbox-list {
+  min-width: 0;
+}
+.adm-thread,
+.adm-mlist,
+.adm-modal-body {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.adm-thread {
+  min-height: 0;
+  scroll-behavior: auto;
+}
+.adm-thread > .adm-bubble {
+  flex-shrink: 0;
+}
+@media (max-width: 900px) {
+  .adm-inbox { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  html:has(.adm) {
+    overscroll-behavior: none;
+    scrollbar-gutter: auto;
+  }
+  .adm {
+    min-height: 100svh;
+  }
+  .adm:has(.adm-inbox) {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+  .adm :is(input:not([type="checkbox"]), textarea, select),
+  .adm-login input,
+  .adm-modal :is(input:not([type="checkbox"]), textarea, select) {
+    font-size: max(16px, 1em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm *,
+  .adm-modal,
+  .adm-modal * {
+    animation: none !important;
+    transition: none !important;
+  }
 }

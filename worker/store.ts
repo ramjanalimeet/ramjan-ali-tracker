@@ -407,6 +407,7 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     if (res === "inbox") {
+      if (m === "GET" && id === "unread-count" && !action) return json({ unread: this.unreadInboxCount() });
       if (m === "GET" && id && action === "sender") {
         const message = this.replyMessage(id);
         if (!message) return err("Message not found", 404);
@@ -726,12 +727,16 @@ export class AdminStore extends DurableObject<Env> {
 
   // ---------- overview ----------
 
+  private unreadInboxCount() {
+    return this.one<{ n: number }>(`SELECT COUNT(*) n FROM messages m WHERE direction='in' AND read=0 AND channel IN ('email','form','booking')
+        AND NOT EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))`)?.n ?? 0;
+  }
+
   private overview() {
     const n = (sql: string, ...a: SqlStorageValue[]) => Number(this.one<{ n: number }>(sql, ...a)?.n ?? 0);
     const today = startOfDay();
     return {
-      unread: n(`SELECT COUNT(*) n FROM messages m WHERE direction='in' AND read=0 AND channel IN ('email','form','booking')
-        AND NOT EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))`),
+      unread: this.unreadInboxCount(),
       sentToday: n("SELECT COUNT(*) n FROM messages WHERE direction='out' AND channel='email' AND created_at>=?", today),
       sentWeek: n("SELECT COUNT(*) n FROM messages WHERE direction='out' AND channel='email' AND created_at>=?", now() - 7 * DAY),
       repliesWeek: n("SELECT COUNT(*) n FROM messages WHERE direction='in' AND channel='email' AND created_at>=?", now() - 7 * DAY),
