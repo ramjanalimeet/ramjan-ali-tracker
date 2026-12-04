@@ -6,9 +6,9 @@ import { ContactsView } from "./ContactsView";
 import { EmailMarketingView, MARKETING_PAGES, type MarketingPage } from "./EmailMarketingView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
-import { SettingsModal, type SettingsTab } from "./SettingsModal";
+import { MarketingMailboxes, SettingsModal, type SettingsTab } from "./SettingsModal";
 import type { Account, View } from "./types";
-import { api, Icon } from "./ui";
+import { api, Icon, Modal } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
@@ -22,6 +22,7 @@ const NAV = [...MAIN_NAV, ...MARKETING_PAGES];
 export interface AppCtx {
   accounts: Account[];
   reloadAccounts: () => Promise<void>;
+  openMarketingSettings: () => void;
   openSettings: (tab?: SettingsTab) => void;
   go: (v: View) => void;
   toast: (msg: string, kind?: "ok" | "error") => void;
@@ -104,6 +105,7 @@ function Shell() {
   const [view, setView] = useState<View>("overview");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [unread, setUnread] = useState(0);
+  const [marketingSettings, setMarketingSettings] = useState(false);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
   const [toasts, setToasts] = useState<{ id: number; msg: string; kind: string }[]>([]);
   const [navOpen, setNavOpen] = useState(false);
@@ -140,8 +142,11 @@ function Shell() {
 
   useEffect(() => {
     const fromHash = () => {
-      const h = location.hash.slice(1) as View;
-      if (NAV.some((n) => n.id === h)) setView(h);
+      const h = location.hash.slice(1);
+      const match = NAV.find((item) => item.id === h);
+      if (match) setView(match.id);
+      if (["email-scheduled", "email-sent", "email-templates"].includes(h)) setView("email-outbox");
+      if (h === "email-settings") { setView("email-leads"); setMarketingSettings(true); }
       if (location.hash === "#settings") setSettings("email");
     };
     fromHash();
@@ -162,7 +167,7 @@ function Shell() {
     if (v === "inbox" && "Notification" in window && Notification.permission === "default") void Notification.requestPermission();
   };
 
-  const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
+  const ctx: AppCtx = { accounts, reloadAccounts, openMarketingSettings: () => setMarketingSettings(true), openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view)!;
   const marketing = MARKETING_PAGES.some(({ id }) => id === view);
 
@@ -210,6 +215,7 @@ function Shell() {
                 <Icon name={item.icon} /><span>{item.label}</span>
               </button>
             ))}
+            <button className="adm-nav-item" onClick={ctx.openMarketingSettings}><Icon name="settings" /><span>Email Settings</span></button>
           </div>
         </nav>
         <div className="adm-side-foot">
@@ -236,6 +242,7 @@ function Shell() {
               <button key={item.id} className={`adm-chip${view === item.id ? " on" : ""}`}
                 aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>{item.label}</button>
             ))}
+            <button className="adm-chip" onClick={ctx.openMarketingSettings}>Email Settings</button>
           </nav>
         )}
         <div className="adm-page">
@@ -244,9 +251,18 @@ function Shell() {
           {view === "blogs" && <BlogsView ctx={ctx} />}
           {view === "contacts" && <ContactsView ctx={ctx} />}
           {view === "email-inbox" && <InboxView key="email-inbox" ctx={ctx} marketing />}
-          {view !== "email-inbox" && marketing && <EmailMarketingView ctx={ctx} page={view as MarketingPage} />}
+          {view !== "email-inbox" && marketing && <EmailMarketingView key={view} ctx={ctx} page={view as MarketingPage} />}
         </div>
       </div>
+
+      {marketingSettings && (
+        <Modal title="Email Settings" onClose={() => {
+          setMarketingSettings(false);
+          if (location.hash === "#email-settings") history.replaceState(null, "", `#${view}`);
+        }} wide>
+          <MarketingMailboxes ctx={ctx} />
+        </Modal>
+      )}
 
       {settings && (
         <SettingsModal
