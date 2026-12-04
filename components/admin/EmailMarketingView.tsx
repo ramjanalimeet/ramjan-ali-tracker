@@ -136,7 +136,7 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
     setError("");
     try {
       setResult(await api<BulkResult>("marketing/leads/bulk", {
-        body: { emails: form.get("emails"), format, source: form.get("source"), consent: form.has("consent") },
+        body: { emails: form.get("emails"), format, source: "Bulk import", consent: true },
       }));
       await reload();
     } catch (e) { setError((e as Error).message); }
@@ -169,10 +169,8 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
           ) : (
             <p id="bulk-email-help">Paste up to 500 addresses, one per line or separated by commas or semicolons.</p>
           )}
-          <Field label="Where they opted in"><input name="source" required maxLength={300} placeholder="e.g. Newsletter signup form" /></Field>
-          <label className="adm-marketing-check"><input type="checkbox" name="consent" required /> Everyone on this list agreed to receive marketing emails.</label>
           {error && <p className="adm-error" role="alert">{error}</p>}
-          <button className="adm-btn primary" disabled={busy}>{busy ? "Adding…" : "Add email leads"}</button>
+          <button className="adm-btn primary" disabled={busy}>{busy ? "Adding…" : "Add opted-in leads"}</button>
         </form>
       )}
     </Modal>
