@@ -1,4 +1,4 @@
-import { dhakaDay, PROJECT_STATUSES, PROJECT_TYPES, type BdtRate, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
+import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
 import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
@@ -111,6 +111,7 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
   note TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS project_payment_types (payment_id TEXT PRIMARY KEY, billing_type TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS project_payments_by_project ON project_payments(project_id, paid_on);
 CREATE TABLE IF NOT EXISTS marketing_leads (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
@@ -343,14 +344,15 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     if (res === "earnings" && m === "GET" && !action) {
-      if (id === "rate") return json(await this.projectExchangeRate());
       if (!id) return json(this.q<EarningsEntry>(`
         SELECT pay.id,pay.amount_cents AS amountCents,pay.paid_on AS paidOn,pay.note,
-          json_extract(p.content,'$.title') AS project,json_extract(p.content,'$.client') AS client
+          json_extract(p.content,'$.title') AS project,json_extract(p.content,'$.client') AS client,
+          COALESCE(t.billing_type,json_extract(p.content,'$.projectType'),'One-time') AS projectType
         FROM project_payments pay JOIN projects p ON p.id=pay.project_id
+        LEFT JOIN project_payment_types t ON t.payment_id=pay.id
         UNION ALL
         SELECT p.id,json_extract(p.content,'$.receivedCents'),NULL,'Previously recorded balance',
-          json_extract(p.content,'$.title'),json_extract(p.content,'$.client')
+          json_extract(p.content,'$.title'),json_extract(p.content,'$.client'),COALESCE(json_extract(p.content,'$.projectType'),'One-time')
         FROM projects p WHERE json_extract(p.content,'$.receivedCents')>0
         ORDER BY paidOn DESC,id DESC`));
     }
@@ -523,11 +525,12 @@ export class AdminStore extends DurableObject<Env> {
     const project = this.projectRecords(id)[0];
     if (!project) return err("Project not found", 404);
     const payments = this.q<ProjectPayment>(`
-      SELECT id,amount_cents AS amountCents,paid_on AS paidOn,note
-      FROM project_payments WHERE project_id=? ORDER BY paid_on DESC,created_at DESC,id`, id);
+      SELECT p.id,p.amount_cents AS amountCents,p.paid_on AS paidOn,p.note,COALESCE(t.billing_type,?) AS projectType
+      FROM project_payments p LEFT JOIN project_payment_types t ON t.payment_id=p.id
+      WHERE project_id=? ORDER BY paid_on DESC,created_at DESC,p.id`, project.projectType, id);
     const recorded = payments.reduce((total, payment) => total + payment.amountCents, 0);
     if (project.receivedCents > recorded) {
-      payments.push({ id, amountCents: project.receivedCents - recorded, paidOn: null, note: "Previously recorded balance" });
+      payments.push({ id, amountCents: project.receivedCents - recorded, paidOn: null, note: "Previously recorded balance", projectType: project.projectType });
     }
     return json({ payments, receivedCents: project.receivedCents });
   }
@@ -544,36 +547,24 @@ export class AdminStore extends DurableObject<Env> {
       || !this.projectDate(b.paidOn) || b.paidOn > dhakaDay() || typeof b.note !== "string" || b.note.length > 500) {
       return err("Enter a positive payment amount and a valid payment date", 400);
     }
-    if (!this.one("SELECT id FROM projects WHERE id=?", projectId)) return err("Project not found", 404);
+    const project = this.projectRecords(projectId)[0];
+    if (!project) return err("Project not found", 404);
+    if (b.projectType !== undefined && !PROJECT_TYPES.includes(b.projectType)) return err("Choose a valid payment type", 400);
     const note = b.note.trim();
-    const existing = this.one<{ project_id: string; amount_cents: number; paid_on: string; note: string }>(
-      "SELECT project_id,amount_cents,paid_on,note FROM project_payments WHERE id=?", b.id,
+    const existing = this.one<{ project_id: string; amount_cents: number; paid_on: string; note: string; billing_type: string | null }>(
+      "SELECT p.project_id,p.amount_cents,p.paid_on,p.note,t.billing_type FROM project_payments p LEFT JOIN project_payment_types t ON t.payment_id=p.id WHERE p.id=?", b.id,
     );
-    if (existing && (existing.project_id !== projectId || existing.amount_cents !== b.amountCents || existing.paid_on !== b.paidOn || existing.note !== note)) {
+    if (existing && (existing.project_id !== projectId || existing.amount_cents !== b.amountCents || existing.paid_on !== b.paidOn || existing.note !== note || (b.projectType && existing.billing_type && b.projectType !== existing.billing_type))) {
       return err("This payment reference was already used", 409);
     }
-    if (!existing) this.sql.exec("INSERT INTO project_payments VALUES(?,?,?,?,?,?)", b.id, projectId, b.amountCents, b.paidOn, note, now());
-    return this.projectTotals(projectId);
-  }
-
-  private async projectExchangeRate(): Promise<BdtRate | null> {
-    const key = "project_bdt_rate";
-    const stored = this.setting(key);
-    const cached = stored ? JSON.parse(stored) as BdtRate & { checkedAt: number } : null;
-    if (cached && now() - cached.checkedAt < 6 * 3600_000) return { rate: cached.rate, date: cached.date };
-    try {
-      const response = await fetch("https://api.frankfurter.dev/v2/rate/USD/BDT", { signal: AbortSignal.timeout(5000) });
-      if (response.ok) {
-        const data = await response.json<BdtRate>();
-        if (typeof data.rate === "number" && Number.isFinite(data.rate) && data.rate > 0 && this.projectDate(data.date)) {
-          this.setSetting(key, JSON.stringify({ rate: data.rate, date: data.date, checkedAt: now() }));
-          return { rate: data.rate, date: data.date };
-        }
-      }
-    } catch {
-      // A rate lookup can fail without blocking USD totals or the payment list.
+    if (!existing) {
+      const { id, amountCents, paidOn } = b;
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("INSERT INTO project_payments VALUES(?,?,?,?,?,?)", id, projectId, amountCents, paidOn, note, now());
+        this.sql.exec("INSERT INTO project_payment_types VALUES(?,?)", id, b.projectType ?? project.projectType);
+      });
     }
-    return cached ? { rate: cached.rate, date: cached.date } : null;
+    return this.projectTotals(projectId);
   }
 
   private async saveProject(req: Request, id?: string) {
@@ -586,7 +577,10 @@ export class AdminStore extends DurableObject<Env> {
       || !b.status || !PROJECT_STATUSES.includes(b.status) || !validText(b.notes, 30000)
       || !validMoney(b.valueCents) || (b.projectType !== undefined && !PROJECT_TYPES.includes(b.projectType))
       || !Array.isArray(b.fields) || b.fields.length > 20
-      || b.fields.some((field) => !field || !validText(field.name, 80) || !field.name.trim() || !validText(field.value, 500))) {
+      || b.fields.some((field) => !field || !validText(field.name, 80) || !field.name.trim() || !validText(field.value, 500)
+        || (field.type !== undefined && !FIELD_TYPES.includes(field.type))
+        || (field.type === "Date" && field.value !== "" && !this.projectDate(field.value))
+        || (field.type === "Number" && field.value !== "" && !Number.isFinite(Number(field.value))))) {
       return err("Check the project title, status, amounts and custom fields", 400);
     }
     const previous = id ? this.one<{ content: string }>("SELECT content FROM projects WHERE id=?", id) : undefined;
@@ -596,12 +590,18 @@ export class AdminStore extends DurableObject<Env> {
     const dueDate = b.dueDate ?? "";
     if ((startDate !== "" && !this.projectDate(startDate)) || (dueDate !== "" && !this.projectDate(dueDate))
       || (startDate && dueDate && dueDate < startDate)) return err("Choose a valid start date and a due date on or after it", 400);
+    const contact: ProjectContact = {};
+    for (const key of CONTACT_FIELDS) {
+      const value = b[key] ?? legacy?.[key] ?? "";
+      if (!validText(value, 500)) return err("Check the client and login details", 400);
+      contact[key] = value.trim();
+    }
     const project: ProjectInput & { receivedCents: number } = {
-      title: b.title.trim(), client: b.client.trim(), status: b.status,
+      ...contact, title: b.title.trim(), client: b.client.trim(), status: b.status,
       startDate, dueDate,
       projectType: b.projectType ?? legacy?.projectType ?? "One-time",
       valueCents: b.valueCents, receivedCents: legacy?.receivedCents ?? 0, notes: b.notes,
-      fields: b.fields.map(({ name, value }) => ({ name: name.trim(), value: value.trim() })),
+      fields: b.fields.map(({ name, value, type }) => ({ name: name.trim(), value: value.trim(), type: type ?? "Text" })),
     };
     const projectId = id ?? uid();
     const content = JSON.stringify(project);

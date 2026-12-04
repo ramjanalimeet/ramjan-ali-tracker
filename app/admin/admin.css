@@ -3145,3 +3145,57 @@ body:has(.adm-login) {
 @media (max-width: 760px) {
   .adm-earnings-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.adm-project-access {
+  border: 1px solid var(--a-line);
+  background: var(--a-side);
+  border-radius: 10px;
+  padding: 12px;
+}
+.adm-project-access summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.adm-project-access[open] summary {
+  margin-bottom: 12px;
+}
+.adm-project-field {
+  grid-template-columns: minmax(0, .85fr) minmax(76px, .55fr) minmax(0, 1fr) auto;
+}
+.adm-project-field select {
+  min-width: 0;
+  width: 100%;
+}
+.adm-earnings-summary .adm-project-stat {
+  padding: 10px 12px;
+  gap: 3px;
+}
+.adm-earnings-summary .adm-project-stat-icon {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 2px;
+}
+.adm-earnings-summary .adm-project-stat strong {
+  font-size: clamp(16px, 2vw, 21px);
+}
+.adm-earnings-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--a-line);
+}
+.adm-earnings-filters .adm-project-search {
+  margin-inline-start: auto;
+}
+.adm-earnings-table tbody td:nth-child(5) { white-space: normal; }
+@media (max-width: 520px) {
+  .adm-earnings-filters .adm-project-search { margin-inline-start: 0; }
+  .adm-project-field {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .adm-project-field input:first-child {
+    grid-column: span 3;
+  }
+}
