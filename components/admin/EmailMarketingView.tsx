@@ -135,8 +135,17 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
     setBusy(true);
     setError("");
     try {
+      const file = form.get("csv");
+      let emails = form.get("emails");
+      if (format === "csv") {
+        if (!(file instanceof File) || !file.name.toLowerCase().endsWith(".csv") || !file.size) {
+          throw new Error("Choose a CSV file with at least one lead");
+        }
+        if (file.size > 1500000) throw new Error("Choose a CSV file under 1.5 MB");
+        emails = await file.text();
+      }
       setResult(await api<BulkResult>("marketing/leads/bulk", {
-        body: { emails: form.get("emails"), format, source: "Bulk import", consent: true },
+        body: { emails, format, source: "Bulk import", consent: true },
       }));
       await reload();
     } catch (e) { setError((e as Error).message); }
@@ -159,15 +168,25 @@ function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Pr
             <select value={format} onChange={(e) => setFormat(e.target.value)}>
               <option value="emails">Email addresses only</option>
               <option value="spreadsheet">Spreadsheet with lead details</option>
+              <option value="csv">Upload CSV</option>
             </select>
           </Field>
-          <Field label={format === "spreadsheet" ? "Spreadsheet rows" : "Email addresses"}>
-            <textarea name="emails" rows={7} maxLength={1500000} required aria-describedby="bulk-email-help" />
-          </Field>
-          {format === "spreadsheet" ? (
-            <p id="bulk-email-help">Copy up to 500 rows from Excel or Google Sheets in this column order. <strong>Email, Owner name, Business, Website, Phone, Notes.</strong> Only Email is required. Keep blank cells in their columns. You can include the header row.</p>
+          {format === "csv" ? (
+            <Field label="CSV file">
+              <input type="file" name="csv" accept=".csv,text/csv" required aria-describedby="bulk-email-help" />
+            </Field>
           ) : (
+            <Field label={format === "spreadsheet" ? "Spreadsheet rows" : "Email addresses"}>
+              <textarea name="emails" rows={7} maxLength={1500000} required aria-describedby="bulk-email-help" />
+            </Field>
+          )}
+          {format === "emails" ? (
             <p id="bulk-email-help">Paste up to 500 addresses, one per line or separated by commas or semicolons.</p>
+          ) : (
+            <p id="bulk-email-help">
+              {format === "csv" ? "Upload a comma-separated CSV with up to 500 leads. " : "Copy up to 500 rows from Excel or Google Sheets. "}
+              Use this column order <strong>Email, Owner name, Business, Website, Phone, Notes.</strong> Only Email is required. Keep blank cells in their columns. The header row is optional.
+            </p>
           )}
           {error && <p className="adm-error" role="alert">{error}</p>}
           <button className="adm-btn primary" disabled={busy}>{busy ? "Adding…" : "Add opted-in leads"}</button>

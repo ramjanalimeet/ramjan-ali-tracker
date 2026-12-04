@@ -71,17 +71,20 @@ interface Campaign {
   createdAt: number;
 }
 
-// Spreadsheet clipboard rows use tabs and quote cells containing tabs or line breaks.
-function spreadsheetRows(input: string): string[][] {
+// Delimited files and spreadsheet clipboard rows can quote cells with embedded line breaks.
+function delimitedLeadRows(input: string, separator: "," | "\t"): string[][] {
   const rows: string[][] = [];
-  const cell = /(?:"((?:[^"]|"")*)"|([^"\t\r\n]*))(\t|\r\n|\r|\n|$)/y;
+  const cell = separator === ","
+    ? /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\r|\n|$)/y
+    : /(?:"((?:[^"]|"")*)"|([^"\t\r\n]*))(\t|\r\n|\r|\n|$)/y;
+  input = input.replace(/^\uFEFF/, "");
   let row: string[] = [];
   while (cell.lastIndex < input.length) {
     const match = cell.exec(input);
-    if (!match) throw new Error("Copy the cells directly from your spreadsheet");
+    if (!match) throw new Error("Invalid delimited lead data");
     const [, quoted, plain, delimiter] = match;
     row.push((quoted === undefined ? plain : quoted.replaceAll('""', '"')).trim());
-    if (delimiter === "\t") continue;
+    if (delimiter === separator) continue;
     if (row.some(Boolean)) rows.push(row);
     row = [];
   }
@@ -127,6 +130,7 @@ CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS marketing_leads (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
   subscribed_at INTEGER NOT NULL, unsubscribed_at INTEGER, token TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS marketing_lead_archive (lead_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS marketing_lead_details (
   lead_id TEXT PRIMARY KEY, business TEXT NOT NULL, website TEXT NOT NULL, phone TEXT NOT NULL, notes TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_templates (
@@ -155,6 +159,14 @@ export class AdminStore extends DurableObject<Env> {
     this.sql = ctx.storage.sql;
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(SCHEMA);
+      if (!this.setting("marketing_leads_reset_2026_12_04")) {
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec("INSERT OR IGNORE INTO marketing_lead_archive(lead_id) SELECT id FROM marketing_leads");
+          this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Lead archived'
+            WHERE status IN ('scheduled','waiting') AND lead_id IN (SELECT lead_id FROM marketing_lead_archive)`);
+          this.setSetting("marketing_leads_reset_2026_12_04", "done");
+        });
+      }
       if (!this.setting("session_secret")) this.setSetting("session_secret", uid() + uid() + uid());
       if (!this.setting("hook_key")) this.setSetting("hook_key", uid() + uid());
     });
@@ -1322,12 +1334,32 @@ export class AdminStore extends DurableObject<Env> {
     });
   }
 
+  private marketingLead(email: string) {
+    return this.one<{ id: string; unsubscribed_at: number | null; archived: number }>(`
+      SELECT l.id,l.unsubscribed_at,EXISTS(SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) AS archived
+      FROM marketing_leads l WHERE l.email=?`, email);
+  }
+
+  private saveMarketingLead(email: string, name: string, source: string, subscribedAt: number, archivedId?: string) {
+    if (archivedId) {
+      this.sql.exec("UPDATE marketing_leads SET name=?,consent_source=?,subscribed_at=? WHERE id=?",
+        name, source, subscribedAt, archivedId);
+      this.sql.exec("DELETE FROM marketing_lead_archive WHERE lead_id=?", archivedId);
+      return archivedId;
+    }
+    const id = uid();
+    this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
+      id, email, name, source, subscribedAt, uid() + uid());
+    return id;
+  }
+
   private async marketing(req: Request, section?: string, id?: string) {
     const method = req.method;
     if (section === "leads" && method === "GET") {
       return json(this.q(`SELECT l.id,l.email,l.name,l.consent_source,l.subscribed_at,l.unsubscribed_at,
         d.business,d.website,d.phone,d.notes FROM marketing_leads l
-        LEFT JOIN marketing_lead_details d ON d.lead_id=l.id ORDER BY l.subscribed_at DESC LIMIT 1000`));
+        LEFT JOIN marketing_lead_details d ON d.lead_id=l.id
+        WHERE NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) ORDER BY l.subscribed_at DESC LIMIT 1000`));
     }
     if (section === "leads" && method === "POST" && id === "bulk") {
       const b = await this.body<{ emails?: string; format?: string; source?: string; consent?: boolean }>(req);
@@ -1336,11 +1368,11 @@ export class AdminStore extends DurableObject<Env> {
       if (typeof b.emails !== "string" || b.emails.length > 1500000) return err("Paste up to 500 leads at a time", 400);
       let entries: string[][];
       try {
-        entries = b.format === "spreadsheet"
-          ? spreadsheetRows(b.emails)
+        entries = b.format === "spreadsheet" || b.format === "csv"
+          ? delimitedLeadRows(b.emails, b.format === "csv" ? "," : "\t")
           : b.emails.split(/[,;\s]+/).filter(Boolean).map((email) => [email]);
       } catch {
-        return err("Copy the cells directly from your spreadsheet and try again", 400);
+        return err(b.format === "csv" ? "Check the CSV for unclosed quotes or export it again" : "Copy the cells directly from your spreadsheet and try again", 400);
       }
       if (!entries.length || entries.length > 500) return err("Paste between 1 and 500 leads", 400);
 
@@ -1362,18 +1394,17 @@ export class AdminStore extends DurableObject<Env> {
             continue;
           }
           seen.add(email);
-          const existing = this.one<{ unsubscribed_at: number | null }>("SELECT unsubscribed_at FROM marketing_leads WHERE email=?", email);
+          const existing = this.marketingLead(email);
           if (existing?.unsubscribed_at != null || this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) {
             result.optedOut++;
-          } else if (existing) {
+          } else if (existing && !existing.archived) {
             result.duplicates++;
           } else {
-            const leadId = uid();
-            this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
-              leadId, email, name, source, subscribedAt, uid() + uid());
+            const leadId = this.saveMarketingLead(email, name, source, subscribedAt, existing?.id);
             if (business || website || phone || notes) {
-              this.sql.exec("INSERT INTO marketing_lead_details(lead_id,business,website,phone,notes) VALUES(?,?,?,?,?)",
-                leadId, business, website, phone, notes);
+              this.sql.exec(`INSERT INTO marketing_lead_details(lead_id,business,website,phone,notes) VALUES(?,?,?,?,?)
+                ON CONFLICT(lead_id) DO UPDATE SET business=excluded.business,website=excluded.website,
+                phone=excluded.phone,notes=excluded.notes`, leadId, business, website, phone, notes);
             }
             result.added++;
           }
@@ -1386,10 +1417,12 @@ export class AdminStore extends DurableObject<Env> {
       const email = addrOf(String(b.email ?? ""));
       const source = String(b.source ?? "").trim().slice(0, 300);
       if (!EMAIL_ADDRESS.test(email) || !source || b.consent !== true) return err("Enter an email and document where they opted in", 400);
-      if (this.one("SELECT id FROM marketing_leads WHERE email=?", email)) return err("This email is already in Email Leads", 409);
-      if (this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) return err("This contact has opted out", 409);
-      this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
-        uid(), email, String(b.name ?? "").trim().slice(0, 120), source, now(), uid() + uid());
+      const existing = this.marketingLead(email);
+      if (existing && !existing.archived) return err("This email is already in Email Leads", 409);
+      if (existing?.unsubscribed_at != null || this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) return err("This contact has opted out", 409);
+      this.ctx.storage.transactionSync(() => {
+        this.saveMarketingLead(email, String(b.name ?? "").trim().slice(0, 120), source, now(), existing?.id);
+      });
       return json({ ok: true });
     }
     if (section === "leads" && method === "DELETE" && id) {
@@ -1437,7 +1470,9 @@ export class AdminStore extends DurableObject<Env> {
       if (!ids.length || ids.length > 50 || ids.some((lead) => typeof lead !== "string")) return err("Select 1–50 email leads", 400);
       const eligible = this.q(
         `SELECT l.id FROM marketing_leads l WHERE l.id IN (${ids.map(() => "?").join(",")})
-         AND l.unsubscribed_at IS NULL AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')`, ...ids,
+         AND l.unsubscribed_at IS NULL
+         AND NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id)
+         AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')`, ...ids,
       );
       if (eligible.length !== ids.length) return err("One or more leads no longer accept marketing email", 409);
       this.ctx.storage.transactionSync(() => {
@@ -1489,7 +1524,8 @@ export class AdminStore extends DurableObject<Env> {
       if (sent >= (account.cfg.dailyLimit ?? 40)) continue;
       // Recheck consent when claiming a job, since an earlier SMTP call may have yielded.
       const claimed = this.sql.exec(`UPDATE marketing_jobs SET status='sending' WHERE id=? AND status='scheduled' AND EXISTS (
-        SELECT 1 FROM marketing_leads l WHERE l.id=marketing_jobs.lead_id AND l.unsubscribed_at IS NULL AND NOT EXISTS (
+        SELECT 1 FROM marketing_leads l WHERE l.id=marketing_jobs.lead_id AND l.unsubscribed_at IS NULL
+        AND NOT EXISTS (SELECT 1 FROM marketing_lead_archive a WHERE a.lead_id=l.id) AND NOT EXISTS (
           SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
         )
       )`, job.id).rowsWritten;
