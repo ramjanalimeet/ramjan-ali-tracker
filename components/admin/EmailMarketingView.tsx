@@ -21,6 +21,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
   const [templates, setTemplates] = useState<Template[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [editor, setEditor] = useState<"lead" | "compose" | "new-template" | Template | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const { toast } = ctx;
@@ -58,7 +59,10 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
       <header className="adm-head">
         <h1>{title}</h1>
         <div className="adm-marketing-actions">
-          {page === "email-leads" && <button className="adm-btn" onClick={() => setEditor("lead")}>Add lead</button>}
+          {page === "email-leads" && <>
+            <button className="adm-btn" onClick={() => setEditor("lead")}>Add lead</button>
+            <button className="adm-btn" onClick={() => setBulkOpen(true)}>Bulk add</button>
+          </>}
           <button className="adm-btn primary" onClick={() => setEditor("compose")}>Compose email</button>
         </div>
       </header>
@@ -94,6 +98,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
         ))}</ul>
         <button className="adm-btn" onClick={() => setEditor("new-template")}>New template</button>
       </details>}
+      {bulkOpen && <BulkLeadEditor close={() => setBulkOpen(false)} reload={load} />}
       {editor && (
         <MarketingEditor editor={editor} ctx={ctx} leads={leads} templates={templates} close={() => setEditor(null)}
           saved={async () => {
@@ -103,6 +108,54 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
           }} />
       )}
     </div>
+  );
+}
+
+type BulkResult = { added: number; duplicates: number; optedOut: number; invalid: number };
+
+function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Promise<void> }) {
+  const [result, setResult] = useState<BulkResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      setResult(await api<BulkResult>("marketing/leads/bulk", {
+        body: { emails: form.get("emails"), source: form.get("source"), consent: form.has("consent") },
+      }));
+      await reload();
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <Modal title="Bulk add email leads" onClose={close} wide>
+      {result ? (
+        <div className="adm-stack">
+          <div role="status">
+            <p><strong>{result.added} {result.added === 1 ? "lead" : "leads"} added</strong></p>
+            <p>{result.duplicates} duplicates, {result.invalid} invalid addresses and {result.optedOut} opt-outs skipped.</p>
+          </div>
+          <button className="adm-btn primary" onClick={close}>Done</button>
+        </div>
+      ) : (
+        <form className="adm-stack" onSubmit={submit}>
+          <Field label="Email addresses">
+            <textarea name="emails" rows={7} maxLength={128000} required aria-describedby="bulk-email-help" />
+          </Field>
+          <p id="bulk-email-help">Paste up to 500 addresses, one per line or separated by commas or semicolons.</p>
+          <Field label="Where they opted in"><input name="source" required maxLength={300} placeholder="e.g. Newsletter signup form" /></Field>
+          <label className="adm-marketing-check"><input type="checkbox" name="consent" required /> Everyone on this list agreed to receive marketing emails.</label>
+          {error && <p className="adm-error" role="alert">{error}</p>}
+          <button className="adm-btn primary" disabled={busy}>{busy ? "Adding…" : "Add email leads"}</button>
+        </form>
+      )}
+    </Modal>
   );
 }
 
