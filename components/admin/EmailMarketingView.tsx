@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { AppCtx } from "./AdminApp";
-import { api, Empty, Field, fmtDateTime, Icon, Modal } from "./ui";
+import { api, Empty, Field, Icon, Modal } from "./ui";
 
 export const MARKETING_PAGES = [
   { id: "email-leads", label: "Email Leads", icon: "users" },
@@ -13,14 +13,32 @@ export const MARKETING_PAGES = [
 export type MarketingPage = (typeof MARKETING_PAGES)[number]["id"];
 type Lead = { id: string; email: string; name: string; business?: string | null; website?: string | null; phone?: string | null; notes?: string | null; consent_source: string; unsubscribed_at: number | null };
 type Template = { id: string; name: string; subject: string; body: string };
-type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null };
+type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null; delay_days?: number | null };
+type Draft = { id: string; updated_at: number; accountId: string; leadIds: string[]; subject: string; body: string; sendTime: string; followUp?: { days: string; body: string } };
+type Editor = "lead" | "compose" | "new-template" | Template | { draft: Draft };
+const OUTBOX_TABS = ["All", "Drafts", "Scheduled", "Sent", "Issues"] as const;
+type OutboxTab = (typeof OUTBOX_TABS)[number];
+const dhakaDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
+
+function jobDate(job: Job) {
+  if (job.status === "waiting") return `${job.delay_days ?? ""} days after first email if no reply`.trim();
+  return dhakaDate.format(job.sent_at ?? job.due_at);
+}
+
+function jobStatus(job: Job) {
+  if (job.status === "waiting") return "Follow-up waiting";
+  if (job.status === "sending") return "Sending / awaiting confirmation";
+  return job.status.charAt(0).toUpperCase() + job.status.slice(1);
+}
 
 export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: MarketingPage }) {
-  const [sent, setSent] = useState(() => typeof window !== "undefined" && location.hash === "#email-sent");
+  const [view, setView] = useState<OutboxTab>(() => typeof window !== "undefined" && location.hash === "#email-sent" ? "Sent" : "All");
+  const [drafts, setDrafts] = useState<Draft[]>([]);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [templates, setTemplates] = useState<Template[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [editor, setEditor] = useState<"lead" | "compose" | "new-template" | Template | null>(null);
+  const [editor, setEditor] = useState<Editor | null>(null);
   const [bulkMode, setBulkMode] = useState<"emails" | "csv" | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -28,14 +46,16 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
 
   const load = useCallback(async () => {
     try {
-      const [leadRows, templateRows, jobRows] = await Promise.all([
+      const [leadRows, templateRows, jobRows, draftRows] = await Promise.all([
         api<Lead[]>("marketing/leads"),
         api<Template[]>("marketing/templates"),
         page === "email-outbox" ? api<Job[]>("marketing/jobs") : Promise.resolve([]),
+        page === "email-outbox" ? api<Draft[]>("marketing/drafts") : Promise.resolve([]),
       ]);
       setLeads(leadRows);
       setTemplates(templateRows);
       setJobs(jobRows);
+      setDrafts(draftRows);
       setReady(true);
     } catch (e) { toast((e as Error).message, "error"); }
   }, [page, toast]);
@@ -53,7 +73,13 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
     finally { setBusy(false); }
   };
   const title = MARKETING_PAGES.find(({ id }) => id === page)?.label;
-  const rows = jobs.filter(({ status }) => sent ? status === "sent" : status !== "sent");
+  const scheduled = jobs.filter(({ status }) => ["scheduled", "waiting", "sending"].includes(status))
+    .sort((a, b) => a.due_at - b.due_at);
+  const sent = jobs.filter(({ status }) => status === "sent").sort((a, b) => (b.sent_at ?? 0) - (a.sent_at ?? 0));
+  const issues = jobs.filter(({ status }) => ["failed", "cancelled"].includes(status));
+  const groups = { All: [...scheduled, ...sent, ...issues], Drafts: [], Scheduled: scheduled, Sent: sent, Issues: issues };
+  const visibleDrafts = view === "All" || view === "Drafts" ? drafts : [];
+  const preview = jobs.find((job) => job.id === previewId);
   return (
     <div className="adm-stack lg">
       <header className="adm-head">
@@ -67,22 +93,53 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
           <button className="adm-btn primary" onClick={() => setEditor("compose")}>Compose email</button>
         </div>
       </header>
-      {page === "email-outbox" && <div className="adm-chips" aria-label="Outbox status">
-        <button className={`adm-chip${!sent ? " on" : ""}`} aria-pressed={!sent} onClick={() => setSent(false)}>Scheduled</button>
-        <button className={`adm-chip${sent ? " on" : ""}`} aria-pressed={sent} onClick={() => setSent(true)}>Sent</button>
-      </div>}
       {page === "email-leads" ? (
         <LeadSheet leads={leads} ready={ready} busy={busy} unsubscribe={(id) => void remove(`marketing/leads/${id}`)} />
-      ) : <section className="adm-card">
-        {!ready ? <div className="adm-skel" /> : rows.length ? (
-          <ul className="adm-list">{rows.map((job) => (
-            <li key={job.id}>
-              <div><b>{job.subject}</b><span>{job.recipient} · {fmtDateTime(job.sent_at ?? job.due_at)} · {job.status === "sending" ? "Sending or awaiting confirmation" : job.status === "waiting" ? "Follow-up · waiting for first email" : job.status}</span>{job.error && <span>{job.error}</span>}</div>
-              {(job.status === "scheduled" || job.status === "waiting") && <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/jobs/${job.id}`)}>Cancel</button>}
-            </li>
-          ))}</ul>
-        ) : <Empty icon="mail" title={sent ? "No sent marketing emails" : "No emails in the queue"} />}
-      </section>}
+      ) : (
+        <section className="adm-card flush adm-outbox" aria-label="Marketing email outbox">
+          <div className="adm-outbox-toolbar">
+            <div className="adm-chips" aria-label="Outbox status">
+              {OUTBOX_TABS.map((tab) => <button key={tab} className={`adm-chip${view === tab ? " on" : ""}`}
+                aria-pressed={view === tab} onClick={() => setView(tab)}>{tab} <span>{tab === "Drafts" ? drafts.length : groups[tab].length + (tab === "All" ? drafts.length : 0)}</span></button>)}
+            </div>
+            <span className="adm-hint">Dhaka time (UTC+6)</span>
+          </div>
+          {!ready ? <div className="adm-lead-empty"><div className="adm-skel" /></div> : visibleDrafts.length || groups[view].length ? (
+            <div className="adm-lead-grid" tabIndex={0} role="region" aria-label="Scrollable outbox">
+              <table>
+                <thead><tr><th scope="col">Subject</th><th scope="col">To</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                  {visibleDrafts.map((draft) => (
+                    <tr key={draft.id}>
+                      <td><strong>{draft.subject || "Untitled draft"}</strong></td>
+                      <td>{draft.leadIds.length ? `${draft.leadIds.length} recipient${draft.leadIds.length === 1 ? "" : "s"}` : "—"}</td>
+                      <td><span className="adm-lead-status">Draft</span></td>
+                      <td>Edited {dhakaDate.format(draft.updated_at)}</td>
+                      <td><button className="adm-btn sm" onClick={() => setEditor({ draft })}>Edit draft</button></td>
+                    </tr>
+                  ))}
+                  {groups[view].map((job) => (
+                    <tr key={job.id}>
+                      <td><strong>{job.subject}</strong></td>
+                      <td>{job.recipient}</td>
+                      <td><span className={`adm-lead-status${job.status === "sent" ? " active" : ""}`}>{jobStatus(job)}</span></td>
+                      <td>{jobDate(job)}</td>
+                      <td><button className="adm-btn sm" onClick={() => setPreviewId(job.id)}>View email</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="adm-lead-empty"><Empty icon="mail"
+              title={{ All: "No marketing emails yet", Drafts: "No saved drafts", Scheduled: "No scheduled emails", Sent: "No sent emails", Issues: "No failed or cancelled emails" }[view]}>
+              {(view === "All" || view === "Drafts") && <button className="adm-btn sm" onClick={() => setEditor("compose")}>Write an email</button>}
+            </Empty></div>
+          )}
+        </section>
+      )}
+      {preview && <OutboxPreview key={preview.id} job={preview} busy={busy} close={() => setPreviewId(null)}
+        cancel={() => void remove(`marketing/jobs/${preview.id}`)} />}
       {page === "email-outbox" && <details className="adm-card">
         <summary>Saved templates</summary>
         <ul className="adm-list">{templates.map((template) => (
@@ -97,13 +154,48 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
       {bulkMode && <BulkLeadEditor initialFormat={bulkMode} close={() => setBulkMode(null)} reload={load} />}
       {editor && (
         <MarketingEditor editor={editor} ctx={ctx} leads={leads} templates={templates} close={() => setEditor(null)}
-          saved={async () => {
+          saved={async (destination) => {
             await load();
             setEditor(null);
-            if (editor === "compose") { setSent(false); ctx.go("email-outbox"); }
-          }} />
+            if (destination) {
+              if (page === "email-outbox") setView(destination);
+              else ctx.go("email-outbox");
+            }
+          }}
+          discard={typeof editor === "object" && "draft" in editor ? async () => {
+            await api(`marketing/drafts/${editor.draft.id}`, { method: "DELETE" });
+            await load();
+            setEditor(null);
+          } : undefined} />
       )}
     </div>
+  );
+}
+
+function OutboxPreview({ job, busy, close, cancel }: { job: Job; busy: boolean; close: () => void; cancel: () => void }) {
+  const [body, setBody] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    let active = true;
+    api<{ body: string }>(`marketing/jobs/${job.id}`).then((message) => {
+      if (active) setBody(message.body);
+    }).catch((e: Error) => { if (active) setError(e.message); });
+    return () => { active = false; };
+  }, [job.id]);
+  return (
+    <Modal title={job.subject} onClose={close} wide>
+      <div className="adm-stack">
+        <dl className="adm-lead-details">
+          <dt>To</dt><dd>{job.recipient}</dd>
+          <dt>Status</dt><dd>{jobStatus(job)}</dd>
+          <dt>Time</dt><dd>{jobDate(job)}{job.status === "waiting" ? "" : " (Dhaka)"}</dd>
+        </dl>
+        {(job.error || error) && <p className="adm-error" role="alert">{error || job.error}</p>}
+        {!error && <div className="adm-outbox-message">{body ?? "Loading email…"}</div>}
+        {(job.status === "scheduled" || job.status === "waiting") && <button type="button" className="adm-btn self-start"
+          disabled={busy} onClick={cancel}>Cancel send</button>}
+      </div>
+    </Modal>
   );
 }
 
@@ -264,24 +356,29 @@ function BulkLeadEditor({ initialFormat, close, reload }: { initialFormat: "emai
   );
 }
 
-function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
-  editor: "lead" | "compose" | "new-template" | Template;
+function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard }: {
+  editor: Editor;
   ctx: AppCtx;
   leads: Lead[];
   templates: Template[];
   close: () => void;
-  saved: () => Promise<void>;
+  saved: (destination?: "Drafts" | "Scheduled") => Promise<void>;
+  discard?: () => Promise<void>;
 }) {
-  const template = typeof editor === "object" ? editor : null;
+  const draft = typeof editor === "object" && "draft" in editor ? editor.draft : null;
+  const template = typeof editor === "object" && "name" in editor ? editor : null;
+  const composing = editor === "compose" || draft !== null;
   const [name, setName] = useState(template?.name ?? "");
-  const [subject, setSubject] = useState(template?.subject ?? "");
-  const [body, setBody] = useState(template?.body ?? "");
+  const [subject, setSubject] = useState(draft?.subject ?? template?.subject ?? "");
+  const [body, setBody] = useState(draft?.body ?? template?.body ?? "");
   const [busy, setBusy] = useState(false);
-  const [selected, setSelected] = useState<string[]>([]);
+  const [selected, setSelected] = useState<string[]>(draft?.leadIds ?? []);
   const [error, setError] = useState("");
   const [brief, setBrief] = useState("");
   const [writing, setWriting] = useState(false);
-  const [followUp, setFollowUp] = useState(false);
+  const [followUp, setFollowUp] = useState(Boolean(draft?.followUp));
+  const [sendTime, setSendTime] = useState(draft?.sendTime ?? "");
+  const [recipientQuery, setRecipientQuery] = useState("");
   const writeDraft = async () => {
     setWriting(true);
     setError("");
@@ -295,11 +392,17 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
     finally { setWriting(false); }
   };
   const gmail = ctx.accounts.filter((account) => account.status === "ok" && account.config.smtpHost === "smtp.gmail.com");
-  const [account, setAccount] = useState(gmail[0]?.id ?? "");
+  const [account, setAccount] = useState(draft?.accountId || gmail[0]?.id || "");
   const activeLeads = leads.filter((lead) => !lead.unsubscribed_at);
+  const eligibleIds = selected.filter((id) => activeLeads.some((lead) => lead.id === id));
+  const visibleLeads = activeLeads.filter((lead) => [lead.name, lead.business, lead.email]
+    .some((value) => value?.toLowerCase().includes(recipientQuery.trim().toLowerCase())));
 
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (busy || writing) return;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    const saveDraft = composing && submitter?.getAttribute("value") !== "queue";
     const form = new FormData(e.currentTarget);
     setBusy(true);
     setError("");
@@ -307,13 +410,24 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
       if (editor === "lead") {
         await api("marketing/leads", { body: { email: form.get("email"), name, source: form.get("source"), consent: form.has("consent") } });
         ctx.toast("Email lead added");
-      } else if (editor === "compose") {
-        const time = String(form.get("dueAt") ?? "");
-        const result = await api<{ count: number }>("marketing/jobs", { body: {
-          leadIds: selected, accountId: account, subject, body, dueAt: time ? Date.parse(time + "+06:00") : undefined,
-          followUp: followUp ? { days: Number(form.get("followDays")), body: form.get("followBody") } : undefined,
-        } });
-        ctx.toast(`${result.count} email${result.count === 1 ? "" : "s"} queued`);
+      } else if (composing) {
+        const follow = followUp ? { days: String(form.get("followDays") ?? ""), body: String(form.get("followBody") ?? "") } : undefined;
+        const content = { leadIds: eligibleIds, accountId: account, subject, body };
+        if (saveDraft) {
+          await api(draft ? `marketing/drafts/${draft.id}` : "marketing/drafts", {
+            body: { ...content, sendTime, followUp: follow },
+          });
+          ctx.toast("Draft saved");
+          await saved("Drafts");
+        } else {
+          const result = await api<{ count: number }>("marketing/jobs", { body: {
+            ...content, draftId: draft?.id, dueAt: sendTime ? Date.parse(sendTime + "+06:00") : undefined,
+            followUp: follow ? { ...follow, days: Number(follow.days) } : undefined,
+          } });
+          ctx.toast(`${result.count} email${result.count === 1 ? "" : "s"} queued`);
+          await saved("Scheduled");
+        }
+        return;
       } else {
         await api(template ? `marketing/templates/${template.id}` : "marketing/templates", { body: { name, subject, body } });
         ctx.toast("Template saved");
@@ -322,9 +436,18 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
     } catch (e) { setError((e as Error).message); }
     finally { setBusy(false); }
   };
-  const disabled = busy || writing || (editor === "compose" && (!account || !selected.length));
+  const disabled = busy || writing;
+  const canQueue = gmail.some((item) => item.id === account) && eligibleIds.length > 0;
+  async function discardDraft() {
+    if (!discard || disabled || !window.confirm("Delete this draft?")) return;
+    setBusy(true);
+    setError("");
+    try { await discard(); }
+    catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  }
   return (
-    <Modal title={editor === "lead" ? "Add an email lead" : editor === "compose" ? "Compose marketing email" : template ? "Edit template" : "New template"} onClose={close} wide>
+    <Modal title={editor === "lead" ? "Add an email lead" : composing ? (draft ? "Edit email draft" : "Compose marketing email") : template ? "Edit template" : "New template"} onClose={close} wide>
       <form className="adm-stack" onSubmit={submit}>
         {editor === "lead" ? (
           <>
@@ -335,7 +458,7 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
           </>
         ) : (
           <>
-            {editor === "compose" ? (
+            {composing ? (
               <>
                 <Field label="Send from Gmail">
                   <select required value={account} onChange={(e) => setAccount(e.target.value)}>
@@ -345,14 +468,16 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
                 </Field>
                 {!gmail.length && <button type="button" className="adm-btn self-start" onClick={() => { close(); ctx.openMarketingSettings(); }}>Connect Gmail</button>}
                 <fieldset className="adm-marketing-recipients">
-                  <legend>Recipients ({selected.length}/50)</legend>
-                  {activeLeads.length ? activeLeads.map((lead) => (
+                  <legend>Recipients ({eligibleIds.length}/50)</legend>
+                  {activeLeads.length > 0 && <input type="search" aria-label="Search recipients" placeholder="Search recipients"
+                    value={recipientQuery} onChange={(e) => setRecipientQuery(e.target.value)} />}
+                  {visibleLeads.length ? visibleLeads.map((lead) => (
                     <label className="adm-marketing-check" key={lead.id}>
-                      <input type="checkbox" checked={selected.includes(lead.id)} disabled={selected.length >= 50 && !selected.includes(lead.id)}
+                      <input type="checkbox" checked={selected.includes(lead.id)} disabled={eligibleIds.length >= 50 && !selected.includes(lead.id)}
                         onChange={(e) => setSelected((current) => e.target.checked ? [...current, lead.id] : current.filter((id) => id !== lead.id))} />
-                      {lead.name ? `${lead.name} · ${lead.email}` : lead.email}
+                      {[lead.name, lead.business, lead.email].filter(Boolean).join(" · ")}
                     </label>
-                  )) : <p className="adm-hint">Add opted-in contacts in Email Leads first.</p>}
+                  )) : <p className="adm-hint">{activeLeads.length ? "No matching recipients." : "Add opted-in contacts in Email Leads first."}</p>}
                 </fieldset>
                 {templates.length > 0 && <Field label="Use a template"><select defaultValue="" onChange={(e) => {
                   const selectedTemplate = templates.find((item) => item.id === e.target.value);
@@ -366,19 +491,19 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
                     {writing ? "Writing…" : "Draft email"}
                   </button>
                 </details>
-                <Field label="Send time (Dhaka)" hint="Leave blank to queue for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" name="dueAt" /></Field>
               </>
             ) : <Field label="Template name"><input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></Field>}
             <Field label="Subject"><input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
-            <Field label="Message"><textarea required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
-            {editor === "compose" && (
+            <Field label="Message"><textarea aria-label="Message" required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+            {composing && (
               <>
+                <Field label="Send time (Dhaka)" hint="Leave blank to queue for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" value={sendTime} onChange={(event) => setSendTime(event.target.value)} /></Field>
                 <label className="adm-marketing-check"><input type="checkbox" checked={followUp}
                   onChange={(e) => setFollowUp(e.target.checked)} /> Send one follow-up if there’s no reply</label>
                 {followUp && (
                   <>
-                    <Field label="Days after first email"><input type="number" name="followDays" min={1} max={30} defaultValue={3} required /></Field>
-                    <Field label="Follow-up message"><textarea name="followBody" rows={4} maxLength={20000} required /></Field>
+                    <Field label="Days after first email"><input type="number" name="followDays" min={1} max={30} defaultValue={draft?.followUp?.days ?? 3} required /></Field>
+                    <Field label="Follow-up message"><textarea name="followBody" aria-label="Follow-up message" rows={4} maxLength={20000} defaultValue={draft?.followUp?.body ?? ""} required /></Field>
                   </>
                 )}
               </>
@@ -386,9 +511,15 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
           </>
         )}
         {error && <p className="adm-error" role="alert">{error}</p>}
-        <button className="adm-btn primary" disabled={disabled}>
-          {busy ? "Saving…" : editor === "lead" ? "Save lead" : editor === "compose" ? "Queue email" : "Save template"}
-        </button>
+        {composing ? <div className="adm-outbox-compose-actions">
+          {discard && <button type="button" className="adm-btn" disabled={disabled} onClick={() => void discardDraft()}>Delete draft</button>}
+          <button type="submit" value="draft" formNoValidate className="adm-btn" disabled={disabled}>Save draft</button>
+          <button type="submit" value="queue" className="adm-btn primary" disabled={disabled || !canQueue}>
+            {sendTime ? "Schedule email" : "Queue email"}
+          </button>
+        </div> : <button className="adm-btn primary" disabled={disabled}>
+          {busy ? "Saving…" : editor === "lead" ? "Save lead" : "Save template"}
+        </button>}
       </form>
     </Modal>
   );

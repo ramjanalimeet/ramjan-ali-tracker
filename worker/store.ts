@@ -133,6 +133,8 @@ CREATE TABLE IF NOT EXISTS marketing_leads (
 CREATE TABLE IF NOT EXISTS marketing_lead_archive (lead_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS marketing_lead_details (
   lead_id TEXT PRIMARY KEY, business TEXT NOT NULL, website TEXT NOT NULL, phone TEXT NOT NULL, notes TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS marketing_drafts (
+  id TEXT PRIMARY KEY, content TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_templates (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS marketing_jobs (
@@ -1446,15 +1448,49 @@ export class AdminStore extends DurableObject<Env> {
         id ?? uid(), name, subject, body, now());
       return json({ ok: true });
     }
+    if (section === "drafts" && method === "GET") {
+      return json(this.q<{ id: string; content: string; updated_at: number }>(
+        "SELECT id,content,updated_at FROM marketing_drafts ORDER BY updated_at DESC",
+      ).map(({ id, content, updated_at }) => ({ ...JSON.parse(content), id, updated_at })));
+    }
+    if (section === "drafts" && method === "POST") {
+      const b = await this.body<{ subject?: string; body?: string; accountId?: string; leadIds?: string[];
+        sendTime?: string; followUp?: { days?: string; body?: string } }>(req);
+      const limit = (value: unknown, max: number) => typeof value === "string" ? value.slice(0, max) : "";
+      const draft = {
+        subject: limit(b?.subject, 200),
+        body: limit(b?.body, 20000),
+        accountId: limit(b?.accountId, 128),
+        leadIds: Array.isArray(b?.leadIds) ? [...new Set(b.leadIds.filter((lead) => typeof lead === "string" && lead.length <= 128))].slice(0, 50) : [],
+        sendTime: limit(b?.sendTime, 32),
+        followUp: b?.followUp ? { days: limit(b.followUp.days, 2), body: limit(b.followUp.body, 20000) } : undefined,
+      };
+      if (!draft.subject.trim() && !draft.body.trim() && !draft.followUp?.body.trim()) return err("Write a subject or message first", 400);
+      const draftId = id ?? uid();
+      const updatedAt = now();
+      const content = JSON.stringify(draft);
+      const changed = id
+        ? this.sql.exec("UPDATE marketing_drafts SET content=?,updated_at=? WHERE id=?", content, updatedAt, id).rowsWritten
+        : this.sql.exec("INSERT INTO marketing_drafts VALUES(?,?,?)", draftId, content, updatedAt).rowsWritten;
+      return changed ? json({ id: draftId }) : err("Draft no longer exists", 404);
+    }
+    if (section === "drafts" && method === "DELETE" && id) {
+      this.sql.exec("DELETE FROM marketing_drafts WHERE id=?", id);
+      return json({ ok: true });
+    }
+    if (section === "jobs" && method === "GET" && id) {
+      const message = this.one("SELECT body FROM marketing_jobs WHERE id=?", id);
+      return message ? json(message) : err("Email not found", 404);
+    }
     if (section === "jobs" && method === "GET") return json(this.q(
-      "SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id ORDER BY j.due_at DESC LIMIT 1000",
+      "SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient,f.delay_days FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id LEFT JOIN marketing_followups f ON f.job_id=j.id ORDER BY j.due_at DESC LIMIT 1000",
     ));
     if (section === "jobs" && method === "DELETE" && id) {
       const changed = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status IN ('scheduled','waiting')", id).rowsWritten;
       return changed ? json({ ok: true }) : err("This email is no longer scheduled", 409);
     }
     if (section === "jobs" && method === "POST" && !id) {
-      const b = await this.body<{ leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUp?: { days?: number; body?: string } }>(req);
+      const b = await this.body<{ draftId?: string; leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUp?: { days?: number; body?: string } }>(req);
       const subject = String(b.subject ?? "").trim();
       const body = String(b.body ?? "").trim();
       const followBody = String(b.followUp?.body ?? "").trim();
@@ -1475,6 +1511,9 @@ export class AdminStore extends DurableObject<Env> {
          AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')`, ...ids,
       );
       if (eligible.length !== ids.length) return err("One or more leads no longer accept marketing email", 409);
+      if (b.draftId !== undefined && (typeof b.draftId !== "string" || !this.one("SELECT id FROM marketing_drafts WHERE id=?", b.draftId))) {
+        return err("This draft was already queued or removed", 409);
+      }
       this.ctx.storage.transactionSync(() => {
         for (const lead of ids) {
           const parent = uid();
@@ -1488,6 +1527,7 @@ export class AdminStore extends DurableObject<Env> {
             this.sql.exec("INSERT INTO marketing_followups VALUES(?,?,?)", child, parent, delay);
           }
         }
+        if (b.draftId) this.sql.exec("DELETE FROM marketing_drafts WHERE id=?", b.draftId);
       });
       return json({ ok: true, count: ids.length });
     }
