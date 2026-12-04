@@ -13,20 +13,21 @@ export const MARKETING_PAGES = [
 export type MarketingPage = (typeof MARKETING_PAGES)[number]["id"];
 type Lead = { id: string; email: string; name: string; business?: string | null; website?: string | null; phone?: string | null; notes?: string | null; consent_source: string; unsubscribed_at: number | null };
 type Template = { id: string; name: string; subject: string; body: string };
-type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null; delay_days?: number | null };
-type Draft = { id: string; updated_at: number; accountId: string; leadIds: string[]; subject: string; body: string; sendTime: string; followUp?: { days: string; body: string } };
+type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null; delay_days?: number | null; step?: number };
+type DraftFollowUp = { days: string; body: string };
+type Draft = { id: string; updated_at: number; accountId: string; leadIds: string[]; subject: string; body: string; sendTime: string; followUps?: DraftFollowUp[]; followUp?: DraftFollowUp };
 type Editor = "lead" | "compose" | "new-template" | Template | { draft: Draft };
 const OUTBOX_TABS = ["All", "Drafts", "Scheduled", "Sent", "Issues"] as const;
 type OutboxTab = (typeof OUTBOX_TABS)[number];
 const dhakaDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium", timeStyle: "short" });
 
 function jobDate(job: Job) {
-  if (job.status === "waiting") return `${job.delay_days ?? ""} days after first email if no reply`.trim();
+  if (job.status === "waiting") return job.delay_days ? `${job.delay_days} day${job.delay_days === 1 ? "" : "s"} after previous email` : "After previous email";
   return dhakaDate.format(job.sent_at ?? job.due_at);
 }
 
 function jobStatus(job: Job) {
-  if (job.status === "waiting") return "Follow-up waiting";
+  if (job.status === "waiting") return "Waiting";
   if (job.status === "sending") return "Sending / awaiting confirmation";
   return job.status.charAt(0).toUpperCase() + job.status.slice(1);
 }
@@ -120,7 +121,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
                   ))}
                   {groups[view].map((job) => (
                     <tr key={job.id}>
-                      <td><strong>{job.subject}</strong></td>
+                      <td><strong>{job.subject}</strong>{Boolean(job.step) && <div className="adm-hint">Follow-up {job.step}</div>}</td>
                       <td>{job.recipient}</td>
                       <td><span className={`adm-lead-status${job.status === "sent" ? " active" : ""}`}>{jobStatus(job)}</span></td>
                       <td>{jobDate(job)}</td>
@@ -188,12 +189,13 @@ function OutboxPreview({ job, busy, close, cancel }: { job: Job; busy: boolean; 
         <dl className="adm-lead-details">
           <dt>To</dt><dd>{job.recipient}</dd>
           <dt>Status</dt><dd>{jobStatus(job)}</dd>
+          {Boolean(job.step) && <><dt>Sequence</dt><dd>Follow-up {job.step}</dd></>}
           <dt>Time</dt><dd>{jobDate(job)}{job.status === "waiting" ? "" : " (Dhaka)"}</dd>
         </dl>
         {(job.error || error) && <p className="adm-error" role="alert">{error || job.error}</p>}
         {!error && <div className="adm-outbox-message">{body ?? "Loading email…"}</div>}
         {(job.status === "scheduled" || job.status === "waiting") && <button type="button" className="adm-btn self-start"
-          disabled={busy} onClick={cancel}>Cancel send</button>}
+          disabled={busy} onClick={cancel}>Cancel this and later sends</button>}
       </div>
     </Modal>
   );
@@ -376,7 +378,14 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard 
   const [error, setError] = useState("");
   const [brief, setBrief] = useState("");
   const [writing, setWriting] = useState(false);
-  const [followUp, setFollowUp] = useState(Boolean(draft?.followUp));
+  const savedFollowUps = draft?.followUps ?? (draft?.followUp ? [draft.followUp] : []);
+  const [followCount, setFollowCount] = useState(savedFollowUps.length);
+  const [followUps, setFollowUps] = useState<DraftFollowUp[]>(() =>
+    ["3", "4", "7"].map((days, index) => savedFollowUps[index] ?? { days, body: "" }),
+  );
+  function updateFollowUp(index: number, fields: Partial<DraftFollowUp>) {
+    setFollowUps((current) => current.map((step, position) => position === index ? { ...step, ...fields } : step));
+  }
   const [sendTime, setSendTime] = useState(draft?.sendTime ?? "");
   const [recipientQuery, setRecipientQuery] = useState("");
   const writeDraft = async () => {
@@ -411,18 +420,18 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard 
         await api("marketing/leads", { body: { email: form.get("email"), name, source: form.get("source"), consent: form.has("consent") } });
         ctx.toast("Email lead added");
       } else if (composing) {
-        const follow = followUp ? { days: String(form.get("followDays") ?? ""), body: String(form.get("followBody") ?? "") } : undefined;
+        const sequence = followUps.slice(0, followCount);
         const content = { leadIds: eligibleIds, accountId: account, subject, body };
         if (saveDraft) {
           await api(draft ? `marketing/drafts/${draft.id}` : "marketing/drafts", {
-            body: { ...content, sendTime, followUp: follow },
+            body: { ...content, sendTime, followUps: sequence },
           });
           ctx.toast("Draft saved");
           await saved("Drafts");
         } else {
           const result = await api<{ count: number }>("marketing/jobs", { body: {
             ...content, draftId: draft?.id, dueAt: sendTime ? Date.parse(sendTime + "+06:00") : undefined,
-            followUp: follow ? { ...follow, days: Number(follow.days) } : undefined,
+            followUps: sequence.map((step) => ({ ...step, days: Number(step.days) })),
           } });
           ctx.toast(`${result.count} email${result.count === 1 ? "" : "s"} queued`);
           await saved("Scheduled");
@@ -497,15 +506,28 @@ function MarketingEditor({ editor, ctx, leads, templates, close, saved, discard 
             <Field label="Message"><textarea aria-label="Message" required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
             {composing && (
               <>
-                <Field label="Send time (Dhaka)" hint="Leave blank to queue for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" value={sendTime} onChange={(event) => setSendTime(event.target.value)} /></Field>
-                <label className="adm-marketing-check"><input type="checkbox" checked={followUp}
-                  onChange={(e) => setFollowUp(e.target.checked)} /> Send one follow-up if there’s no reply</label>
-                {followUp && (
-                  <>
-                    <Field label="Days after first email"><input type="number" name="followDays" min={1} max={30} defaultValue={draft?.followUp?.days ?? 3} required /></Field>
-                    <Field label="Follow-up message"><textarea name="followBody" aria-label="Follow-up message" rows={4} maxLength={20000} defaultValue={draft?.followUp?.body ?? ""} required /></Field>
-                  </>
-                )}
+                <Field label="Send time (Dhaka)" hint="Schedule to start automatic sending. Leave blank for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" value={sendTime} onChange={(event) => setSendTime(event.target.value)} /></Field>
+                <Field label="Automatic follow-ups" hint="Each delay starts after the previous email is sent. A reply or unsubscribe stops the remaining sequence.">
+                  <select value={followCount} onChange={(e) => setFollowCount(Number(e.target.value))}>
+                    <option value={0}>No follow-ups</option>
+                    <option value={1}>1 follow-up</option>
+                    <option value={2}>2 follow-ups</option>
+                    <option value={3}>3 follow-ups</option>
+                  </select>
+                </Field>
+                {followUps.slice(0, followCount).map((step, index) => (
+                  <fieldset className="adm-outbox-followup adm-stack" key={index}>
+                    <legend>Follow-up {index + 1}</legend>
+                    <Field label={index === 0 ? "Days after first email" : `Days after follow-up ${index}`}>
+                      <input type="number" min={1} max={30} value={step.days}
+                        onChange={(e) => updateFollowUp(index, { days: e.target.value })} required />
+                    </Field>
+                    <Field label={`Follow-up ${index + 1} message`}>
+                      <textarea aria-label={`Follow-up ${index + 1} message`} rows={3} maxLength={20000}
+                        value={step.body} onChange={(e) => updateFollowUp(index, { body: e.target.value })} required />
+                    </Field>
+                  </fieldset>
+                ))}
               </>
             )}
           </>

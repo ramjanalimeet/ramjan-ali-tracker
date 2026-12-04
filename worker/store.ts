@@ -141,6 +141,9 @@ CREATE TABLE IF NOT EXISTS marketing_jobs (
   id TEXT PRIMARY KEY, lead_id TEXT NOT NULL, account_id TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
   due_at INTEGER NOT NULL, status TEXT NOT NULL, sent_at INTEGER, error TEXT, contact_id TEXT);
 CREATE TABLE IF NOT EXISTS marketing_followups (job_id TEXT PRIMARY KEY, parent_id TEXT NOT NULL UNIQUE, delay_days INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS marketing_sequence_jobs (
+  job_id TEXT PRIMARY KEY, root_id TEXT NOT NULL, step INTEGER NOT NULL, message_id TEXT);
+CREATE INDEX IF NOT EXISTS marketing_sequence_root ON marketing_sequence_jobs(root_id, step);
 CREATE INDEX IF NOT EXISTS marketing_due ON marketing_jobs(status, due_at);
 CREATE INDEX IF NOT EXISTS marketing_contact ON marketing_jobs(contact_id, status);
 CREATE TABLE IF NOT EXISTS lead_notifications (
@@ -408,7 +411,7 @@ export class AdminStore extends DurableObject<Env> {
              WHERE m.direction='in' AND m.channel IN ('email','form','booking')
              AND ${spam ? "" : "NOT "}EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))
              ${ch ? "AND m.channel=?" : ""}
-             ${marketing ? "AND m.channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=m.contact_id AND j.account_id=m.account_id AND j.status='sent' AND j.sent_at<=m.created_at)" : ""}
+             ${marketing ? "AND m.channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=m.contact_id AND j.account_id=m.account_id AND j.status='sent' AND (j.sent_at<=m.created_at OR EXISTS (SELECT 1 FROM marketing_sequence_jobs s WHERE s.job_id=j.id AND s.message_id=m.in_reply_to)))" : ""}
              ORDER BY m.created_at DESC LIMIT 300`,
             ...(ch ? [ch] : []),
           );
@@ -427,7 +430,7 @@ export class AdminStore extends DurableObject<Env> {
       if (m === "POST" && id === "read-all") {
         const marketing = url.searchParams.get("marketing") === "1";
         this.sql.exec(`UPDATE messages SET read=1 WHERE direction='in' AND channel IN ('email','form','booking')
-          ${marketing ? "AND channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=messages.contact_id AND j.account_id=messages.account_id AND j.status='sent' AND j.sent_at<=messages.created_at)" : ""}`);
+          ${marketing ? "AND channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=messages.contact_id AND j.account_id=messages.account_id AND j.status='sent' AND (j.sent_at<=messages.created_at OR EXISTS (SELECT 1 FROM marketing_sequence_jobs s WHERE s.job_id=j.id AND s.message_id=messages.in_reply_to)))" : ""}`);
         return json({ ok: true });
       }
       if (m === "POST" && action === "reply") return json(await this.reply(id, await this.body(req)));
@@ -940,7 +943,7 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   private emailAccounts() {
-    return this.q<{ id: string; config: string; label: string; status: string }>("SELECT * FROM accounts WHERE kind='email'").map((a) => ({
+    return this.q<{ id: string; config: string; label: string; status: string; last_error: string | null }>("SELECT * FROM accounts WHERE kind='email'").map((a) => ({
       ...a,
       cfg: JSON.parse(a.config) as EmailConfig,
     }));
@@ -1455,7 +1458,7 @@ export class AdminStore extends DurableObject<Env> {
     }
     if (section === "drafts" && method === "POST") {
       const b = await this.body<{ subject?: string; body?: string; accountId?: string; leadIds?: string[];
-        sendTime?: string; followUp?: { days?: string; body?: string } }>(req);
+        sendTime?: string; followUps?: { days?: string; body?: string }[]; followUp?: { days?: string; body?: string } }>(req);
       const limit = (value: unknown, max: number) => typeof value === "string" ? value.slice(0, max) : "";
       const draft = {
         subject: limit(b?.subject, 200),
@@ -1463,9 +1466,10 @@ export class AdminStore extends DurableObject<Env> {
         accountId: limit(b?.accountId, 128),
         leadIds: Array.isArray(b?.leadIds) ? [...new Set(b.leadIds.filter((lead) => typeof lead === "string" && lead.length <= 128))].slice(0, 50) : [],
         sendTime: limit(b?.sendTime, 32),
-        followUp: b?.followUp ? { days: limit(b.followUp.days, 2), body: limit(b.followUp.body, 20000) } : undefined,
+        followUps: (Array.isArray(b?.followUps) ? b.followUps : b?.followUp ? [b.followUp] : [])
+          .slice(0, 3).map((step) => ({ days: limit(step?.days, 2), body: limit(step?.body, 20000) })),
       };
-      if (!draft.subject.trim() && !draft.body.trim() && !draft.followUp?.body.trim()) return err("Write a subject or message first", 400);
+      if (!draft.subject.trim() && !draft.body.trim() && !draft.followUps.some((step) => step.body.trim())) return err("Write a subject or message first", 400);
       const draftId = id ?? uid();
       const updatedAt = now();
       const content = JSON.stringify(draft);
@@ -1483,20 +1487,30 @@ export class AdminStore extends DurableObject<Env> {
       return message ? json(message) : err("Email not found", 404);
     }
     if (section === "jobs" && method === "GET") return json(this.q(
-      "SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient,f.delay_days FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id LEFT JOIN marketing_followups f ON f.job_id=j.id ORDER BY j.due_at DESC LIMIT 1000",
+      `SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient,f.delay_days,
+        COALESCE(s.step, CASE WHEN f.job_id IS NOT NULL THEN 1 ELSE 0 END) AS step
+        FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
+        LEFT JOIN marketing_followups f ON f.job_id=j.id LEFT JOIN marketing_sequence_jobs s ON s.job_id=j.id
+        ORDER BY j.due_at DESC LIMIT 1000`,
     ));
     if (section === "jobs" && method === "DELETE" && id) {
-      const changed = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status IN ('scheduled','waiting')", id).rowsWritten;
+      const changed = this.ctx.storage.transactionSync(() => {
+        const updated = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status IN ('scheduled','waiting')", id).rowsWritten;
+        if (updated) this.cancelMarketingDescendants(id);
+        return updated;
+      });
       return changed ? json({ ok: true }) : err("This email is no longer scheduled", 409);
     }
     if (section === "jobs" && method === "POST" && !id) {
-      const b = await this.body<{ draftId?: string; leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUp?: { days?: number; body?: string } }>(req);
+      const b = await this.body<{ draftId?: string; leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUps?: { days?: number; body?: string }[]; followUp?: { days?: number; body?: string } }>(req);
       const subject = String(b.subject ?? "").trim();
       const body = String(b.body ?? "").trim();
-      const followBody = String(b.followUp?.body ?? "").trim();
-      const delay = b.followUp?.days ?? 0;
-      if (b.followUp && (!followBody || followBody.length > 20000 || !Number.isInteger(delay) || delay < 1 || delay > 30))
-        return err("Enter a follow-up message and a delay of 1–30 days", 400);
+      const followUps = b.followUps ?? (b.followUp ? [b.followUp] : []);
+      if (!Array.isArray(followUps) || followUps.length > 3 || followUps.some((step) =>
+        !step || typeof step.body !== "string" || !step.body.trim() || step.body.length > 20000
+        || typeof step.days !== "number" || !Number.isInteger(step.days) || step.days < 1 || step.days > 30)) {
+        return err("Use up to three follow-ups, each with a message and a delay of 1–30 days", 400);
+      }
       const dueAt = b.dueAt ?? now();
       if (!subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Enter a subject and message", 400);
       if (!Number.isSafeInteger(dueAt) || (b.dueAt !== undefined && dueAt <= now())) return err("Choose a future send time", 400);
@@ -1516,15 +1530,22 @@ export class AdminStore extends DurableObject<Env> {
       }
       this.ctx.storage.transactionSync(() => {
         for (const lead of ids) {
-          const parent = uid();
+          const root = uid();
           this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'scheduled')",
-            parent, lead, account.id, subject, body, dueAt);
-          if (b.followUp) {
+            root, lead, account.id, subject, body, dueAt);
+          if (followUps.length) this.sql.exec("INSERT INTO marketing_sequence_jobs(job_id,root_id,step) VALUES(?,?,0)", root, root);
+          let previous = root;
+          let plannedAt = dueAt;
+          const followSubject = (/^re:/i.test(subject) ? subject : `Re: ${subject}`).slice(0, 200);
+          for (const [index, step] of followUps.entries()) {
             const child = uid();
-            const followSubject = (/^re:/i.test(subject) ? subject : `Re: ${subject}`).slice(0, 200);
+            const delay = step.days!;
+            plannedAt += delay * DAY;
             this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'waiting')",
-              child, lead, account.id, followSubject, followBody, dueAt + delay * DAY);
-            this.sql.exec("INSERT INTO marketing_followups VALUES(?,?,?)", child, parent, delay);
+              child, lead, account.id, followSubject, step.body!.trim(), plannedAt);
+            this.sql.exec("INSERT INTO marketing_followups VALUES(?,?,?)", child, previous, delay);
+            this.sql.exec("INSERT INTO marketing_sequence_jobs(job_id,root_id,step) VALUES(?,?,?)", child, root, index + 1);
+            previous = child;
           }
         }
         if (b.draftId) this.sql.exec("DELETE FROM marketing_drafts WHERE id=?", b.draftId);
@@ -1534,19 +1555,56 @@ export class AdminStore extends DurableObject<Env> {
     return err("Not found", 404);
   }
 
-  private async sendScheduledMarketing() {
-    this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Original email was not sent'
-      WHERE status='waiting' AND id IN (SELECT f.job_id FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
-        WHERE p.status IN ('failed','cancelled'))`);
+  private cancelMarketingDescendants(jobId: string) {
+    this.sql.exec(`WITH RECURSIVE pending(id) AS (
+      SELECT job_id FROM marketing_followups WHERE parent_id=?
+      UNION ALL SELECT f.job_id FROM marketing_followups f JOIN pending p ON p.id=f.parent_id
+    )
+    UPDATE marketing_jobs SET status='cancelled', error='Previous email was not sent'
+    WHERE status IN ('scheduled','waiting') AND id IN (SELECT id FROM pending)`, jobId);
+  }
+
+  private cancelRepliedMarketing(jobId?: string) {
     this.sql.exec(`UPDATE marketing_jobs AS j SET status='cancelled', error='Recipient replied'
-      WHERE j.status='scheduled' AND EXISTS (SELECT 1 FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
-        JOIN messages m ON m.contact_id=p.contact_id AND m.account_id=p.account_id
-        WHERE f.job_id=j.id AND m.channel='email' AND m.direction='in' AND m.created_at>=p.sent_at)`);
+      WHERE j.status IN ('scheduled','waiting') ${jobId ? "AND j.id=?" : ""} AND EXISTS (
+        SELECT 1 FROM marketing_followups f
+        LEFT JOIN marketing_sequence_jobs s ON s.job_id=f.job_id
+        JOIN marketing_jobs root ON root.id=COALESCE(s.root_id,f.parent_id)
+        JOIN messages m ON m.contact_id=root.contact_id AND m.account_id=root.account_id
+        WHERE f.job_id=j.id AND m.channel='email' AND m.direction='in' AND (
+          m.created_at>=root.sent_at OR EXISTS (
+            SELECT 1 FROM marketing_sequence_jobs sent
+            WHERE sent.root_id=s.root_id AND sent.message_id=m.in_reply_to
+          )
+        )
+      )`, ...(jobId ? [jobId] : []));
+  }
+
+  private async sendScheduledMarketing(inboxBacklog: Set<string>) {
+    this.sql.exec(`UPDATE marketing_jobs AS j SET status='cancelled', error='Recipient opted out'
+      WHERE j.status IN ('scheduled','waiting') AND EXISTS (
+        SELECT 1 FROM marketing_leads l WHERE l.id=j.lead_id AND (
+          l.unsubscribed_at IS NOT NULL OR EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')
+        )
+      )`);
+    this.sql.exec(`WITH RECURSIVE stopped(id) AS (
+      SELECT f.job_id FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
+        WHERE p.status IN ('failed','cancelled')
+      UNION SELECT f.job_id FROM marketing_followups f JOIN stopped s ON s.id=f.parent_id
+    )
+    UPDATE marketing_jobs SET status='cancelled', error='Previous email was not sent'
+    WHERE status='waiting' AND id IN (SELECT id FROM stopped)`);
+    this.cancelRepliedMarketing();
     const dhakaMidnight = Math.floor((now() + 6 * 3600_000) / DAY) * DAY - 6 * 3600_000;
-    const jobs = this.q<{ id: string; account_id: string; email: string; name: string; token: string; subject: string; body: string; opted_out: number }>(
+    const jobs = this.q<{ id: string; account_id: string; email: string; name: string; token: string; subject: string; body: string; opted_out: number; parent_id: string | null; parent_message_id: string | null; root_message_id: string | null }>(
       `SELECT j.*, l.email, l.name, l.token, (l.unsubscribed_at IS NOT NULL OR EXISTS (
         SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
-      )) AS opted_out FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
+      )) AS opted_out, f.parent_id, parent.message_id AS parent_message_id, root.message_id AS root_message_id
+      FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
+      LEFT JOIN marketing_followups f ON f.job_id=j.id
+      LEFT JOIN marketing_sequence_jobs parent ON parent.job_id=f.parent_id
+      LEFT JOIN marketing_sequence_jobs step ON step.job_id=j.id
+      LEFT JOIN marketing_sequence_jobs root ON root.job_id=step.root_id
       WHERE j.status='scheduled' AND j.due_at<=? ORDER BY j.due_at LIMIT 30`, now(),
     );
     if (!jobs.length) return;
@@ -1554,10 +1612,15 @@ export class AdminStore extends DurableObject<Env> {
     let attempts = 0;
     for (const job of jobs) {
       if (attempts >= 3) break;
+      if (inboxBacklog.has(job.account_id) && job.parent_id) continue;
+      if (job.parent_id) this.cancelRepliedMarketing(job.id);
       const account = accounts.find((account) => account.id === job.account_id && account.status === "ok" && withDefaults(account.cfg).smtpHost === "smtp.gmail.com" && account.cfg.password);
+      const inboxUnavailable = accounts.some((candidate) => candidate.id === job.account_id && candidate.last_error?.startsWith("Inbox:"));
+      if (!job.opted_out && inboxUnavailable) continue;
       if (job.opted_out || !account) {
         this.sql.exec("UPDATE marketing_jobs SET status=?, error=? WHERE id=? AND status='scheduled'",
           job.opted_out ? "cancelled" : "failed", job.opted_out ? "Recipient opted out" : "Gmail mailbox unavailable", job.id);
+        this.cancelMarketingDescendants(job.id);
         continue;
       }
       const sent = this.one<{ n: number }>("SELECT COUNT(*) AS n FROM messages WHERE direction='out' AND account_id=? AND created_at>=?", account.id, dhakaMidnight)?.n ?? 0;
@@ -1573,13 +1636,16 @@ export class AdminStore extends DurableObject<Env> {
       attempts++;
       const body = `${job.body}\n\nUnsubscribe: https://ramjanaliakash.com/api/marketing/unsubscribe?token=${encodeURIComponent(job.token)}`;
       try {
-        const messageId = await sendMail(account.cfg, { to: job.email, subject: job.subject, body, replyTo: account.cfg.email });
+        const inReplyTo = job.parent_message_id || undefined;
+        const references = [...new Set([job.root_message_id, inReplyTo].filter(Boolean))].join(" ") || undefined;
+        const messageId = await sendMail(account.cfg, { to: job.email, subject: job.subject, body, replyTo: account.cfg.email, inReplyTo, references });
         this.ctx.storage.transactionSync(() => {
           const sentAt = now();
           const contactId = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", job.email)?.id
             ?? this.upsertContact({ email: job.email, name: job.name, source: "email-marketing" });
           this.recordOut({ accountId: account.id, contactId, to: job.email, subject: job.subject, body: job.body, messageId, from: account.cfg.email });
           this.sql.exec("UPDATE marketing_jobs SET status='sent', sent_at=?, contact_id=? WHERE id=?", sentAt, contactId, job.id);
+          this.sql.exec("UPDATE marketing_sequence_jobs SET message_id=? WHERE job_id=?", messageId, job.id);
           this.sql.exec(`UPDATE marketing_jobs AS j SET status='scheduled', due_at=? + ? * (
             SELECT delay_days FROM marketing_followups WHERE job_id=j.id
           ) WHERE j.status='waiting' AND j.id IN (SELECT job_id FROM marketing_followups WHERE parent_id=?)`, sentAt, DAY, job.id);
@@ -1587,6 +1653,7 @@ export class AdminStore extends DurableObject<Env> {
       } catch {
         // An SMTP timeout can happen after acceptance. Do not retry automatically.
         this.sql.exec("UPDATE marketing_jobs SET status='failed', error=? WHERE id=?", "Delivery could not be confirmed. Check Gmail before sending again.", job.id);
+        this.cancelMarketingDescendants(job.id);
       }
     }
   }
@@ -1629,19 +1696,21 @@ export class AdminStore extends DurableObject<Env> {
       }
       await this.sendLeadNotifications();
 
-      await this.pollMail();
-      await this.sendScheduledMarketing();
+      const inboxBacklog = await this.pollMail();
+      await this.sendScheduledMarketing(inboxBacklog);
     } finally {
       this.ticking = false;
     }
   }
 
   private async pollMail() {
+    const inboxBacklog = new Set<string>();
     for (const acc of this.emailAccounts()) {
       const c = withDefaults(acc.cfg);
       if (!c.imapHost || !c.password) continue;
       try {
         const r = await fetchNewMail(c);
+        if (r.hasMore) inboxBacklog.add(acc.id);
         for (const mail of r.mails) {
           const contact = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", mail.from);
           const refs = [mail.inReplyTo, ...mail.references.split(/\s+/)].filter(Boolean);
@@ -1671,7 +1740,13 @@ export class AdminStore extends DurableObject<Env> {
           });
           if (!added || !contactId) continue;
           const unsub = /\b(unsubscribe|remove me|stop emailing|no thanks|not interested)\b/i.test(mail.body.slice(0, 300));
-          if (unsub) this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE email=? AND unsubscribed_at IS NULL", now(), mail.from);
+          if (unsub) {
+            this.ctx.storage.transactionSync(() => {
+              this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE email=? AND unsubscribed_at IS NULL", now(), mail.from);
+              this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Recipient opted out'
+                WHERE status IN ('scheduled','waiting') AND lead_id IN (SELECT id FROM marketing_leads WHERE email=?)`, mail.from);
+            });
+          }
           const status = unsub ? "unsubscribed" : "replied";
           this.sql.exec("UPDATE contacts SET status=?, updated_at=? WHERE id=?", status, now(), contactId);
           this.sql.exec("UPDATE enrollments SET status='replied' WHERE contact_id=? AND status='active'", contactId);
@@ -1679,12 +1754,15 @@ export class AdminStore extends DurableObject<Env> {
         }
         acc.cfg.imapUid = r.uid;
         acc.cfg.imapValidity = r.validity;
-        this.sql.exec("UPDATE accounts SET config=? WHERE id=?", JSON.stringify(acc.cfg), acc.id);
+        this.sql.exec(`UPDATE accounts SET config=?,
+          status=CASE WHEN last_error LIKE 'Inbox:%' THEN 'ok' ELSE status END,
+          last_error=CASE WHEN last_error LIKE 'Inbox:%' THEN NULL ELSE last_error END WHERE id=?`, JSON.stringify(acc.cfg), acc.id);
       } catch (e) {
-        this.sql.exec("UPDATE accounts SET status='error', last_error=? WHERE id=?", `Inbox: ${errMsg(e)}`, acc.id);
+        this.sql.exec("UPDATE accounts SET status='error', last_error=? WHERE id=? AND (status='ok' OR last_error LIKE 'Inbox:%')", `Inbox: ${errMsg(e)}`, acc.id);
         this.log("warn", `Checking ${c.email} failed: ${errMsg(e)}`);
       }
     }
+    return inboxBacklog;
   }
 
 }
