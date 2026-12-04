@@ -113,6 +113,7 @@ CREATE TABLE IF NOT EXISTS marketing_templates (
 CREATE TABLE IF NOT EXISTS marketing_jobs (
   id TEXT PRIMARY KEY, lead_id TEXT NOT NULL, account_id TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
   due_at INTEGER NOT NULL, status TEXT NOT NULL, sent_at INTEGER, error TEXT, contact_id TEXT);
+CREATE TABLE IF NOT EXISTS marketing_followups (job_id TEXT PRIMARY KEY, parent_id TEXT NOT NULL UNIQUE, delay_days INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS marketing_due ON marketing_jobs(status, due_at);
 CREATE INDEX IF NOT EXISTS marketing_contact ON marketing_jobs(contact_id, status);
 CREATE TABLE IF NOT EXISTS lead_notifications (
@@ -472,8 +473,11 @@ export class AdminStore extends DurableObject<Env> {
     if (res === "ai" && m === "POST") {
       const key = this.setting("anthropic_key");
       if (!key) return err("Add an Anthropic API key in Settings → General to use AI writing.");
-      const b = await this.body<{ kind?: "email" | "reply"; brief?: string }>(req);
-      return json({ text: await aiWrite(key, b.kind === "reply" ? "reply" : "email", String(b.brief ?? "")) });
+      const b = await this.body<{ kind?: "email" | "reply" | "marketing"; brief?: string }>(req);
+      const kind = b.kind === "reply" || b.kind === "marketing" ? b.kind : "email";
+      const brief = String(b.brief ?? "");
+      if (kind === "marketing" && (!brief.trim() || brief.length > 8000)) return err("Enter a short brief for the email", 400);
+      return json({ text: await aiWrite(key, kind, brief) });
     }
 
     return err("Not found", 404);
@@ -1286,7 +1290,7 @@ export class AdminStore extends DurableObject<Env> {
     if (req.method === "POST") {
       this.ctx.storage.transactionSync(() => {
         this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE token=? AND unsubscribed_at IS NULL", now(), token);
-        this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE status='scheduled' AND lead_id=(SELECT id FROM marketing_leads WHERE token=?)", token);
+        this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE status IN ('scheduled','waiting') AND lead_id=(SELECT id FROM marketing_leads WHERE token=?)", token);
       });
     }
     const content = req.method === "POST"
@@ -1315,7 +1319,7 @@ export class AdminStore extends DurableObject<Env> {
     }
     if (section === "leads" && method === "DELETE" && id) {
       this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE id=? AND unsubscribed_at IS NULL", now(), id);
-      this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE lead_id=? AND status='scheduled'", id);
+      this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE lead_id=? AND status IN ('scheduled','waiting')", id);
       return json({ ok: true });
     }
     if (section === "templates" && method === "GET") return json(this.q("SELECT * FROM marketing_templates ORDER BY updated_at DESC LIMIT 200"));
@@ -1338,13 +1342,17 @@ export class AdminStore extends DurableObject<Env> {
       "SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id ORDER BY j.due_at DESC LIMIT 1000",
     ));
     if (section === "jobs" && method === "DELETE" && id) {
-      const changed = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status='scheduled'", id).rowsWritten;
+      const changed = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status IN ('scheduled','waiting')", id).rowsWritten;
       return changed ? json({ ok: true }) : err("This email is no longer scheduled", 409);
     }
     if (section === "jobs" && method === "POST" && !id) {
-      const b = await this.body<{ leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number }>(req);
+      const b = await this.body<{ leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number; followUp?: { days?: number; body?: string } }>(req);
       const subject = String(b.subject ?? "").trim();
       const body = String(b.body ?? "").trim();
+      const followBody = String(b.followUp?.body ?? "").trim();
+      const delay = b.followUp?.days ?? 0;
+      if (b.followUp && (!followBody || followBody.length > 20000 || !Number.isInteger(delay) || delay < 1 || delay > 30))
+        return err("Enter a follow-up message and a delay of 1–30 days", 400);
       const dueAt = b.dueAt ?? now();
       if (!subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Enter a subject and message", 400);
       if (!Number.isSafeInteger(dueAt) || (b.dueAt !== undefined && dueAt <= now())) return err("Choose a future send time", 400);
@@ -1358,10 +1366,18 @@ export class AdminStore extends DurableObject<Env> {
       );
       if (eligible.length !== ids.length) return err("One or more leads no longer accept marketing email", 409);
       this.ctx.storage.transactionSync(() => {
-        for (const lead of ids) this.sql.exec(
-          "INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'scheduled')",
-          uid(), lead, account.id, subject, body, dueAt,
-        );
+        for (const lead of ids) {
+          const parent = uid();
+          this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'scheduled')",
+            parent, lead, account.id, subject, body, dueAt);
+          if (b.followUp) {
+            const child = uid();
+            const followSubject = (/^re:/i.test(subject) ? subject : `Re: ${subject}`).slice(0, 200);
+            this.sql.exec("INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'waiting')",
+              child, lead, account.id, followSubject, followBody, dueAt + delay * DAY);
+            this.sql.exec("INSERT INTO marketing_followups VALUES(?,?,?)", child, parent, delay);
+          }
+        }
       });
       return json({ ok: true, count: ids.length });
     }
@@ -1369,6 +1385,13 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   private async sendScheduledMarketing() {
+    this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Original email was not sent'
+      WHERE status='waiting' AND id IN (SELECT f.job_id FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
+        WHERE p.status IN ('failed','cancelled'))`);
+    this.sql.exec(`UPDATE marketing_jobs AS j SET status='cancelled', error='Recipient replied'
+      WHERE j.status='scheduled' AND EXISTS (SELECT 1 FROM marketing_followups f JOIN marketing_jobs p ON p.id=f.parent_id
+        JOIN messages m ON m.contact_id=p.contact_id AND m.account_id=p.account_id
+        WHERE f.job_id=j.id AND m.channel='email' AND m.direction='in' AND m.created_at>=p.sent_at)`);
     const dhakaMidnight = Math.floor((now() + 6 * 3600_000) / DAY) * DAY - 6 * 3600_000;
     const jobs = this.q<{ id: string; account_id: string; email: string; name: string; token: string; subject: string; body: string; opted_out: number }>(
       `SELECT j.*, l.email, l.name, l.token, (l.unsubscribed_at IS NOT NULL OR EXISTS (
@@ -1401,10 +1424,14 @@ export class AdminStore extends DurableObject<Env> {
       try {
         const messageId = await sendMail(account.cfg, { to: job.email, subject: job.subject, body, replyTo: account.cfg.email });
         this.ctx.storage.transactionSync(() => {
+          const sentAt = now();
           const contactId = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", job.email)?.id
             ?? this.upsertContact({ email: job.email, name: job.name, source: "email-marketing" });
           this.recordOut({ accountId: account.id, contactId, to: job.email, subject: job.subject, body: job.body, messageId, from: account.cfg.email });
-          this.sql.exec("UPDATE marketing_jobs SET status='sent', sent_at=?, contact_id=? WHERE id=?", now(), contactId, job.id);
+          this.sql.exec("UPDATE marketing_jobs SET status='sent', sent_at=?, contact_id=? WHERE id=?", sentAt, contactId, job.id);
+          this.sql.exec(`UPDATE marketing_jobs AS j SET status='scheduled', due_at=? + ? * (
+            SELECT delay_days FROM marketing_followups WHERE job_id=j.id
+          ) WHERE j.status='waiting' AND j.id IN (SELECT job_id FROM marketing_followups WHERE parent_id=?)`, sentAt, DAY, job.id);
         });
       } catch {
         // An SMTP timeout can happen after acceptance. Do not retry automatically.
