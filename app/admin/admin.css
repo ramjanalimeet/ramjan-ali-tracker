@@ -3083,3 +3083,65 @@ body:has(.adm-login) {
   .adm-project-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm-project-search { width: 100%; }
 }
+
+.adm-page.adm-project-page-wrap {
+  max-width: 1440px;
+  padding-top: 12px;
+  padding-inline: clamp(14px, 2vw, 30px);
+}
+.adm-stack.adm-project-page {
+  gap: 14px;
+}
+.adm-project-page .adm-head h1 {
+  line-height: 1.12;
+}
+.adm-earnings-summary {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.adm-project-stat small {
+  color: var(--a-ink-2);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.adm-project-tools h2 {
+  margin: 0;
+  font-size: 15px;
+}
+.adm-project-tools-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.adm-payments-table {
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+}
+.adm-payments-table table {
+  min-width: 0;
+}
+.adm-payments-table tfoot th,
+.adm-payments-table tfoot td {
+  background: var(--a-side);
+  font-weight: 650;
+  border-top: 1px solid var(--a-line);
+  border-bottom: 0;
+}
+.adm-payments-table :is(th, td):last-child,
+.adm-earnings-table :is(th, td):last-child {
+  text-align: right;
+}
+.adm-earnings-table tbody td:nth-child(4) {
+  white-space: normal;
+}
+.adm-payments-table tbody tr,
+.adm-earnings-table tbody tr {
+  cursor: default;
+}
+
+@media (min-width: 761px) {
+  .adm-modal.adm-project-panel { width: min(655px, 100vw); }
+}
+@media (max-width: 760px) {
+  .adm-earnings-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
