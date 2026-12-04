@@ -1306,6 +1306,43 @@ export class AdminStore extends DurableObject<Env> {
     if (section === "leads" && method === "GET") {
       return json(this.q("SELECT id,email,name,consent_source,subscribed_at,unsubscribed_at FROM marketing_leads ORDER BY subscribed_at DESC LIMIT 1000"));
     }
+    if (section === "leads" && method === "POST" && id === "bulk") {
+      const b = await this.body<{ emails?: string; source?: string; consent?: boolean }>(req);
+      const source = typeof b.source === "string" ? b.source.trim() : "";
+      if (!source || source.length > 300 || b.consent !== true) return err("Document where everyone on the list opted in", 400);
+      if (typeof b.emails !== "string" || b.emails.length > 128000) return err("Paste up to 500 email addresses at a time", 400);
+      const entries = b.emails.split(/[,;\s]+/).filter(Boolean);
+      if (!entries.length || entries.length > 500) return err("Paste between 1 and 500 email addresses", 400);
+
+      const result = { added: 0, duplicates: 0, optedOut: 0, invalid: 0 };
+      const seen = new Set<string>();
+      const subscribedAt = now();
+      this.ctx.storage.transactionSync(() => {
+        for (const entry of entries) {
+          const email = entry.toLowerCase();
+          if (email.length > 254 || !EMAIL_ADDRESS.test(email)) {
+            result.invalid++;
+            continue;
+          }
+          if (seen.has(email)) {
+            result.duplicates++;
+            continue;
+          }
+          seen.add(email);
+          const existing = this.one<{ unsubscribed_at: number | null }>("SELECT unsubscribed_at FROM marketing_leads WHERE email=?", email);
+          if (existing?.unsubscribed_at != null || this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) {
+            result.optedOut++;
+          } else if (existing) {
+            result.duplicates++;
+          } else {
+            this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
+              uid(), email, "", source, subscribedAt, uid() + uid());
+            result.added++;
+          }
+        }
+      });
+      return json(result);
+    }
     if (section === "leads" && method === "POST" && !id) {
       const b = await this.body<{ email?: string; name?: string; source?: string; consent?: boolean }>(req);
       const email = addrOf(String(b.email ?? ""));
