@@ -21,7 +21,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
   const [templates, setTemplates] = useState<Template[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [editor, setEditor] = useState<"lead" | "compose" | "new-template" | Template | null>(null);
-  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkMode, setBulkMode] = useState<"emails" | "csv" | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const { toast } = ctx;
@@ -61,7 +61,8 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
         <div className="adm-marketing-actions">
           {page === "email-leads" && <>
             <button className="adm-btn" onClick={() => setEditor("lead")}>Add lead</button>
-            <button className="adm-btn" onClick={() => setBulkOpen(true)}>Bulk add</button>
+            <button className="adm-btn" onClick={() => setBulkMode("emails")}>Bulk add</button>
+            <button className="adm-btn" onClick={() => setBulkMode("csv")}>Upload CSV</button>
           </>}
           <button className="adm-btn primary" onClick={() => setEditor("compose")}>Compose email</button>
         </div>
@@ -107,7 +108,7 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
         ))}</ul>
         <button className="adm-btn" onClick={() => setEditor("new-template")}>New template</button>
       </details>}
-      {bulkOpen && <BulkLeadEditor close={() => setBulkOpen(false)} reload={load} />}
+      {bulkMode && <BulkLeadEditor initialFormat={bulkMode} close={() => setBulkMode(null)} reload={load} />}
       {editor && (
         <MarketingEditor editor={editor} ctx={ctx} leads={leads} templates={templates} close={() => setEditor(null)}
           saved={async () => {
@@ -122,8 +123,8 @@ export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: Marketing
 
 type BulkResult = { added: number; duplicates: number; optedOut: number; invalid: number };
 
-function BulkLeadEditor({ close, reload }: { close: () => void; reload: () => Promise<void> }) {
-  const [format, setFormat] = useState("emails");
+function BulkLeadEditor({ initialFormat, close, reload }: { initialFormat: "emails" | "csv"; close: () => void; reload: () => Promise<void> }) {
+  const [format, setFormat] = useState<string>(initialFormat);
   const [result, setResult] = useState<BulkResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
