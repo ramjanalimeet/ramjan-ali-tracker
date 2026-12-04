@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
+import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
@@ -16,7 +17,10 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "blogs", label: "Blogs", icon: "book" },
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
-const PROJECT_NAV = { id: "projects", label: "Projects", icon: "folder" } as const;
+const PROJECT_NAV = [
+  { id: "projects", label: "Projects", icon: "folder" },
+  { id: "earnings", label: "Earnings", icon: "form" },
+] as const;
 
 export interface AppCtx {
   accounts: Account[];
@@ -141,7 +145,7 @@ function Shell() {
     const fromHash = () => {
       const h = location.hash.slice(1);
       if (h === "settings") setSettings("email");
-      else setView(h === PROJECT_NAV.id ? PROJECT_NAV.id : MAIN_NAV.find((item) => item.id === h)?.id ?? "overview");
+      else setView([...MAIN_NAV, ...PROJECT_NAV].find((item) => item.id === h)?.id ?? "overview");
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -162,7 +166,7 @@ function Shell() {
   };
 
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
-  const current = view === PROJECT_NAV.id ? PROJECT_NAV : MAIN_NAV.find((n) => n.id === view)!;
+  const current = [...MAIN_NAV, ...PROJECT_NAV].find((n) => n.id === view)!;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -199,10 +203,10 @@ function Shell() {
           ))}
           <div className="adm-project-nav" role="group" aria-label="Project Management">
             <p>Project Management</p>
-            <button className={`adm-nav-item${view === PROJECT_NAV.id ? " active" : ""}`}
-              aria-current={view === PROJECT_NAV.id ? "page" : undefined} onClick={() => go(PROJECT_NAV.id)}>
-              <Icon name={PROJECT_NAV.icon} /><span>{PROJECT_NAV.label}</span>
-            </button>
+            {PROJECT_NAV.map((item) => <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
+              aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
+              <Icon name={item.icon} /><span>{item.label}</span>
+            </button>)}
           </div>
         </nav>
         <div className="adm-side-foot">
@@ -223,12 +227,13 @@ function Shell() {
             <Icon name={current.icon} size={16} /> {current.label}
           </span>
         </div>
-        <div className="adm-page">
+        <div className={`adm-page${view === "projects" || view === "earnings" ? " adm-project-page-wrap" : ""}`}>
           {view === "overview" && <OverviewView ctx={ctx} />}
           {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
           {view === "blogs" && <BlogsView ctx={ctx} />}
           {view === "contacts" && <ContactsView ctx={ctx} />}
           {view === "projects" && <ProjectsView />}
+          {view === "earnings" && <EarningsView />}
         </div>
       </div>
 
