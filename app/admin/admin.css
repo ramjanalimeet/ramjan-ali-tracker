@@ -2845,6 +2845,38 @@ body:has(.adm-login) {
   flex-wrap: wrap;
   gap: 8px;
 }
+.adm-outbox-toolbar,
+.adm-outbox-compose-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adm-outbox-toolbar {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--a-line);
+}
+.adm-outbox-compose-actions {
+  justify-content: flex-end;
+  padding-top: 10px;
+  border-top: 1px solid var(--a-line);
+}
+.adm-outbox-toolbar .adm-chips {
+  flex-wrap: wrap;
+}
+.adm-outbox-toolbar .adm-chip span {
+  margin-inline-start: 3px;
+  opacity: .8;
+}
+.adm-outbox-message {
+  background: var(--a-side);
+  border: 1px solid var(--a-line);
+  border-radius: var(--a-r);
+  padding: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .adm-lead-toolbar {
   display: flex;
   align-items: center;
