@@ -3,18 +3,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
+import { EmailMarketingView, MARKETING_PAGES, type MarketingPage } from "./EmailMarketingView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import type { Account, View } from "./types";
 import { api, Icon } from "./ui";
 
-const NAV: { id: View; label: string; icon: string }[] = [
+const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
   { id: "inbox", label: "Inbox", icon: "inbox" },
   { id: "blogs", label: "Blogs", icon: "book" },
   { id: "contacts", label: "Contacts", icon: "users" },
 ];
+
+const NAV = [...MAIN_NAV, ...MARKETING_PAGES];
 
 export interface AppCtx {
   accounts: Account[];
@@ -161,6 +164,7 @@ function Shell() {
 
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view)!;
+  const marketing = MARKETING_PAGES.some(({ id }) => id === view);
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -188,13 +192,25 @@ function Shell() {
           )}
         </div>
         <nav className="adm-nav">
-          {NAV.map((n) => (
+          {MAIN_NAV.map((n) => (
             <button key={n.id} className={`adm-nav-item${view === n.id ? " active" : ""}`} onClick={() => go(n.id)}>
               <Icon name={n.icon} />
               <span>{n.label}</span>
               {n.id === "inbox" && unread > 0 && <span className="adm-badge">{unread > 99 ? "99+" : unread}</span>}
             </button>
           ))}
+          <button className={`adm-nav-item adm-marketing-mobile${marketing ? " active" : ""}`} onClick={() => go("email-leads")}>
+            <Icon name="mail" /><span>Email</span>
+          </button>
+          <div className="adm-marketing-nav" aria-label="Email Marketing">
+            <p>Email Marketing</p>
+            {MARKETING_PAGES.map((item) => (
+              <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
+                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
+                <Icon name={item.icon} /><span>{item.label}</span>
+              </button>
+            ))}
+          </div>
         </nav>
         <div className="adm-side-foot">
           <button className="adm-nav-item" onClick={() => setSettings("email")}>
@@ -214,11 +230,21 @@ function Shell() {
             <Icon name={current.icon} size={16} /> {current.label}
           </span>
         </div>
+        {marketing && (
+          <nav className="adm-marketing-tabs" aria-label="Email Marketing">
+            {MARKETING_PAGES.map((item) => (
+              <button key={item.id} className={`adm-chip${view === item.id ? " on" : ""}`}
+                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>{item.label}</button>
+            ))}
+          </nav>
+        )}
         <div className="adm-page">
           {view === "overview" && <OverviewView ctx={ctx} />}
           {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
           {view === "blogs" && <BlogsView ctx={ctx} />}
           {view === "contacts" && <ContactsView ctx={ctx} />}
+          {view === "email-inbox" && <InboxView key="email-inbox" ctx={ctx} marketing />}
+          {view !== "email-inbox" && marketing && <EmailMarketingView ctx={ctx} page={view as MarketingPage} />}
         </div>
       </div>
 

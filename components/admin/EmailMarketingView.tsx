@@ -1,0 +1,204 @@
+"use client";
+
+import { useCallback, useEffect, useState, type FormEvent } from "react";
+import type { AppCtx } from "./AdminApp";
+import { MarketingMailboxes } from "./SettingsModal";
+import { api, Empty, Field, fmtDateTime, Modal } from "./ui";
+
+export const MARKETING_PAGES = [
+  { id: "email-leads", label: "Email Leads", icon: "users" },
+  { id: "email-inbox", label: "Email Inbox", icon: "inbox" },
+  { id: "email-templates", label: "Templates", icon: "book" },
+  { id: "email-scheduled", label: "Scheduled", icon: "calendar" },
+  { id: "email-sent", label: "Sent", icon: "mail" },
+  { id: "email-settings", label: "Email Settings", icon: "settings" },
+] as const;
+
+export type MarketingPage = (typeof MARKETING_PAGES)[number]["id"];
+type Lead = { id: string; email: string; name: string; consent_source: string; unsubscribed_at: number | null };
+type Template = { id: string; name: string; subject: string; body: string };
+type Job = { id: string; subject: string; recipient: string; due_at: number; sent_at: number | null; status: string; error: string | null };
+
+export function EmailMarketingView({ ctx, page }: { ctx: AppCtx; page: MarketingPage }) {
+  if (page === "email-settings") return <div className="adm-stack lg"><h1>Email Settings</h1><section className="adm-card"><MarketingMailboxes ctx={ctx} /></section></div>;
+  return <MarketingData key={page} ctx={ctx} page={page} />;
+}
+
+function MarketingData({ ctx, page }: { ctx: AppCtx; page: MarketingPage }) {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [templates, setTemplates] = useState<Template[]>([]);
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [editor, setEditor] = useState<"lead" | "compose" | "new-template" | Template | null>(null);
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const { toast } = ctx;
+
+  const load = useCallback(async () => {
+    try {
+      const [leadRows, templateRows, jobRows] = await Promise.all([
+        api<Lead[]>("marketing/leads"),
+        api<Template[]>("marketing/templates"),
+        page === "email-scheduled" || page === "email-sent" ? api<Job[]>("marketing/jobs") : Promise.resolve([]),
+      ]);
+      setLeads(leadRows);
+      setTemplates(templateRows);
+      setJobs(jobRows);
+      setReady(true);
+    } catch (e) { toast((e as Error).message, "error"); }
+  }, [page, toast]);
+  useEffect(() => {
+    void load();
+    if (page !== "email-scheduled" && page !== "email-sent") return;
+    const timer = setInterval(() => void load(), 30000);
+    return () => clearInterval(timer);
+  }, [load, page]);
+
+  const remove = async (path: string) => {
+    setBusy(true);
+    try { await api(path, { method: "DELETE" }); await load(); toast("Updated"); }
+    catch (e) { toast((e as Error).message, "error"); }
+    finally { setBusy(false); }
+  };
+  const title = MARKETING_PAGES.find(({ id }) => id === page)?.label;
+  const rows = jobs.filter(({ status }) => page === "email-sent" ? status === "sent" : status !== "sent");
+  return (
+    <div className="adm-stack lg">
+      <header className="adm-head">
+        <h1>{title}</h1>
+        <div className="adm-marketing-actions">
+          {page === "email-leads" && <button className="adm-btn" onClick={() => setEditor("lead")}>Add lead</button>}
+          {page === "email-templates" && <button className="adm-btn" onClick={() => setEditor("new-template")}>New template</button>}
+          <button className="adm-btn primary" onClick={() => setEditor("compose")}>Compose email</button>
+        </div>
+      </header>
+      <section className="adm-card">
+        {!ready ? <div className="adm-skel" /> : page === "email-leads" ? (
+          leads.length ? <ul className="adm-list">{leads.map((lead) => (
+            <li key={lead.id}>
+              <div><b>{lead.name || lead.email}</b><span>{lead.name && `${lead.email} · `}{lead.unsubscribed_at ? "Unsubscribed" : `Opted in · ${lead.consent_source}`}</span></div>
+              {!lead.unsubscribed_at && <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/leads/${lead.id}`)}>Unsubscribe</button>}
+            </li>
+          ))}</ul> : <Empty icon="users" title="No email leads yet" />
+        ) : page === "email-templates" ? (
+          templates.length ? <ul className="adm-list">{templates.map((template) => (
+            <li key={template.id}>
+              <div><b>{template.name}</b><span>{template.subject}</span></div>
+              <button className="adm-btn sm" onClick={() => setEditor(template)}>Edit</button>
+              <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/templates/${template.id}`)}>Remove</button>
+            </li>
+          ))}</ul> : <Empty icon="book" title="No templates yet" />
+        ) : rows.length ? (
+          <ul className="adm-list">{rows.map((job) => (
+            <li key={job.id}>
+              <div><b>{job.subject}</b><span>{job.recipient} · {fmtDateTime(job.sent_at ?? job.due_at)} · {job.status === "sending" ? "Sending or awaiting confirmation" : job.status}</span>{job.error && <span>{job.error}</span>}</div>
+              {job.status === "scheduled" && <button className="adm-btn sm" disabled={busy} onClick={() => void remove(`marketing/jobs/${job.id}`)}>Cancel</button>}
+            </li>
+          ))}</ul>
+        ) : <Empty icon="mail" title={page === "email-sent" ? "No sent marketing emails" : "No emails in the queue"} />}
+      </section>
+      {editor && (
+        <MarketingEditor editor={editor} ctx={ctx} leads={leads} templates={templates} close={() => setEditor(null)}
+          saved={async () => {
+            await load();
+            setEditor(null);
+            if (editor === "compose") ctx.go("email-scheduled");
+          }} />
+      )}
+    </div>
+  );
+}
+
+function MarketingEditor({ editor, ctx, leads, templates, close, saved }: {
+  editor: "lead" | "compose" | "new-template" | Template;
+  ctx: AppCtx;
+  leads: Lead[];
+  templates: Template[];
+  close: () => void;
+  saved: () => Promise<void>;
+}) {
+  const template = typeof editor === "object" ? editor : null;
+  const [name, setName] = useState(template?.name ?? "");
+  const [subject, setSubject] = useState(template?.subject ?? "");
+  const [body, setBody] = useState(template?.body ?? "");
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const gmail = ctx.accounts.filter((account) => account.status === "ok" && account.config.smtpHost === "smtp.gmail.com");
+  const [account, setAccount] = useState(gmail[0]?.id ?? "");
+  const activeLeads = leads.filter((lead) => !lead.unsubscribed_at);
+
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    setBusy(true);
+    setError("");
+    try {
+      if (editor === "lead") {
+        await api("marketing/leads", { body: { email: form.get("email"), name, source: form.get("source"), consent: form.has("consent") } });
+        ctx.toast("Email lead added");
+      } else if (editor === "compose") {
+        const time = String(form.get("dueAt") ?? "");
+        const result = await api<{ count: number }>("marketing/jobs", { body: {
+          leadIds: selected, accountId: account, subject, body, dueAt: time ? Date.parse(time + "+06:00") : undefined,
+        } });
+        ctx.toast(`${result.count} email${result.count === 1 ? "" : "s"} queued`);
+      } else {
+        await api(template ? `marketing/templates/${template.id}` : "marketing/templates", { body: { name, subject, body } });
+        ctx.toast("Template saved");
+      }
+      await saved();
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); }
+  };
+  const disabled = busy || (editor === "compose" && (!account || !selected.length));
+  return (
+    <Modal title={editor === "lead" ? "Add an email lead" : editor === "compose" ? "Compose marketing email" : template ? "Edit template" : "New template"} onClose={close} wide>
+      <form className="adm-stack" onSubmit={submit}>
+        {editor === "lead" ? (
+          <>
+            <Field label="Name"><input maxLength={120} value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <Field label="Email"><input name="email" type="email" required /></Field>
+            <Field label="Where they opted in"><input name="source" required maxLength={300} placeholder="e.g. Newsletter signup form" /></Field>
+            <label className="adm-marketing-check"><input type="checkbox" name="consent" required /> They agreed to receive marketing emails.</label>
+          </>
+        ) : (
+          <>
+            {editor === "compose" ? (
+              <>
+                <Field label="Send from Gmail">
+                  <select required value={account} onChange={(e) => setAccount(e.target.value)}>
+                    <option value="" disabled>Select a Gmail account</option>
+                    {gmail.map((item) => <option key={item.id} value={item.id}>{item.config.email || item.label}</option>)}
+                  </select>
+                </Field>
+                {!gmail.length && <button type="button" className="adm-btn self-start" onClick={() => { close(); ctx.go("email-settings"); }}>Connect Gmail</button>}
+                <fieldset className="adm-marketing-recipients">
+                  <legend>Recipients ({selected.length}/50)</legend>
+                  {activeLeads.length ? activeLeads.map((lead) => (
+                    <label className="adm-marketing-check" key={lead.id}>
+                      <input type="checkbox" checked={selected.includes(lead.id)} disabled={selected.length >= 50 && !selected.includes(lead.id)}
+                        onChange={(e) => setSelected((current) => e.target.checked ? [...current, lead.id] : current.filter((id) => id !== lead.id))} />
+                      {lead.name ? `${lead.name} · ${lead.email}` : lead.email}
+                    </label>
+                  )) : <p className="adm-hint">Add opted-in contacts in Email Leads first.</p>}
+                </fieldset>
+                {templates.length > 0 && <Field label="Use a template"><select defaultValue="" onChange={(e) => {
+                  const selectedTemplate = templates.find((item) => item.id === e.target.value);
+                  if (selectedTemplate) { setSubject(selectedTemplate.subject); setBody(selectedTemplate.body); }
+                }}><option value="">Choose a template</option>{templates.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>}
+                <Field label="Send time (Dhaka)" hint="Leave blank to queue for the next send cycle. Gmail’s daily limit applies."><input type="datetime-local" name="dueAt" /></Field>
+              </>
+            ) : <Field label="Template name"><input required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} /></Field>}
+            <Field label="Subject"><input required maxLength={200} value={subject} onChange={(e) => setSubject(e.target.value)} /></Field>
+            <Field label="Message"><textarea required rows={7} maxLength={20000} value={body} onChange={(e) => setBody(e.target.value)} /></Field>
+            {editor === "compose" && <p className="adm-hint">Recipients get individual emails with an unsubscribe link.</p>}
+          </>
+        )}
+        {error && <p className="adm-error" role="alert">{error}</p>}
+        <button className="adm-btn primary" disabled={disabled}>
+          {busy ? "Saving…" : editor === "lead" ? "Save lead" : editor === "compose" ? "Queue email" : "Save template"}
+        </button>
+      </form>
+    </Modal>
+  );
+}

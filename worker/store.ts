@@ -105,6 +105,16 @@ CREATE TABLE IF NOT EXISTS blog_entries (
   slug TEXT PRIMARY KEY, title TEXT NOT NULL, excerpt TEXT NOT NULL, body TEXT NOT NULL,
   status TEXT NOT NULL, publish_at INTEGER, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS marketing_leads (
+  id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, consent_source TEXT NOT NULL,
+  subscribed_at INTEGER NOT NULL, unsubscribed_at INTEGER, token TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS marketing_templates (
+  id TEXT PRIMARY KEY, name TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS marketing_jobs (
+  id TEXT PRIMARY KEY, lead_id TEXT NOT NULL, account_id TEXT NOT NULL, subject TEXT NOT NULL, body TEXT NOT NULL,
+  due_at INTEGER NOT NULL, status TEXT NOT NULL, sent_at INTEGER, error TEXT, contact_id TEXT);
+CREATE INDEX IF NOT EXISTS marketing_due ON marketing_jobs(status, due_at);
+CREATE INDEX IF NOT EXISTS marketing_contact ON marketing_jobs(contact_id, status);
 CREATE TABLE IF NOT EXISTS lead_notifications (
   id TEXT PRIMARY KEY, recipient TEXT NOT NULL, account_id TEXT NOT NULL, reply_to TEXT,
   subject TEXT NOT NULL, body TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, due_at INTEGER NOT NULL);
@@ -216,6 +226,7 @@ export class AdminStore extends DurableObject<Env> {
       if (!this.setting("resend_inbox_connected_v1")) this.ctx.waitUntil(this.ensureResendInbox(url));
       else if (!this.setting("resend_self_test_sent_at")) this.ctx.waitUntil(this.sendResendSelfTest());
       if (req.method === "GET" && (path === "/api/blog-entries" || path.startsWith("/api/blog-entries/"))) return this.publicBlogs(path);
+      if (path === "/api/marketing/unsubscribe") return this.marketingUnsubscribe(req, url);
       if (path === "/api/lead") return await this.lead(req);
       if (path === "/api/hooks/cal") return await this.calHook(req, url);
       if (path === "/api/hooks/resend") return await this.resendHook(req, url);
@@ -289,6 +300,8 @@ export class AdminStore extends DurableObject<Env> {
     }
 
 
+    if (res === "marketing") return this.marketing(req, id, action);
+
     if (res === "blogs") return this.blogs(req, id);
 
     if (res === "accounts") {
@@ -353,11 +366,14 @@ export class AdminStore extends DurableObject<Env> {
       if (m === "GET") {
         const ch = url.searchParams.get("channel");
         const spam = url.searchParams.get("box") === "spam";
+        const marketing = url.searchParams.get("marketing") === "1";
         const rows = this.q<MessageRow>(
             `SELECT m.*, c.name AS contact_name, c.company AS contact_company FROM messages m LEFT JOIN contacts c ON c.id=m.contact_id
              WHERE m.direction='in' AND m.channel IN ('email','form','booking')
              AND ${spam ? "" : "NOT "}EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))
-             ${ch ? "AND m.channel=?" : ""} ORDER BY m.created_at DESC LIMIT 300`,
+             ${ch ? "AND m.channel=?" : ""}
+             ${marketing ? "AND m.channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=m.contact_id AND j.account_id=m.account_id AND j.status='sent' AND j.sent_at<=m.created_at)" : ""}
+             ORDER BY m.created_at DESC LIMIT 300`,
             ...(ch ? [ch] : []),
           );
         const seen = new Set<string>();
@@ -373,7 +389,9 @@ export class AdminStore extends DurableObject<Env> {
         return json({ ok: true });
       }
       if (m === "POST" && id === "read-all") {
-        this.sql.exec(`UPDATE messages SET read=1 WHERE direction='in' AND channel IN ('email','form','booking')`);
+        const marketing = url.searchParams.get("marketing") === "1";
+        this.sql.exec(`UPDATE messages SET read=1 WHERE direction='in' AND channel IN ('email','form','booking')
+          ${marketing ? "AND channel='email' AND EXISTS (SELECT 1 FROM marketing_jobs j WHERE j.contact_id=messages.contact_id AND j.account_id=messages.account_id AND j.status='sent' AND j.sent_at<=messages.created_at)" : ""}`);
         return json({ ok: true });
       }
       if (m === "POST" && action === "reply") return json(await this.reply(id, await this.body(req)));
@@ -899,6 +917,9 @@ export class AdminStore extends DurableObject<Env> {
   private replySender(message: { channel: string; account_id: string; contact_id: string }, requestedAccount?: string) {
     const accounts = this.emailAccounts();
     const selected = accounts.find((a) => a.id === (requestedAccount || message.account_id));
+    if (message.channel === "email" && message.contact_id && selected && this.one(
+      "SELECT id FROM marketing_jobs WHERE contact_id=? AND account_id=? AND status='sent' LIMIT 1", message.contact_id, selected.id,
+    )) return { email: selected.cfg.email, account: selected };
     const resendInbox = selected?.cfg.provider === "resend" && selected.cfg.resendInboundAddress
       ? selected
       : accounts.find((a) => a.status === "ok" && a.cfg.provider === "resend" && a.cfg.resendInboundAddress);
@@ -933,7 +954,7 @@ export class AdminStore extends DurableObject<Env> {
     }));
     if (attachments.some((file) => !file.content || file.size > 8_000_000) || attachments.reduce((sum, file) => sum + file.size, 0) > 12_000_000)
       throw new Error("Attachments must be under 8 MB each and 12 MB total");
-    const mail = { to: m.from_addr, toName: m.from_name, subject, body: text, replyTo: CLOUDFLARE_FROM, inReplyTo: m.message_id || undefined, attachments };
+    const mail = { to: m.from_addr, toName: m.from_name, subject, body: text, replyTo: sender.account && withDefaults(sender.account.cfg).smtpHost === "smtp.gmail.com" ? sender.email : CLOUDFLARE_FROM, inReplyTo: m.message_id || undefined, attachments };
     const firstReply = !this.one("SELECT id FROM messages WHERE direction='out' AND channel='email' AND to_addr=? LIMIT 1", m.from_addr);
     if (sender.cloud) {
       const result = await sendCloudflareMail(sender.cloud, { ...mail, portrait: firstReply });
@@ -1256,6 +1277,142 @@ export class AdminStore extends DurableObject<Env> {
     return this.settingsOut(url);
   }
 
+  private marketingUnsubscribe(req: Request, url: URL) {
+    if (req.method !== "GET" && req.method !== "POST") return err("Method not allowed", 405);
+    const token = url.searchParams.get("token") ?? "";
+    if (!/^[a-z0-9-]{30,100}$/i.test(token) || !this.one("SELECT id FROM marketing_leads WHERE token=?", token)) {
+      return new Response("Unsubscribe link not found.", { status: 404 });
+    }
+    if (req.method === "POST") {
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE token=? AND unsubscribed_at IS NULL", now(), token);
+        this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE status='scheduled' AND lead_id=(SELECT id FROM marketing_leads WHERE token=?)", token);
+      });
+    }
+    const content = req.method === "POST"
+      ? "<p>You have been unsubscribed from marketing emails.</p>"
+      : '<p>Stop receiving marketing emails from Ramjan Ali.</p><form method="post"><button>Unsubscribe</button></form>';
+    return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Unsubscribe</title><main><h1>Email preferences</h1>${content}</main></html>`, {
+      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" },
+    });
+  }
+
+  private async marketing(req: Request, section?: string, id?: string) {
+    const method = req.method;
+    if (section === "leads" && method === "GET") {
+      return json(this.q("SELECT id,email,name,consent_source,subscribed_at,unsubscribed_at FROM marketing_leads ORDER BY subscribed_at DESC LIMIT 1000"));
+    }
+    if (section === "leads" && method === "POST" && !id) {
+      const b = await this.body<{ email?: string; name?: string; source?: string; consent?: boolean }>(req);
+      const email = addrOf(String(b.email ?? ""));
+      const source = String(b.source ?? "").trim().slice(0, 300);
+      if (!EMAIL_ADDRESS.test(email) || !source || b.consent !== true) return err("Enter an email and document where they opted in", 400);
+      if (this.one("SELECT id FROM marketing_leads WHERE email=?", email)) return err("This email is already in Email Leads", 409);
+      if (this.one("SELECT id FROM contacts WHERE email=? AND status='unsubscribed'", email)) return err("This contact has opted out", 409);
+      this.sql.exec("INSERT INTO marketing_leads(id,email,name,consent_source,subscribed_at,token) VALUES(?,?,?,?,?,?)",
+        uid(), email, String(b.name ?? "").trim().slice(0, 120), source, now(), uid() + uid());
+      return json({ ok: true });
+    }
+    if (section === "leads" && method === "DELETE" && id) {
+      this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE id=? AND unsubscribed_at IS NULL", now(), id);
+      this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE lead_id=? AND status='scheduled'", id);
+      return json({ ok: true });
+    }
+    if (section === "templates" && method === "GET") return json(this.q("SELECT * FROM marketing_templates ORDER BY updated_at DESC LIMIT 200"));
+    if (section === "templates" && method === "DELETE" && id) {
+      this.sql.exec("DELETE FROM marketing_templates WHERE id=?", id);
+      return json({ ok: true });
+    }
+    if (section === "templates" && method === "POST") {
+      const b = await this.body<{ name?: string; subject?: string; body?: string }>(req);
+      const name = String(b.name ?? "").trim();
+      const subject = String(b.subject ?? "").trim();
+      const body = String(b.body ?? "").trim();
+      if (!name || name.length > 100 || !subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Check the template name, subject and message", 400);
+      if (id && !this.one("SELECT id FROM marketing_templates WHERE id=?", id)) return err("Template not found", 404);
+      this.sql.exec("INSERT INTO marketing_templates VALUES(?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,subject=excluded.subject,body=excluded.body,updated_at=excluded.updated_at",
+        id ?? uid(), name, subject, body, now());
+      return json({ ok: true });
+    }
+    if (section === "jobs" && method === "GET") return json(this.q(
+      "SELECT j.id,j.subject,j.due_at,j.sent_at,j.status,j.error,l.email AS recipient FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id ORDER BY j.due_at DESC LIMIT 1000",
+    ));
+    if (section === "jobs" && method === "DELETE" && id) {
+      const changed = this.sql.exec("UPDATE marketing_jobs SET status='cancelled' WHERE id=? AND status='scheduled'", id).rowsWritten;
+      return changed ? json({ ok: true }) : err("This email is no longer scheduled", 409);
+    }
+    if (section === "jobs" && method === "POST" && !id) {
+      const b = await this.body<{ leadIds?: string[]; accountId?: string; subject?: string; body?: string; dueAt?: number }>(req);
+      const subject = String(b.subject ?? "").trim();
+      const body = String(b.body ?? "").trim();
+      const dueAt = b.dueAt ?? now();
+      if (!subject || subject.length > 200 || /[\r\n]/.test(subject) || !body || body.length > 20000) return err("Enter a subject and message", 400);
+      if (!Number.isSafeInteger(dueAt) || (b.dueAt !== undefined && dueAt <= now())) return err("Choose a future send time", 400);
+      const account = this.emailAccounts().find((account) => account.id === b.accountId && account.status === "ok" && withDefaults(account.cfg).smtpHost === "smtp.gmail.com" && account.cfg.password);
+      if (!account) return err("Connect and test a Gmail mailbox first", 400);
+      const ids = Array.isArray(b.leadIds) ? [...new Set(b.leadIds)] : [];
+      if (!ids.length || ids.length > 50 || ids.some((lead) => typeof lead !== "string")) return err("Select 1–50 email leads", 400);
+      const eligible = this.q(
+        `SELECT l.id FROM marketing_leads l WHERE l.id IN (${ids.map(() => "?").join(",")})
+         AND l.unsubscribed_at IS NULL AND NOT EXISTS (SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed')`, ...ids,
+      );
+      if (eligible.length !== ids.length) return err("One or more leads no longer accept marketing email", 409);
+      this.ctx.storage.transactionSync(() => {
+        for (const lead of ids) this.sql.exec(
+          "INSERT INTO marketing_jobs(id,lead_id,account_id,subject,body,due_at,status) VALUES(?,?,?,?,?,?,'scheduled')",
+          uid(), lead, account.id, subject, body, dueAt,
+        );
+      });
+      return json({ ok: true, count: ids.length });
+    }
+    return err("Not found", 404);
+  }
+
+  private async sendScheduledMarketing() {
+    const dhakaMidnight = Math.floor((now() + 6 * 3600_000) / DAY) * DAY - 6 * 3600_000;
+    const jobs = this.q<{ id: string; account_id: string; email: string; name: string; token: string; subject: string; body: string; opted_out: number }>(
+      `SELECT j.*, l.email, l.name, l.token, (l.unsubscribed_at IS NOT NULL OR EXISTS (
+        SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
+      )) AS opted_out FROM marketing_jobs j JOIN marketing_leads l ON l.id=j.lead_id
+      WHERE j.status='scheduled' AND j.due_at<=? ORDER BY j.due_at LIMIT 30`, now(),
+    );
+    if (!jobs.length) return;
+    const accounts = this.emailAccounts();
+    let attempts = 0;
+    for (const job of jobs) {
+      if (attempts >= 3) break;
+      const account = accounts.find((account) => account.id === job.account_id && account.status === "ok" && withDefaults(account.cfg).smtpHost === "smtp.gmail.com" && account.cfg.password);
+      if (job.opted_out || !account) {
+        this.sql.exec("UPDATE marketing_jobs SET status=?, error=? WHERE id=? AND status='scheduled'",
+          job.opted_out ? "cancelled" : "failed", job.opted_out ? "Recipient opted out" : "Gmail mailbox unavailable", job.id);
+        continue;
+      }
+      const sent = this.one<{ n: number }>("SELECT COUNT(*) AS n FROM messages WHERE direction='out' AND account_id=? AND created_at>=?", account.id, dhakaMidnight)?.n ?? 0;
+      if (sent >= (account.cfg.dailyLimit ?? 40)) continue;
+      // Recheck consent when claiming a job, since an earlier SMTP call may have yielded.
+      const claimed = this.sql.exec(`UPDATE marketing_jobs SET status='sending' WHERE id=? AND status='scheduled' AND EXISTS (
+        SELECT 1 FROM marketing_leads l WHERE l.id=marketing_jobs.lead_id AND l.unsubscribed_at IS NULL AND NOT EXISTS (
+          SELECT 1 FROM contacts c WHERE c.email=l.email AND c.status='unsubscribed'
+        )
+      )`, job.id).rowsWritten;
+      if (!claimed) continue;
+      attempts++;
+      const body = `${job.body}\n\nUnsubscribe: https://ramjanaliakash.com/api/marketing/unsubscribe?token=${encodeURIComponent(job.token)}`;
+      try {
+        const messageId = await sendMail(account.cfg, { to: job.email, subject: job.subject, body, replyTo: account.cfg.email });
+        this.ctx.storage.transactionSync(() => {
+          const contactId = this.one<{ id: string }>("SELECT id FROM contacts WHERE email=?", job.email)?.id
+            ?? this.upsertContact({ email: job.email, name: job.name, source: "email-marketing" });
+          this.recordOut({ accountId: account.id, contactId, to: job.email, subject: job.subject, body: job.body, messageId, from: account.cfg.email });
+          this.sql.exec("UPDATE marketing_jobs SET status='sent', sent_at=?, contact_id=? WHERE id=?", now(), contactId, job.id);
+        });
+      } catch {
+        // An SMTP timeout can happen after acceptance. Do not retry automatically.
+        this.sql.exec("UPDATE marketing_jobs SET status='failed', error=? WHERE id=?", "Delivery could not be confirmed. Check Gmail before sending again.", job.id);
+      }
+    }
+  }
+
   private stockEditorialQueue() {
     const key = "editorial_queue_count";
     if (this.setting(key) === String(EDITORIAL_QUEUE.length)) return;
@@ -1295,6 +1452,7 @@ export class AdminStore extends DurableObject<Env> {
       await this.sendLeadNotifications();
 
       await this.pollMail();
+      await this.sendScheduledMarketing();
     } finally {
       this.ticking = false;
     }
@@ -1335,6 +1493,7 @@ export class AdminStore extends DurableObject<Env> {
           });
           if (!added || !contactId) continue;
           const unsub = /\b(unsubscribe|remove me|stop emailing|no thanks|not interested)\b/i.test(mail.body.slice(0, 300));
+          if (unsub) this.sql.exec("UPDATE marketing_leads SET unsubscribed_at=? WHERE email=? AND unsubscribed_at IS NULL", now(), mail.from);
           const status = unsub ? "unsubscribed" : "replied";
           this.sql.exec("UPDATE contacts SET status=?, updated_at=? WHERE id=?", status, now(), contactId);
           this.sql.exec("UPDATE enrollments SET status='replied' WHERE contact_id=? AND status='active'", contactId);
