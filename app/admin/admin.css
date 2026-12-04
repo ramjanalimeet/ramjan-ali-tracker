@@ -2914,7 +2914,7 @@ body:has(.adm-login) {
   border: 1px solid var(--a-line-2);
   border-radius: var(--a-r);
 }
-.adm .adm-project-search input {
+.adm label.adm-project-search > input[type="search"] {
   min-width: 0;
   width: 100%;
   border: 0;
@@ -3029,7 +3029,7 @@ body:has(.adm-login) {
 .adm-project-panel .adm-modal-foot {
   justify-content: flex-end;
 }
-.adm-project-panel input.adm-project-title {
+.adm-modal.adm-project-panel input.adm-project-title {
   padding: 8px 10px;
   font-size: clamp(22px, 4vw, 32px);
   font-weight: 700;

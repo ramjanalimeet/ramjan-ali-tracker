@@ -188,7 +188,7 @@ function ProjectEditor({ project, close, saved }: {
         </Field>
         <div className="adm-project-properties">
           <Field label="Client"><input maxLength={160} value={entry.client} onChange={(event) => update("client", event.target.value)} /></Field>
-          <Field label="Status"><select value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
+          <Field label="Status"><select aria-label="Status" value={entry.status} onChange={(event) => update("status", event.target.value as ProjectStatus)}>
             {PROJECT_STATUSES.map((status) => <option key={status}>{status}</option>)}
           </select></Field>
           <Field label="Due date"><input type="date" value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
