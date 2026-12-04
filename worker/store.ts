@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS blog_entries (
 CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS archived_projects (project_id TEXT PRIMARY KEY, archived_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
   note TEXT NOT NULL, created_at INTEGER NOT NULL);
@@ -337,10 +338,11 @@ export class AdminStore extends DurableObject<Env> {
     if (res === "projects") {
       if (id && action === "payments") {
         if (m === "GET") return this.projectTotals(id);
-        if (m === "POST") return this.recordProjectPayment(req, id);
+        if (m === "POST" || m === "PATCH") return this.recordProjectPayment(req, id);
       }
       if (!action && m === "GET" && !id) return json(this.projectRecords());
       if (!action && m === "POST") return this.saveProject(req, id);
+      if (!action && m === "DELETE" && id) return this.removeProject(req, id);
     }
 
     if (res === "earnings" && m === "GET" && !action) {
@@ -461,6 +463,32 @@ export class AdminStore extends DurableObject<Env> {
 
     if (res === "compose" && m === "POST") return json(await this.compose(await this.body(req)));
 
+    if (res === "meetings" && m === "GET" && !id) {
+      const month = url.searchParams.get("month") || dhakaDay().slice(0, 7);
+      if (!/^\d{4}-\d{2}$/.test(month) || !this.projectDate(month + "-01")) return err("Choose a valid month", 400);
+      const start = new Date(month + "-01T00:00:00Z");
+      const from = start.getTime() - 6 * 3600_000;
+      start.setUTCMonth(start.getUTCMonth() + 1);
+      const to = start.getTime() - 6 * 3600_000;
+      const timestamp = now();
+      const rows = `WITH replacements AS (
+        SELECT id,CASE WHEN json_valid(raw) THEN json_extract(raw,'$.payload.rescheduleUid') END AS uid FROM bookings
+      ), meetings AS (
+        SELECT id,title,start_at,end_at,name,email,status,notes,meeting_url FROM bookings b
+        WHERE NOT EXISTS (SELECT 1 FROM replacements r WHERE r.uid=b.uid AND r.id<>b.id)
+      )`;
+      return json({
+        counts: this.one(`${rows} SELECT
+          COUNT(CASE WHEN status!='cancelled' AND start_at>=? THEN 1 END) AS upcoming,
+          COUNT(CASE WHEN status!='cancelled' AND start_at>=? AND start_at<? THEN 1 END) AS month,
+          COUNT(CASE WHEN status!='cancelled' AND start_at<? THEN 1 END) AS past,
+          COUNT(CASE WHEN status='cancelled' THEN 1 END) AS cancelled FROM meetings`, timestamp, from, to, timestamp),
+        upcoming: this.q(`${rows} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
+        recent: this.q(`${rows} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
+        monthly: this.q(`${rows} SELECT * FROM meetings WHERE start_at>=? AND start_at<? ORDER BY start_at ASC`, from, to),
+      });
+    }
+
     if (res === "bookings" && m === "GET") return json(this.q("SELECT id,uid,title,start_at,end_at,name,email,status,notes,meeting_url,created_at FROM bookings ORDER BY start_at DESC LIMIT 300"));
 
     if (res === "calendar" && m === "GET") {
@@ -514,11 +542,21 @@ export class AdminStore extends DurableObject<Env> {
   private projectRecords(id?: string) {
     return this.q<{ id: string; content: string; revision: number; paymentTotal: number }>(`
       SELECT p.id,p.content,p.revision,COALESCE((SELECT SUM(pay.amount_cents) FROM project_payments pay WHERE pay.project_id=p.id),0) AS paymentTotal
-      FROM projects p ${id ? "WHERE p.id=?" : ""} ORDER BY p.updated_at DESC,p.id`, ...(id ? [id] : []))
+      FROM projects p WHERE NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id) ${id ? "AND p.id=?" : ""} ORDER BY p.updated_at DESC,p.id`, ...(id ? [id] : []))
       .map(({ id, content, revision, paymentTotal }): Project => {
         const data = JSON.parse(content);
         return { startDate: "", projectType: "One-time", ...data, id, revision, receivedCents: (data.receivedCents ?? 0) + paymentTotal };
       });
+  }
+
+  private async removeProject(req: Request, id: string) {
+    const body = await this.body<{ title?: string; confirmation?: string; revision?: number }>(req);
+    const project = this.projectRecords(id)[0];
+    if (!project) return err("Project not found", 404);
+    if (body?.title !== project.title || body.confirmation !== "CONFIRM") return err("Type the project name and CONFIRM exactly", 400);
+    if (body.revision !== project.revision) return err("The project changed. Reload it before removing.", 409);
+    this.sql.exec("INSERT INTO archived_projects VALUES(?,?)", id, now());
+    return json({ ok: true });
   }
 
   private projectTotals(id: string) {
@@ -551,9 +589,21 @@ export class AdminStore extends DurableObject<Env> {
     if (!project) return err("Project not found", 404);
     if (b.projectType !== undefined && !PROJECT_TYPES.includes(b.projectType)) return err("Choose a valid payment type", 400);
     const note = b.note.trim();
+    const editing = req.method === "PATCH";
     const existing = this.one<{ project_id: string; amount_cents: number; paid_on: string; note: string; billing_type: string | null }>(
       "SELECT p.project_id,p.amount_cents,p.paid_on,p.note,t.billing_type FROM project_payments p LEFT JOIN project_payment_types t ON t.payment_id=p.id WHERE p.id=?", b.id,
     );
+    if (editing) {
+      if (!existing || existing.project_id !== projectId) return err("Payment not found", 404);
+      const { id, amountCents, paidOn } = b;
+      this.ctx.storage.transactionSync(() => {
+        this.sql.exec("UPDATE project_payments SET amount_cents=?,paid_on=?,note=? WHERE id=? AND project_id=?",
+          amountCents, paidOn, note, id, projectId);
+        this.sql.exec(`INSERT INTO project_payment_types VALUES(?,?) ON CONFLICT(payment_id) DO UPDATE SET billing_type=excluded.billing_type`,
+          id, b.projectType ?? existing.billing_type ?? project.projectType);
+      });
+      return this.projectTotals(projectId);
+    }
     if (existing && (existing.project_id !== projectId || existing.amount_cents !== b.amountCents || existing.paid_on !== b.paidOn || existing.note !== note || (b.projectType && existing.billing_type && b.projectType !== existing.billing_type))) {
       return err("This payment reference was already used", 409);
     }
@@ -583,13 +633,13 @@ export class AdminStore extends DurableObject<Env> {
         || (field.type === "Number" && field.value !== "" && !Number.isFinite(Number(field.value))))) {
       return err("Check the project title, status, amounts and custom fields", 400);
     }
-    const previous = id ? this.one<{ content: string }>("SELECT content FROM projects WHERE id=?", id) : undefined;
+    const previous = id ? this.one<{ content: string }>("SELECT content FROM projects WHERE id=? AND id NOT IN (SELECT project_id FROM archived_projects)", id) : undefined;
     if (id && !previous) return err("Project not found", 404);
     const legacy = previous ? JSON.parse(previous.content) : null;
     const startDate = b.startDate ?? legacy?.startDate ?? "";
     const dueDate = b.dueDate ?? "";
     if ((startDate !== "" && !this.projectDate(startDate)) || (dueDate !== "" && !this.projectDate(dueDate))
-      || (startDate && dueDate && dueDate < startDate)) return err("Choose a valid start date and a due date on or after it", 400);
+      || (startDate && dueDate && dueDate < startDate)) return err("Choose a valid start date and an end date on or after it", 400);
     const contact: ProjectContact = {};
     for (const key of CONTACT_FIELDS) {
       const value = b[key] ?? legacy?.[key] ?? "";
