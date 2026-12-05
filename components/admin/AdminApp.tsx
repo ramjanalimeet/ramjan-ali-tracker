@@ -199,6 +199,13 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   }, [toast]);
 
   useLayoutEffect(() => {
+    // Keep a dashboard entry behind its views, so Back never drops directly
+    // into the public site after arriving at /admin.
+    if (!history.state?.adminView && !history.state?.adminBoundary) {
+      const firstView = viewFromHash();
+      history.replaceState({ ...history.state, adminBoundary: true }, "", "#overview");
+      history.pushState({ ...history.state, adminBoundary: false, adminView: firstView }, "", `#${firstView}`);
+    }
     const fromHash = () => {
       const h = location.hash.slice(1);
       if (h === "settings") setSettings("email");
@@ -209,8 +216,18 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
       if (location.hash !== "#settings") clearInitial();
       fromHash();
     };
+    const onBack = (event: PopStateEvent) => {
+      if (event.state?.adminBoundary) {
+        history.pushState({ ...event.state, adminBoundary: false, adminView: "overview" }, "", "#overview");
+      }
+      navigateFromHash();
+    };
     window.addEventListener("hashchange", navigateFromHash);
-    return () => window.removeEventListener("hashchange", navigateFromHash);
+    window.addEventListener("popstate", onBack);
+    return () => {
+      window.removeEventListener("hashchange", navigateFromHash);
+      window.removeEventListener("popstate", onBack);
+    };
   }, [clearInitial]);
 
   useEffect(() => {
@@ -232,7 +249,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
     if (v !== view) clearInitial();
     setView(v);
     setNavOpen(false);
-    history.replaceState(null, "", `#${v}`);
+    if (v !== view) history.pushState({ ...history.state, adminBoundary: false, adminView: v }, "", `#${v}`);
     if (v === "inbox" && "Notification" in window && Notification.permission === "default") void Notification.requestPermission();
   };
 
@@ -330,7 +347,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
           initial={settings}
           onClose={() => {
             setSettings(null);
-            if (location.hash === "#settings") history.replaceState(null, "", `#${view ?? "overview"}`);
+            if (location.hash === "#settings") history.replaceState({ ...history.state, adminView: view ?? "overview" }, "", `#${view ?? "overview"}`);
           }}
         />
       )}

@@ -60,14 +60,14 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       </div>
     </div>
     <div className="adm-growth-stats">
-      <Metric icon="checklist" label="Total income" value={money(selected.incomeCents)} detail="Project payments + sponsorships" onClick={() => ctx.go("earnings")} featured />
-      <Metric icon="sparkle" label="Monthly recurring" value={money(g.monthlyRecurringCents)} detail="Current active monthly projects" onClick={() => ctx.go("earnings")} />
-      <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" onClick={() => ctx.go("projects")} />
-      <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" onClick={() => ctx.go("meetings")} />
-      <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" onClick={() => ctx.go("projects")} />
-      <Metric icon="inbox" label="Website inbounds" value={String(selected.inbounds)} detail="Website form enquiries" onClick={() => ctx.go("inbox")} />
-      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" onClick={() => ctx.go("sponsorship")} />
-      <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" onClick={() => ctx.go("youtube-content")} />
+      <Metric icon="checklist" label="Total income" value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
+      <Metric icon="sparkle" label="Monthly recurring" value={money(g.monthlyRecurringCents)} detail="Current active monthly projects" />
+      <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
+      <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
+      <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
+      <Metric icon="inbox" label="Website inbounds" value={String(selected.inbounds)} detail="Website form enquiries" />
+      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
+      <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
     </div>
     <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
@@ -78,6 +78,6 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   </div>;
 }
 
-function Metric({ icon, label, value, detail, onClick, featured = false }: { icon: string; label: string; value: string; detail: string; onClick: () => void; featured?: boolean }) {
-  return <button className={`adm-growth-metric${featured ? " featured" : ""}`} onClick={onClick}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b><small>{detail}</small></button>;
+function Metric({ icon, label, value, detail }: { icon: string; label: string; value: string; detail: string }) {
+  return <div className="adm-growth-metric" title={detail}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b></div>;
 }
