@@ -28,8 +28,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   const [refresh, setRefresh] = useState(0);
   const [editor, setEditor] = useState<WorkspaceRecord | "new" | null>(null);
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("");
-  const [formatFilter, setFormatFilter] = useState("");
+  const [status, setStatus] = useState("Ideas");
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -44,7 +43,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   }, [page, refresh]);
 
   const term = query.trim().toLowerCase();
-  const visible = records?.filter((row) => (!status || row.status === status) && (!isContent || !formatFilter || row.format === formatFilter)
+  const visible = records?.filter((row) => (isContent ? (status === "Ideas" ? row.status === "Idea" : status === "Published" ? row.status === "Published" : row.status !== "Idea" && row.status !== "Published") : !status || row.status === status)
     && (!term || [row.title, row.notes, row.status, row.format].some((value) => value.toLowerCase().includes(term))));
   const today = dhakaDay();
   const previous = new Date(today.slice(0, 7) + "-01T00:00:00Z");
@@ -81,7 +80,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
       const others = (current ?? []).filter((item) => item.id !== record.id);
       return [record, ...others];
     });
-    if (status && status !== record.status) setStatus("");
+    if (!isContent && status && status !== record.status) setStatus("");
     setQuery("");
     setEditor(null);
   }
@@ -101,12 +100,11 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
         </div>)}
       </div>}
       {isContent && <div className="adm-content-filter-row">
-        <select aria-label="Filter by stage" value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="">All stages</option>{CONTENT_STAGES.map((stage) => <option key={stage}>{stage}</option>)}
-        </select>
-        <select aria-label="Filter by format" value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)}>
-          <option value="">All formats</option>{CONTENT_FORMATS.map((format) => <option key={format}>{format}</option>)}
-        </select>
+        <div className="adm-chips" role="group" aria-label="Filter content">
+          {(["Ideas", "Working", "Published"] as const).map((stage) => <button type="button" key={stage}
+            className={`adm-chip${status === stage ? " on" : ""}`} aria-pressed={status === stage}
+            onClick={() => setStatus(stage)}>{stage}</button>)}
+        </div>
         <label className="adm-project-search"><Icon name="search" size={16} />
           <input type="search" aria-label="Search content" placeholder="Search content" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
