@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   authors: [{ name: SITE_NAME }],
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
-  icons: { icon: { url: "/favicon.svg", type: "image/svg+xml" } },
+  icons: {
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "192x192" }, { url: "/favicon.ico", sizes: "any" }],
+    shortcut: "/favicon.ico",
+    apple: { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+  },
 };
 
 export const viewport: Viewport = {

@@ -13,7 +13,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1"/>
         <meta name="robots" content="noindex, follow"/>
         <title>XML Sitemap | Ramjan Ali</title>
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
+        <link rel="icon" href="/favicon.png" type="image/png"/>
         <style>
           :root{--bg:#F2F3F0;--table-bg:#f4f7ed;--ink:#111210;--ink-2:#3C3E39;--mute:#6E716A;--line:#D9DCD4;--accent:#C6F432;--accent-ink:#1A2400}
           *{box-sizing:border-box}
