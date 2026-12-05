@@ -54,12 +54,16 @@ export function TaskView() {
     if (checking) return;
     setChecking(task.id);
     setError("");
-    try {
-      const updated = await api<WeekTask>(`tasks/${task.id}`, { body: { ...task, done } });
+    function replaceTask(updated: WeekTask) {
       setLoaded((current) => current && ({
         ...current, data: { ...current.data, tasks: current.data.tasks.map((item) => item.id === updated.id ? updated : item) },
       }));
+    }
+    replaceTask({ ...task, done });
+    try {
+      replaceTask(await api<WeekTask>(`tasks/${task.id}`, { body: { ...task, done } }));
     } catch (error) {
+      replaceTask(task);
       setError((error as Error).message);
     } finally { setChecking(null); }
   }
@@ -101,7 +105,7 @@ export function TaskView() {
               {days.map((day) => <div key={day} className="adm-task-cell">
                 {data?.tasks.filter((item) => item.day === day && item.category === category).map((item) => <div className="adm-task-item" key={item.id}>
                   <input type="checkbox" aria-label={`Complete ${item.title}`} checked={item.done} disabled={checking !== null} onChange={(event) => void toggle(item, event.target.checked)} />
-                  <button type="button" className="adm-task-title" onClick={() => setEditor(item)}>
+                  <button type="button" className="adm-task-title" disabled={checking === item.id} onClick={() => setEditor(item)}>
                     {item.title}{item.time && <small>{item.time}</small>}
                   </button>
                 </div>)}
