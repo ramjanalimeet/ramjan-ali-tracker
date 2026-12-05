@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { dhakaDay } from "@/lib/projects";
-import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, type WorkspacePage, type WorkspaceRecord } from "@/lib/workspace-records";
+import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, contentStage, type WorkspacePage, type WorkspaceRecord } from "@/lib/workspace-records";
 import { api, Empty, Field, Icon, Modal } from "./ui";
 
 const INFO = {
@@ -43,7 +43,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   }, [page, refresh]);
 
   const term = query.trim().toLowerCase();
-  const visible = records?.filter((row) => (isContent ? (status === "Ideas" ? row.status === "Idea" : status === "Published" ? row.status === "Published" : row.status !== "Idea" && row.status !== "Published") : !status || row.status === status)
+  const visible = records?.filter((row) => (isContent ? contentStage(row.status) === status : !status || row.status === status)
     && (!term || [row.title, row.notes, row.status, row.format].some((value) => value.toLowerCase().includes(term))));
   const today = dhakaDay();
   const previous = new Date(today.slice(0, 7) + "-01T00:00:00Z");
@@ -80,7 +80,8 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
       const others = (current ?? []).filter((item) => item.id !== record.id);
       return [record, ...others];
     });
-    if (!isContent && status && status !== record.status) setStatus("");
+    if (isContent) setStatus(contentStage(record.status));
+    else if (status && status !== record.status) setStatus("");
     setQuery("");
     setEditor(null);
   }
@@ -145,7 +146,10 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                 <th scope="row"><button type="button" onClick={() => setEditor(record)}>
                   <Icon name={info.icon} size={16} /><span>{record.title}</span>
                 </button></th>
-                {hasStatus && <td><span className="adm-project-status">{record.status}</span></td>}
+                {hasStatus && <td>{isContent
+                  ? <button type="button" className="adm-project-status adm-content-stage" onClick={() => setEditor(record)}
+                    aria-label={`Change stage for ${record.title}`}>{contentStage(record.status)}</button>
+                  : <span className="adm-project-status">{record.status}</span>}</td>}
                 {isContent && <td>{record.format}</td>}
                 <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
                 {!isContent && <td>{money(record.amount)}</td>}
@@ -222,7 +226,7 @@ function RecordEditor({ page, record, save, close }: {
           </select>
         </Field>}
         {(isContent || isSponsor) && <Field label="Stage">
-          <select name="status" aria-label="Stage" defaultValue={record?.status}>
+          <select name="status" aria-label="Stage" defaultValue={isContent ? contentStage(record?.status ?? "Ideas") : record?.status}>
             {(isContent ? CONTENT_STAGES : SPONSOR_STAGES).map((stage) => <option key={stage}>{stage}</option>)}
           </select>
         </Field>}

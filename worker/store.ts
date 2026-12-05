@@ -1,5 +1,5 @@
 import { TASK_CATEGORIES, saturdayOf, shiftDay, type TaskInput, type WeekTask, type WeekMeeting } from "../lib/tasks";
-import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
+import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, contentStage, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
 import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
 import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
@@ -670,7 +670,7 @@ export class AdminStore extends DurableObject<Env> {
     if (kind === "youtube-content") {
       if (!CONTENT_STAGES.some((value) => value === b.status) || !CONTENT_FORMATS.some((value) => value === b.format)
         || !text(b.link, 500) || (b.link !== "" && !/^https?:\/\//i.test(b.link))) return err("Check the content stage, format and link", 400);
-      record.status = b.status!;
+      record.status = contentStage(b.status!);
       record.format = b.format!;
       record.link = b.link.trim();
     } else if (kind === "sponsorship") {
