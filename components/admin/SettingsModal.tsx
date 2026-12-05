@@ -369,23 +369,22 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
   const [s, setS] = useSettings();
   const [secret, setSecret] = useState("");
   const [calApiKey, setCalApiKey] = useState("");
-  const [calEventTypeId, setCalEventTypeId] = useState("");
   const [calCheck, setCalCheck] = useState<"checking" | "connected" | "not_connected">("checking");
   const [calError, setCalError] = useState("");
   const [notify, setNotify] = useState({ email: "", account: "" });
   const [savingNotify, setSavingNotify] = useState(false);
   const [testingNotify, setTestingNotify] = useState(false);
   useEffect(() => {
-    if (s) { setNotify({ email: s.leadNotifyEmail, account: s.leadNotifyAccount }); setCalEventTypeId(s.calEventTypeId); }
+    if (s) setNotify({ email: s.leadNotifyEmail, account: s.leadNotifyAccount });
   }, [s]);
   useEffect(() => {
-    if (!s?.calApiKeySet || !s.calEventTypeId) { setCalCheck("not_connected"); return; }
+    if (!s?.calApiKeySet) { setCalCheck("not_connected"); return; }
     let active = true;
     api<{ connected: boolean }>("settings/test-cal", { body: {} })
       .then(() => { if (active) { setCalCheck("connected"); setCalError(""); } })
       .catch((error: Error) => { if (active) { setCalCheck("not_connected"); setCalError(error.message); } });
     return () => { active = false; };
-  }, [s?.calApiKeySet, s?.calEventTypeId]);
+  }, [s?.calApiKeySet]);
   if (!s) return <div className="adm-skel" />;
   const snippet = `<form action="${s.leadEndpoint}" method="POST">
   <input name="name" placeholder="Name" required>
@@ -404,12 +403,13 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
         <Status value={calCheck === "checking" ? "checking" : calCheck} />
       </div>
       {calError && <p className="adm-error" role="alert">{calError}</p>}
-      <p className="adm-hint">Connect an API key and event type to book clients here and import all Cal.com meetings. Cal.com sends attendee confirmation when it is enabled for that event type.</p>
+      <p className="adm-hint">Booking uses your website’s existing <a href={s.calBookingUrl} target="_blank" rel="noreferrer">Cal.com booking page</a> automatically. The webhook URL below is for Cal.com to call your website; it is not an API key.</p>
+      {s.calKeyFromEnv && <p className="adm-hint">Your Cal.com API key is securely saved in Cloudflare.</p>}
       <form className="adm-stack" onSubmit={async (e) => {
         e.preventDefault();
         try {
           setCalCheck("checking");
-          setS(await api<Settings>("settings", { body: { calApiKey, calEventTypeId } }));
+          setS(await api<Settings>("settings", { body: { calApiKey } }));
           setCalApiKey("");
           await api("settings/test-cal", { body: {} });
           setCalCheck("connected");
@@ -418,9 +418,8 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
         } catch (error) { setCalCheck("not_connected"); setCalError((error as Error).message); ctx.toast((error as Error).message, "error"); }
       }}>
         <div className="adm-meeting-setup">
-          <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>
-          <label>Event type ID<input inputMode="numeric" placeholder="Event type ID" value={calEventTypeId} onChange={(e) => setCalEventTypeId(e.target.value)} /></label>
-          <button className="adm-btn primary" type="submit">Save Cal.com connection</button>
+          {!s.calKeyFromEnv && <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>}
+          <button className="adm-btn primary" type="submit">{s.calKeyFromEnv ? "Check connection" : "Save Cal.com connection"}</button>
         </div>
       </form>
         <details>
@@ -461,7 +460,9 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
           <h3>Website forms</h3>
           <p>Any form that posts to this address lands in your Inbox, and the person is added to Contacts.</p>
         </div>
+        <Status value={s.leadNotifyEmail && s.leadNotifySender ? "connected" : "not_connected"} />
       </div>
+      <p className="adm-hint">{s.leadNotifyEmail && s.leadNotifySender ? "Form notification sender and recipient are configured." : "Connect a sending account and save a notification recipient to complete form notifications."}</p>
       <form className="adm-stack" onSubmit={async (e) => {
         e.preventDefault();
         setSavingNotify(true);

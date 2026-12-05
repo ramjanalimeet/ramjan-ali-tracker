@@ -5,6 +5,7 @@ import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
 import { POSTS } from "../lib/posts";
+import { BOOKING_URL } from "../lib/site";
 // The dashboard's backend: one Durable Object with a SQLite database holding
 // accounts, contacts, outreach campaigns, the inbox, bookings
 // and settings. Every /api/admin request, the public lead/booking webhooks and
@@ -41,6 +42,7 @@ export interface Env {
   LEAD_NOTIFY_EMAIL?: string;
   EMAIL?: SendEmail;
   CLOUDFLARE_LEAD_MAIL?: string;
+  CAL_API_KEY?: string;
 }
 
 // Default password hash (PBKDF2). Change the password from Settings, or set
@@ -527,7 +529,7 @@ export class AdminStore extends DurableObject<Env> {
         upcoming: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
         recent: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
         all: this.q(`${MEETING_ROWS} SELECT * FROM meetings ORDER BY start_at DESC LIMIT 500`),
-        calReady: Boolean(this.setting("cal_api_key") && this.setting("cal_event_type_id")),
+        calReady: Boolean(this.calApiKey()),
       });
     }
 
@@ -535,9 +537,7 @@ export class AdminStore extends DurableObject<Env> {
     if (res === "meetings" && id === "slots" && m === "GET") {
       const day = url.searchParams.get("date") || "";
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !this.projectDate(day)) return err("Choose a valid date", 400);
-      const eventTypeId = this.setting("cal_event_type_id");
-      if (!eventTypeId) return err("Set up Cal.com in Settings first", 400);
-      const result = await this.calRequest(`/slots?eventTypeId=${eventTypeId}&start=${day}&end=${day}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
+      const result = await this.calRequest(`/slots?${this.calEventQuery()}&start=${day}&end=${day}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
       return json(result);
     }
     if (res === "meetings" && !id && m === "POST") {
@@ -546,11 +546,10 @@ export class AdminStore extends DurableObject<Env> {
       const email = String(b.email || "").trim().toLowerCase();
       const start = String(b.start || "");
       const notes = String(b.notes || "").trim();
-      const eventTypeId = this.setting("cal_event_type_id");
-      if (!this.setting("cal_api_key") || !eventTypeId) return err("Set up Cal.com in Settings first", 400);
+      if (!this.calApiKey()) return err("Set up Cal.com in Settings first", 400);
       if (!name || name.length > 120 || !EMAIL_ADDRESS.test(email) || !Number.isFinite(Date.parse(start)) || Date.parse(start) < now() + 60_000 || notes.length > 2000)
         return err("Enter a name, valid email and future meeting time", 400);
-      const result = await this.calRequest("/bookings", "POST", { eventTypeId: Number(eventTypeId), start: new Date(start).toISOString(), attendee: { name, email, timeZone: "Asia/Dhaka" }, bookingFieldsResponses: notes ? { notes } : undefined }, "2026-02-25");
+      const result = await this.calRequest("/bookings", "POST", { ...this.calEventBody(), start: new Date(start).toISOString(), attendee: { name, email, timeZone: "Asia/Dhaka" }, bookingFieldsResponses: notes ? { notes } : undefined }, "2026-02-25");
       const booking = (result.data || {}) as Record<string, unknown>;
       this.saveCalBooking(booking);
       return json({ ok: true, booking: { uid: booking.uid, start: booking.start, status: booking.status }, confirmation: "Cal.com handles attendee confirmation according to this event type's notification settings." });
@@ -572,14 +571,13 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     if (res === "settings" && id === "test-cal" && m === "POST") {
-      const eventTypeId = this.setting("cal_event_type_id");
-      if (!this.setting("cal_api_key") || !eventTypeId) return err("Save your Cal.com API key and numeric event type ID first", 400);
+      if (!this.calApiKey()) return err("Save your Cal.com API key first", 400);
       const today = dhakaDay();
       try {
-        await this.calRequest(`/slots?eventTypeId=${eventTypeId}&start=${today}&end=${today}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
+        await this.calRequest(`/slots?${this.calEventQuery()}&start=${today}&end=${today}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
         return json({ connected: true, webhookConnected: Boolean(this.setting("cal_webhook_received")) });
       } catch {
-        return err("Cal.com could not verify the API key and event type ID. Check both in Cal.com.", 502);
+        return err("Cal.com could not verify the API key and website booking link. Check the key in Cal.com.", 502);
       }
     }
 
@@ -1572,8 +1570,20 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   /** Cal.com webhook (BOOKING_CREATED / RESCHEDULED / CANCELLED). */
+  private calApiKey() { return this.env.CAL_API_KEY || this.setting("cal_api_key"); }
+
+  private calEventBody() {
+    const [, username, eventTypeSlug] = new URL(BOOKING_URL).pathname.split("/");
+    return { username, eventTypeSlug };
+  }
+
+  private calEventQuery() {
+    const event = this.calEventBody();
+    return new URLSearchParams(Object.entries(event).map(([key, value]) => [key, String(value)])).toString();
+  }
+
   private async calRequest(path: string, method: "GET" | "POST", body?: unknown, version = "2026-05-01") {
-    const key = this.setting("cal_api_key");
+    const key = this.calApiKey();
     if (!key) throw new Error("Add a Cal.com API key in Settings");
     const response = await fetch(`https://api.cal.com/v2${path}`, {
       method,
@@ -1608,7 +1618,7 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   private async syncCalMeetings() {
-    if (!this.setting("cal_api_key")) return err("Add a Cal.com API key in Settings", 400);
+    if (!this.calApiKey()) return err("Add a Cal.com API key in Settings", 400);
     let cursor = this.setting("cal_sync_cursor") || "";
     let imported = 0;
     for (let page = 0; page < 8; page++) {
@@ -1735,8 +1745,10 @@ export class AdminStore extends DurableObject<Env> {
       anthropicKeySet: !!this.setting("anthropic_key"),
       calSecretSet: !!this.setting("cal_secret"),
       calConnected: Boolean(this.setting("cal_webhook_received")),
-      calApiKeySet: !!this.setting("cal_api_key"),
+      calApiKeySet: !!this.calApiKey(),
+      calKeyFromEnv: !!this.env.CAL_API_KEY,
       calEventTypeId: this.setting("cal_event_type_id") || "",
+      calBookingUrl: BOOKING_URL,
       passwordFromEnv: !!this.env.ADMIN_PASSWORD,
       calWebhookUrl: `${origin}/api/hooks/cal?key=${key}`,
       leadNotifyEmail: leadNotify.email,
@@ -1769,12 +1781,14 @@ export class AdminStore extends DurableObject<Env> {
     if (typeof b.unsubscribeLine === "string") this.setSetting("unsubscribe_line", b.unsubscribeLine);
     if (b.anthropicKey) this.setSetting("anthropic_key", b.anthropicKey.trim());
     if (b.calSecret) this.setSetting("cal_secret", b.calSecret.trim());
-    if (b.calApiKey) this.setSetting("cal_api_key", b.calApiKey.trim());
+    const calKey = b.calApiKey?.trim();
+    if (calKey && !/^cal_[A-Za-z0-9_-]{10,}$/.test(calKey)) throw new Error("Enter a Cal.com API key, not the webhook URL");
     if (typeof b.calEventTypeId === "string") {
       const id = b.calEventTypeId.trim();
       if (id && (!/^\d+$/.test(id) || Number(id) < 1)) throw new Error("Enter a valid Cal.com event type ID");
       this.setSetting("cal_event_type_id", id);
     }
+    if (calKey) this.setSetting("cal_api_key", calKey);
     if (b.newPassword) {
       if (b.newPassword.length < 8) throw new Error("Use at least 8 characters for the password");
       this.setSetting("password_hash", await hashPassword(b.newPassword));
