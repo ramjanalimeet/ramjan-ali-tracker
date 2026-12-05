@@ -65,6 +65,9 @@ const SCHEMA = {
       isPartOf: {
         "@id": `${SITE_URL}/#website`,
       },
+      mainEntity: { "@id": `${SITE_URL}/#person` },
+      primaryImageOfPage: { "@id": `${SITE_URL}/#portrait` },
+      thumbnailUrl: `${SITE_URL}${PROFILE_IMAGE.url}`,
       about: {
         "@id": `${SITE_URL}/#business`,
       },

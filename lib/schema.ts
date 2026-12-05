@@ -55,8 +55,10 @@ export const SITE_SCHEMA = {
       logo: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/#logo`,
-        url: `${SITE_URL}/favicon.svg`,
-        contentUrl: `${SITE_URL}/favicon.svg`,
+        url: `${SITE_URL}/favicon.png`,
+        contentUrl: `${SITE_URL}/favicon.png`,
+        width: 192,
+        height: 192,
         caption: "Ramjan Ali Akash",
       },
       email: "mailto:raakash.meet@gmail.com",
