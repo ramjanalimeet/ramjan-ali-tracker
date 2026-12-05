@@ -374,6 +374,7 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
   const [notify, setNotify] = useState({ email: "", account: "" });
   const [savingNotify, setSavingNotify] = useState(false);
   const [testingNotify, setTestingNotify] = useState(false);
+  const [editing, setEditing] = useState<"cal" | "forms" | "notifications" | null>(null);
   useEffect(() => {
     if (s) setNotify({ email: s.leadNotifyEmail, account: s.leadNotifyAccount });
   }, [s]);
@@ -386,6 +387,8 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
     return () => { active = false; };
   }, [s?.calApiKeySet]);
   if (!s) return <div className="adm-skel" />;
+  const formsConnected = Boolean(s.leadEndpoint);
+  const notificationsConnected = Boolean(s.leadNotifyEmail && s.leadNotifySender);
   const snippet = `<form action="${s.leadEndpoint}" method="POST">
   <input name="name" placeholder="Name" required>
   <input name="email" type="email" placeholder="Email" required>
@@ -397,118 +400,88 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
   <button>Send</button>
 </form>`;
   return (
-    <div className="adm-stack">
-      <div className="adm-sec-head">
-        <h3>Cal.com bookings</h3>
-        <Status value={calCheck === "checking" ? "checking" : calCheck} />
-      </div>
-      {calError && <p className="adm-error" role="alert">{calError}</p>}
-      <p className="adm-hint">Booking uses your website’s existing <a href={s.calBookingUrl} target="_blank" rel="noreferrer">Cal.com booking page</a> automatically. The webhook URL below is for Cal.com to call your website; it is not an API key.</p>
-      {s.calKeyFromEnv && <p className="adm-hint">Your Cal.com API key is securely saved in Cloudflare.</p>}
-      <form className="adm-stack" onSubmit={async (e) => {
-        e.preventDefault();
-        try {
-          setCalCheck("checking");
-          setS(await api<Settings>("settings", { body: { calApiKey } }));
-          setCalApiKey("");
-          await api("settings/test-cal", { body: {} });
-          setCalCheck("connected");
-          setCalError("");
-          ctx.toast("Cal.com connected");
-        } catch (error) { setCalCheck("not_connected"); setCalError((error as Error).message); ctx.toast((error as Error).message, "error"); }
-      }}>
-        <div className="adm-meeting-setup">
-          {!s.calKeyFromEnv && <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>}
-          <button className="adm-btn primary" type="submit">{s.calKeyFromEnv ? "Check connection" : "Save Cal.com connection"}</button>
+    <div className="adm-stack adm-connection-settings">
+      <section className="adm-connection-item">
+        <div className="adm-connection-row">
+          <div><h3>Cal.com bookings</h3><p>Meetings and booking availability</p></div>
+          <Status value={calCheck} />
+          <button type="button" className="adm-btn sm" aria-expanded={editing === "cal"} onClick={() => setEditing(editing === "cal" ? null : "cal")}>Edit</button>
         </div>
-      </form>
-        <details>
-          <summary>Cal.com webhook for instant changes</summary>
-          <div className="adm-stack">
-            <p className="adm-hint">
-              In <a href="https://app.cal.com/settings/developer/webhooks" target="_blank" rel="noopener">Cal.com webhooks</a>,
-              add this subscriber URL and select Booking Created, Booking Rescheduled and Booking Cancelled.
-            </p>
+        {editing === "cal" && <div className="adm-connection-edit adm-stack">
+          {calError && <p className="adm-error" role="alert">{calError}</p>}
+          <p className="adm-hint">Booking uses your website’s <a href={s.calBookingUrl} target="_blank" rel="noreferrer">Cal.com booking page</a>. The API key is {s.calKeyFromEnv ? "saved in Cloudflare" : s.calApiKeySet ? "saved" : "not set"}.</p>
+          <form onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              setCalCheck("checking");
+              setS(await api<Settings>("settings", { body: { calApiKey } }));
+              setCalApiKey("");
+              await api("settings/test-cal", { body: {} });
+              setCalCheck("connected"); setCalError(""); ctx.toast("Cal.com connected");
+            } catch (error) { setCalCheck("not_connected"); setCalError((error as Error).message); ctx.toast((error as Error).message, "error"); }
+          }}>
+            <div className="adm-meeting-setup">
+              {!s.calKeyFromEnv && <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>}
+              <button className="adm-btn" type="submit">{s.calKeyFromEnv ? "Check connection" : "Save & check"}</button>
+            </div>
+          </form>
+          <details><summary>Webhook for booking updates</summary><div className="adm-stack">
+            <p className="adm-hint">Add this subscriber URL in <a href="https://app.cal.com/settings/developer/webhooks" target="_blank" rel="noopener">Cal.com webhooks</a> for created, rescheduled and cancelled bookings. This URL is not an API key.</p>
             <CopyField value={s.calWebhookUrl} />
             <form className="adm-copy" onSubmit={async (e) => {
               e.preventDefault();
-              try {
-                setS(await api<Settings>("settings", { body: { calSecret: secret } }));
-                setSecret("");
-                ctx.toast("Cal.com secret saved");
-              } catch (error) {
-                ctx.toast((error as Error).message, "error");
-              }
+              try { setS(await api<Settings>("settings", { body: { calSecret: secret } })); setSecret(""); ctx.toast("Cal.com webhook secret saved"); }
+              catch (error) { ctx.toast((error as Error).message, "error"); }
             }}>
-              <input type="password" aria-label="Cal.com webhook secret" autoComplete="off" placeholder={s.calSecretSet ? "Secret saved" : "Cal.com webhook secret"} value={secret} onChange={(e) => setSecret(e.target.value)} />
+              <input type="password" aria-label="Cal.com webhook secret" autoComplete="off" placeholder={s.calSecretSet ? "Secret saved" : "Webhook secret"} value={secret} onChange={(e) => setSecret(e.target.value)} />
               <button type="submit" className="adm-btn" disabled={!secret.trim()}>Save secret</button>
             </form>
-            <button type="button" className="adm-link" onClick={async () => {
-              try {
-                setS(await api<Settings>("settings"));
-              } catch (error) {
-                ctx.toast((error as Error).message, "error");
-              }
-            }}>Refresh status</button>
-          </div>
-        </details>
-      <p className="adm-hint">Website booking webhook: {s.calConnected ? "Connected" : "Awaiting a Cal.com webhook"}</p>
+            <p className="adm-hint">Webhook: {s.calConnected ? "Connected" : "Awaiting first Cal.com event"}</p>
+          </div></details>
+        </div>}
+      </section>
 
-      <div className="adm-divider" />
-      <div className="adm-sec-head">
-        <div>
-          <h3>Website forms</h3>
-          <p>Any form that posts to this address lands in your Inbox, and the person is added to Contacts.</p>
+      <section className="adm-connection-item">
+        <div className="adm-connection-row">
+          <div><h3>Website forms</h3><p>Client enquiries go to Inbox</p></div>
+          <Status value={formsConnected ? "connected" : "not_connected"} />
+          <button type="button" className="adm-btn sm" aria-expanded={editing === "forms"} onClick={() => setEditing(editing === "forms" ? null : "forms")}>Edit</button>
         </div>
-        <Status value={s.leadNotifyEmail && s.leadNotifySender ? "connected" : "not_connected"} />
-      </div>
-      <p className="adm-hint">{s.leadNotifyEmail && s.leadNotifySender ? "Form notification sender and recipient are configured." : "Connect a sending account and save a notification recipient to complete form notifications."}</p>
-      <form className="adm-stack" onSubmit={async (e) => {
-        e.preventDefault();
-        setSavingNotify(true);
-        try {
-          setS(await api<Settings>("settings", { body: { leadNotifyEmail: notify.email, leadNotifyAccount: notify.account } }));
-          ctx.toast(notify.email ? "Form notifications saved" : "Form notifications turned off");
-        } catch (error) {
-          ctx.toast((error as Error).message, "error");
-        } finally {
-          setSavingNotify(false);
-        }
-      }}>
-        <Field label="Send form notifications to" hint="Reply to the notification to email the visitor. Leave blank to turn notifications off.">
-          <input type="email" value={notify.email} onChange={(e) => setNotify({ ...notify, email: e.target.value })} />
-        </Field>
-        {!s.cloudflareLeadMail && <Field label="Send with" hint="Choose a connected email account in Settings → Email accounts.">
-          <select value={notify.account} onChange={(e) => setNotify({ ...notify, account: e.target.value })}>
-            <option value="">Automatic (use a connected sender)</option>
-            {ctx.accounts.filter((account) => account.status === "ok").map((account) => (
-              <option key={account.id} value={account.id}>{account.label}</option>
-            ))}
-          </select>
-        </Field>}
-        {s.leadNotifyEmail && (
-          <p className="adm-hint" role="status">
-            {s.leadNotifySender ? `Sending from ${s.leadNotifySender} to ${s.leadNotifyEmail}.` : "Connect an email account to deliver queued notifications."}
-          </p>
-        )}
-        <div className="adm-copy">
-          <button className="adm-btn primary" disabled={savingNotify || testingNotify}>{savingNotify ? "Saving…" : "Save notifications"}</button>
-          <button type="button" className="adm-btn" disabled={!s.leadNotifySender || savingNotify || testingNotify || notify.email !== s.leadNotifyEmail || notify.account !== s.leadNotifyAccount} onClick={async () => {
-            setTestingNotify(true);
-            try {
-              await api("settings/test-lead-notification", { body: {} });
-              ctx.toast(`Test sent to ${s.leadNotifyEmail}`);
-            } catch (error) {
-              ctx.toast((error as Error).message, "error");
-            } finally {
-              setTestingNotify(false);
-            }
-          }}>{testingNotify ? "Sending…" : "Send test email"}</button>
+        {editing === "forms" && <div className="adm-connection-edit adm-stack">
+          <p className="adm-hint">Your website enquiry form sends submissions to this endpoint.</p>
+          <CopyField value={s.leadEndpoint} />
+          <details><summary>Form code for another website</summary><pre className="adm-code">{snippet}</pre></details>
+        </div>}
+      </section>
+
+      <section className="adm-connection-item">
+        <div className="adm-connection-row">
+          <div><h3>Email notification</h3><p>{notificationsConnected ? `From ${s.leadNotifySender} to ${s.leadNotifyEmail}` : "Connect a sender and recipient"}</p></div>
+          <Status value={notificationsConnected ? "connected" : "not_connected"} />
+          <button type="button" className="adm-btn sm" aria-expanded={editing === "notifications"} onClick={() => setEditing(editing === "notifications" ? null : "notifications")}>Edit</button>
         </div>
-      </form>
-      <CopyField value={s.leadEndpoint} />
-      <p className="adm-hint">Works with a plain HTML form (below), JavaScript <code>fetch</code> with JSON, or tools like Zapier, Tally and Typeform via webhook.</p>
-      <pre className="adm-code">{snippet}</pre>
+        {editing === "notifications" && <form className="adm-connection-edit adm-stack" onSubmit={async (e) => {
+          e.preventDefault(); setSavingNotify(true);
+          try { setS(await api<Settings>("settings", { body: { leadNotifyEmail: notify.email, leadNotifyAccount: notify.account } })); ctx.toast("Email notification saved"); }
+          catch (error) { ctx.toast((error as Error).message, "error"); }
+          finally { setSavingNotify(false); }
+        }}>
+          <Field label="Send notifications to" hint="Leave blank to turn notifications off."><input type="email" value={notify.email} onChange={(e) => setNotify({ ...notify, email: e.target.value })} /></Field>
+          {!s.cloudflareLeadMail && <Field label="Send with"><select value={notify.account} onChange={(e) => setNotify({ ...notify, account: e.target.value })}>
+            <option value="">Automatic (connected sender)</option>
+            {ctx.accounts.filter((account) => account.status === "ok").map((account) => <option key={account.id} value={account.id}>{account.label}</option>)}
+          </select></Field>}
+          <div className="adm-copy">
+            <button className="adm-btn primary" disabled={savingNotify || testingNotify}>{savingNotify ? "Saving…" : "Save changes"}</button>
+            <button type="button" className="adm-btn" disabled={!notificationsConnected || savingNotify || testingNotify || notify.email !== s.leadNotifyEmail || notify.account !== s.leadNotifyAccount} onClick={async () => {
+              setTestingNotify(true);
+              try { await api("settings/test-lead-notification", { body: {} }); ctx.toast(`Test sent to ${s.leadNotifyEmail}`); }
+              catch (error) { ctx.toast((error as Error).message, "error"); }
+              finally { setTestingNotify(false); }
+            }}>{testingNotify ? "Sending…" : "Send test email"}</button>
+          </div>
+        </form>}
+      </section>
     </div>
   );
 }
