@@ -368,11 +368,13 @@ function useSettings() {
 function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
   const [s, setS] = useSettings();
   const [secret, setSecret] = useState("");
+  const [calApiKey, setCalApiKey] = useState("");
+  const [calEventTypeId, setCalEventTypeId] = useState("");
   const [notify, setNotify] = useState({ email: "", account: "" });
   const [savingNotify, setSavingNotify] = useState(false);
   const [testingNotify, setTestingNotify] = useState(false);
   useEffect(() => {
-    if (s) setNotify({ email: s.leadNotifyEmail, account: s.leadNotifyAccount });
+    if (s) { setNotify({ email: s.leadNotifyEmail, account: s.leadNotifyAccount }); setCalEventTypeId(s.calEventTypeId); }
   }, [s]);
   if (!s) return <div className="adm-skel" />;
   const snippet = `<form action="${s.leadEndpoint}" method="POST">
@@ -391,9 +393,23 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
         <h3>Cal.com bookings</h3>
         <Status value={s.calConnected ? "connected" : "awaiting_webhook"} />
       </div>
-      {!s.calConnected && (
+      <p className="adm-hint">Connect an API key and event type to book clients here and import all Cal.com meetings. Cal.com sends attendee confirmation when it is enabled for that event type.</p>
+      <form className="adm-stack" onSubmit={async (e) => {
+        e.preventDefault();
+        try {
+          setS(await api<Settings>("settings", { body: { calApiKey, calEventTypeId } }));
+          setCalApiKey("");
+          ctx.toast("Cal.com booking settings saved");
+        } catch (error) { ctx.toast((error as Error).message, "error"); }
+      }}>
+        <div className="adm-meeting-setup">
+          <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>
+          <label>Event type ID<input inputMode="numeric" placeholder="Event type ID" value={calEventTypeId} onChange={(e) => setCalEventTypeId(e.target.value)} /></label>
+          <button className="adm-btn primary" type="submit">Save Cal.com connection</button>
+        </div>
+      </form>
         <details>
-          <summary>Set up Cal.com</summary>
+          <summary>Cal.com webhook for instant changes</summary>
           <div className="adm-stack">
             <p className="adm-hint">
               In <a href="https://app.cal.com/settings/developer/webhooks" target="_blank" rel="noopener">Cal.com webhooks</a>,
@@ -422,7 +438,6 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
             }}>Refresh status</button>
           </div>
         </details>
-      )}
 
       <div className="adm-divider" />
       <div className="adm-sec-head">

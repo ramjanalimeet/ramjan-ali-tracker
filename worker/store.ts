@@ -526,7 +526,34 @@ export class AdminStore extends DurableObject<Env> {
           COUNT(CASE WHEN status='cancelled' THEN 1 END) AS cancelled FROM meetings`, timestamp, from, to, timestamp),
         upcoming: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
         recent: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
+        all: this.q(`${MEETING_ROWS} SELECT * FROM meetings ORDER BY start_at DESC LIMIT 500`),
+        calReady: Boolean(this.setting("cal_api_key") && this.setting("cal_event_type_id")),
       });
+    }
+
+    if (res === "meetings" && id === "sync" && m === "POST") return this.syncCalMeetings();
+    if (res === "meetings" && id === "slots" && m === "GET") {
+      const day = url.searchParams.get("date") || "";
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !this.projectDate(day)) return err("Choose a valid date", 400);
+      const eventTypeId = this.setting("cal_event_type_id");
+      if (!eventTypeId) return err("Set up Cal.com in Settings first", 400);
+      const result = await this.calRequest(`/slots?eventTypeId=${eventTypeId}&start=${day}&end=${day}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
+      return json(result);
+    }
+    if (res === "meetings" && !id && m === "POST") {
+      const b = await this.body<{ name?: string; email?: string; start?: string; notes?: string }>(req);
+      const name = String(b.name || "").trim();
+      const email = String(b.email || "").trim().toLowerCase();
+      const start = String(b.start || "");
+      const notes = String(b.notes || "").trim();
+      const eventTypeId = this.setting("cal_event_type_id");
+      if (!this.setting("cal_api_key") || !eventTypeId) return err("Set up Cal.com in Settings first", 400);
+      if (!name || name.length > 120 || !EMAIL_ADDRESS.test(email) || !Number.isFinite(Date.parse(start)) || Date.parse(start) < now() + 60_000 || notes.length > 2000)
+        return err("Enter a name, valid email and future meeting time", 400);
+      const result = await this.calRequest("/bookings", "POST", { eventTypeId: Number(eventTypeId), start: new Date(start).toISOString(), attendee: { name, email, timeZone: "Asia/Dhaka" }, bookingFieldsResponses: notes ? { notes } : undefined }, "2026-02-25");
+      const booking = (result.data || {}) as Record<string, unknown>;
+      this.saveCalBooking(booking);
+      return json({ ok: true, booking: { uid: booking.uid, start: booking.start, status: booking.status }, confirmation: "Cal.com handles attendee confirmation according to this event type's notification settings." });
     }
 
     if (res === "bookings" && m === "GET") return json(this.q("SELECT id,uid,title,start_at,end_at,name,email,status,notes,meeting_url,created_at FROM bookings ORDER BY start_at DESC LIMIT 300"));
@@ -1533,6 +1560,60 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   /** Cal.com webhook (BOOKING_CREATED / RESCHEDULED / CANCELLED). */
+  private async calRequest(path: string, method: "GET" | "POST", body?: unknown, version = "2026-05-01") {
+    const key = this.setting("cal_api_key");
+    if (!key) throw new Error("Add a Cal.com API key in Settings");
+    const response = await fetch(`https://api.cal.com/v2${path}`, {
+      method,
+      headers: { Authorization: `Bearer ${key}`, "cal-api-version": version, ...(body ? { "content-type": "application/json" } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(15000),
+    });
+    const result = await response.json().catch(() => ({})) as { status?: string; error?: { message?: string } | string; message?: string; data?: unknown; pagination?: { nextCursor?: string; hasMore?: boolean } };
+    if (!response.ok || result.status === "error") {
+      const message = typeof result.error === "string" ? result.error : result.error?.message || result.message;
+      throw new Error(`Cal.com: ${String(message || `request failed (${response.status})`).slice(0, 180)}`);
+    }
+    return result;
+  }
+
+  private saveCalBooking(value: Record<string, unknown>) {
+    const bUid = String(value.uid || "");
+    const start = Date.parse(String(value.start || value.startTime || ""));
+    if (!bUid || !Number.isFinite(start)) return;
+    const attendees = Array.isArray(value.attendees) ? value.attendees : [];
+    const attendee = (attendees[0] || {}) as Record<string, unknown>;
+    const status = String(value.status || "booked").toLowerCase();
+    const link = String(value.meetingUrl || value.videoCallUrl || value.location || "");
+    this.sql.exec(`INSERT INTO bookings(id,uid,title,start_at,end_at,name,email,status,notes,meeting_url,raw,created_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET
+      title=excluded.title,start_at=excluded.start_at,end_at=excluded.end_at,name=excluded.name,email=excluded.email,
+      status=excluded.status,meeting_url=COALESCE(NULLIF(excluded.meeting_url,''),bookings.meeting_url),raw=excluded.raw`,
+      uid("bk_"), bUid, String(value.title || "Meeting"), start,
+      Date.parse(String(value.end || value.endTime || "")) || start,
+      String(attendee.name || ""), String(attendee.email || "").toLowerCase(),
+      status, "", /^https:\/\//.test(link) ? link : "", JSON.stringify(value).slice(0, 20000), now());
+  }
+
+  private async syncCalMeetings() {
+    if (!this.setting("cal_api_key")) return err("Add a Cal.com API key in Settings", 400);
+    let cursor = this.setting("cal_sync_cursor") || "";
+    let imported = 0;
+    for (let page = 0; page < 8; page++) {
+      const result = await this.calRequest(`/bookings${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ""}`, "GET");
+      const bookings = Array.isArray(result.data) ? result.data as Record<string, unknown>[] : [];
+      for (const booking of bookings) { this.saveCalBooking(booking); imported++; }
+      const next = result.pagination?.nextCursor;
+      if (!result.pagination?.hasMore || !next || next === cursor) {
+        this.setSetting("cal_sync_cursor", "");
+        return json({ ok: true, imported, complete: true });
+      }
+      cursor = next;
+      this.setSetting("cal_sync_cursor", cursor);
+    }
+    return json({ ok: true, imported, complete: false });
+  }
+
   private async calHook(req: Request, url: URL): Promise<Response> {
     if (req.method !== "POST") return err("Use POST", 405);
     const raw = await req.text();
@@ -1642,6 +1723,8 @@ export class AdminStore extends DurableObject<Env> {
       anthropicKeySet: !!this.setting("anthropic_key"),
       calSecretSet: !!this.setting("cal_secret"),
       calConnected: Boolean(this.setting("cal_webhook_received") || this.one("SELECT 1 FROM bookings LIMIT 1")),
+      calApiKeySet: !!this.setting("cal_api_key"),
+      calEventTypeId: this.setting("cal_event_type_id") || "",
       passwordFromEnv: !!this.env.ADMIN_PASSWORD,
       calWebhookUrl: `${origin}/api/hooks/cal?key=${key}`,
       leadNotifyEmail: leadNotify.email,
@@ -1674,6 +1757,12 @@ export class AdminStore extends DurableObject<Env> {
     if (typeof b.unsubscribeLine === "string") this.setSetting("unsubscribe_line", b.unsubscribeLine);
     if (b.anthropicKey) this.setSetting("anthropic_key", b.anthropicKey.trim());
     if (b.calSecret) this.setSetting("cal_secret", b.calSecret.trim());
+    if (b.calApiKey) this.setSetting("cal_api_key", b.calApiKey.trim());
+    if (typeof b.calEventTypeId === "string") {
+      const id = b.calEventTypeId.trim();
+      if (id && (!/^\d+$/.test(id) || Number(id) < 1)) throw new Error("Enter a valid Cal.com event type ID");
+      this.setSetting("cal_event_type_id", id);
+    }
     if (b.newPassword) {
       if (b.newPassword.length < 8) throw new Error("Use at least 8 characters for the password");
       this.setSetting("password_hash", await hashPassword(b.newPassword));
