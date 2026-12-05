@@ -1,8 +1,7 @@
 /* /admin dashboard — Notion-like workspace UI. Everything is scoped under .adm* classes. */
 .adm,
 .adm-login,
-.adm-modal,
-.adm-boot {
+.adm-modal {
   --a-bg: #ffffff;
   --a-side: #f9f9f8;
   --a-hover: #efefed;
@@ -75,9 +74,9 @@ body:has(.adm-login) {
   background: #fff;
   overflow-x: visible;
 }
-.adm-boot {
-  min-height: 100vh;
-  background: #fff;
+.adm-boot-label {
+  color: var(--a-ink-2);
+  font-size: 13px;
 }
 
 /* ---------- layout ---------- */
@@ -241,11 +240,11 @@ body:has(.adm-login) {
   align-items: center;
   gap: 8px;
   height: 44px;
+  flex-shrink: 0;
   padding: 0 16px;
   position: sticky;
   top: 0;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(8px);
+  background: var(--a-bg);
   z-index: 10;
 }
 .adm-crumb {
@@ -795,8 +794,8 @@ body:has(.adm-login) {
   text-align: left;
   box-shadow: 0 5px 20px rgba(28, 33, 24, .035);
 }
-.adm-overview-stat.clickable { cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-.adm-overview-stat.clickable:hover { transform: translateY(-2px); border-color: #cdd5c4; box-shadow: 0 12px 28px rgba(28, 33, 24, .08); }
+.adm-overview-stat.clickable { cursor: pointer; transition: box-shadow .18s ease, border-color .18s ease; }
+.adm-overview-stat.clickable:hover { border-color: #cdd5c4; box-shadow: 0 12px 28px rgba(28, 33, 24, .08); }
 .adm-overview-stat-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; }
 .adm-overview-stat.lime .adm-overview-stat-icon { background: #effbcf; color: #507c00; }
 .adm-overview-stat.violet .adm-overview-stat-icon { background: #eeebff; color: #5b4bc4; }
@@ -1097,11 +1096,10 @@ body:has(.adm-login) {
   padding: 4px 10px;
   border-color: #e0e3dd;
   background: #fff;
-  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+  transition: background .15s ease, border-color .15s ease;
 }
 .adm-inbox-list .adm-chip:hover {
   border-color: #c8ccc3;
-  transform: translateY(-1px);
 }
 .adm-inbox-list .adm-chip span {
   display: grid;
@@ -2636,7 +2634,7 @@ body:has(.adm-login) {
   }
 
   @keyframes adm-settings-up {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0; }
   }
 
   .adm-modal.wide:has(.adm-settings) .adm-modal-box {
@@ -3013,7 +3011,7 @@ body:has(.adm-login) {
   animation: adm-project-enter 180ms ease-out;
 }
 @keyframes adm-project-enter {
-  from { opacity: 0; transform: translateX(12px); }
+  from { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .adm-modal.adm-project-panel[open] { animation: none; }
@@ -3246,7 +3244,7 @@ body:has(.adm-login) {
 }
 
 /* Keep dashboard surfaces anchored when the viewport or scrollbars change. */
-html:has(:is(.adm, .adm-login, .adm-boot)) {
+html:has(:is(.adm, .adm-login)) {
   scroll-behavior: auto;
   scrollbar-gutter: stable;
 }
