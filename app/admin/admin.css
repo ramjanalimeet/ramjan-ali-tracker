@@ -3512,3 +3512,24 @@ html:has(.adm-modal[open]) {
 .adm-growth-empty { color: var(--a-mute); font-size: 12px; }
 @media (max-width: 1000px) { .adm-growth-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .adm-growth-main { grid-template-columns: 1fr; } }
 @media (max-width: 640px) { .adm-growth-heading { align-items: flex-start; } .adm-growth-period { font-size: 10px; } .adm-growth-stats, .adm-growth-bottom { grid-template-columns: 1fr 1fr; } .adm-growth-metric { padding: 13px; } .adm-growth-metric b { font-size: 22px; } .adm-growth-bottom { grid-template-columns: 1fr; } }
+
+/* Overview period controls and compact summary */
+.adm-growth-filters { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.adm-growth-mode { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--a-line); border-radius: 9px; background: #f7f8f5; }
+.adm-growth-mode button { border: 0; border-radius: 6px; padding: 7px 10px; background: transparent; font-size: 11px; cursor: pointer; }
+.adm-growth-mode button.active { background: #1d211b; color: #fff; }
+.adm-growth-filters select { border: 1px solid var(--a-line); border-radius: 8px; padding: 8px 9px; background: #fff; font-size: 11px; cursor: pointer; }
+.adm-growth-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.adm-growth-metric { gap: 4px; min-height: 126px; padding: 13px 15px; }
+.adm-growth-metric-icon { width: 28px; height: 28px; }
+.adm-growth-metric-label { font-size: 11px; }
+.adm-growth-metric b { font-size: 23px; }
+.adm-growth-metric small { font-size: 10px; line-height: 1.25; }
+.adm-growth-chart { width: 100%; }
+.adm-growth-chart-total { font-size: 13px; white-space: nowrap; }
+.adm-growth-bars { height: 235px; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+.adm-growth-barcol > span { font-size: 9px; }
+.adm-growth-barcol.selected .adm-growth-track { background: #eef5dc; outline: 2px solid #d3e8a3; }
+.adm-growth-barcol.selected small { color: #263a13; font-weight: 700; }
+@media (max-width: 1000px) { .adm-growth-stats { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@media (max-width: 760px) { .adm-growth-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } .adm-growth-heading { flex-wrap: wrap; } .adm-growth-filters { justify-content: flex-start; } .adm-growth-chart { overflow-x: auto; } .adm-growth-bars { min-width: 610px; } }
