@@ -5,7 +5,6 @@ import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
-import { TaskView } from "./TaskView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
 import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
 import { MeetingsView } from "./MeetingsView";
@@ -25,7 +24,6 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
 ];
 const NAV_GROUPS = [
   { title: "Project Management", items: [
-    { id: "task", label: "Task", icon: "checklist" },
     { id: "projects", label: "Projects", icon: "folder" },
     { id: "earnings", label: "Earnings", icon: "form" },
   ] },
@@ -155,6 +153,7 @@ function viewFromHash(): View {
   if (typeof window === "undefined") return "overview";
   const hash = window.location.hash.slice(1);
   if (hash === "money-paid" || hash === "money-owed") return "loans";
+  if (hash === "task") return "youtube-content";
   return NAV.find((item) => item.id === hash)?.id ?? "overview";
 }
 
@@ -240,7 +239,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
-  const widePage = view === "task" || view === "loans" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
+  const widePage = view === "loans" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -311,7 +310,6 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "meetings" && <MeetingsView />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
-            {view === "task" && <TaskView />}
             {view === "loans" && <div className="adm-stack adm-project-page">
               <header className="adm-head"><h1>Loans</h1></header>
               <div className="adm-loans-grid">
