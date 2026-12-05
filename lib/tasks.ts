@@ -1,7 +1,7 @@
 export const TASK_CATEGORIES = ["Project tasks", "Marketing", "Meetings"] as const;
 export type TaskCategory = (typeof TASK_CATEGORIES)[number];
-export type TaskInput = { title: string; day: string; category: TaskCategory; done: boolean; time: string };
-export type WeekTask = TaskInput & { id: string; revision: number };
+export type TaskInput = { title: string; day: string; category: TaskCategory; done: boolean; time: string; daily?: boolean };
+export type WeekTask = TaskInput & { id: string; revision: number; startDay?: string };
 export type WeekMeeting = { id: string; title: string; start_at: number; name: string; meeting_url: string };
 export type TaskWeek = { tasks: WeekTask[]; meetings: WeekMeeting[] };
 

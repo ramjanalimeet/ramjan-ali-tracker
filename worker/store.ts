@@ -112,6 +112,9 @@ CREATE TABLE IF NOT EXISTS weekly_tasks (
   id TEXT PRIMARY KEY, day TEXT NOT NULL, category TEXT NOT NULL, title TEXT NOT NULL,
   done INTEGER NOT NULL, time TEXT NOT NULL, revision INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS weekly_tasks_day ON weekly_tasks(day);
+CREATE TABLE IF NOT EXISTS daily_task_completions (
+  task_id TEXT NOT NULL REFERENCES weekly_tasks(id) ON DELETE CASCADE,
+  day TEXT NOT NULL, PRIMARY KEY(task_id, day));
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS workspace_records (
@@ -155,6 +158,9 @@ export class AdminStore extends DurableObject<Env> {
     this.sql = ctx.storage.sql;
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(SCHEMA);
+      if (!this.q<{ name: string }>("PRAGMA table_info(weekly_tasks)").some(({ name }) => name === "daily")) {
+        this.sql.exec("ALTER TABLE weekly_tasks ADD COLUMN daily INTEGER NOT NULL DEFAULT 0");
+      }
       if (!this.setting("email_marketing_retired")) {
         this.ctx.storage.transactionSync(() => {
           this.sql.exec(`UPDATE marketing_jobs SET status='cancelled', error='Email marketing retired'
@@ -362,7 +368,7 @@ export class AdminStore extends DurableObject<Env> {
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
     }
 
-    if (res === "tasks") return this.weeklyTasks(req, url, id);
+    if (res === "tasks") return this.weeklyTasks(req, url, id, action);
 
     if (res === "projects") {
       if (id && action === "payments") {
@@ -567,16 +573,25 @@ export class AdminStore extends DurableObject<Env> {
     return err("Not found", 404);
   }
 
-  private async weeklyTasks(req: Request, url: URL, id?: string) {
+  private async weeklyTasks(req: Request, url: URL, id?: string, action?: string) {
     if (req.method === "GET" && !id) {
       const day = url.searchParams.get("week");
       if (!this.projectDate(day) || saturdayOf(day) !== day) return err("Choose a Saturday", 400);
       const end = shiftDay(day, 7);
       const from = Date.parse(day + "T00:00:00+06:00");
       const to = Date.parse(end + "T00:00:00+06:00");
-      const tasks = this.q<Omit<WeekTask, "done"> & { done: number }>(
-        "SELECT * FROM weekly_tasks WHERE day>=? AND day<? ORDER BY day,time,rowid", day, end,
-      ).map((task) => ({ ...task, done: Boolean(task.done) }));
+      const tasks = this.q<Omit<WeekTask, "done" | "daily"> & { done: number; daily: number }>(`
+        WITH RECURSIVE days(day) AS (
+          SELECT ? UNION ALL SELECT date(day,'+1 day') FROM days WHERE date(day,'+1 day') < ?
+        )
+        SELECT t.id,days.day,t.title,t.category,t.time,t.revision,t.daily,t.day AS startDay,
+          CASE WHEN t.daily=1 THEN c.task_id IS NOT NULL ELSE t.done END AS done
+        FROM days JOIN weekly_tasks t ON t.day=days.day OR (t.daily=1 AND t.day<=days.day)
+        LEFT JOIN daily_task_completions c ON c.task_id=t.id AND c.day=days.day
+        ORDER BY days.day,t.time,t.rowid`, day, end
+      ).map(({ daily, done, startDay, ...task }): WeekTask => ({
+        ...task, done: Boolean(done), ...(daily ? { daily: true, startDay } : {}),
+      }));
       const meetings = this.q<WeekMeeting>(`${MEETING_ROWS}
         SELECT id,title,start_at,name,meeting_url FROM meetings
         WHERE status!='cancelled' AND start_at>=? AND start_at<? ORDER BY start_at,id`, from, to);
@@ -587,6 +602,20 @@ export class AdminStore extends DurableObject<Env> {
     const input = await this.body<Partial<TaskInput> & { revision?: number }>(req);
     const revision = input?.revision;
     if (id && (!Number.isSafeInteger(revision) || Number(revision) < 1)) return err("Reload the task before editing", 400);
+    if (action === "completion" && id && req.method === "POST") {
+      if (!this.projectDate(input?.day) || typeof input.done !== "boolean") return err("Choose a valid date and completion status", 400);
+      const task = this.one<{ day: string; daily: number; revision: number }>("SELECT day,daily,revision FROM weekly_tasks WHERE id=?", id);
+      if (!task || task.revision !== revision) return err("This task changed. Reopen the week and try again.", 409);
+      if (task.daily ? input.day < task.day : input.day !== task.day) return err("The task is not scheduled for this date", 400);
+      if (task.daily) {
+        if (input.done) this.sql.exec("INSERT OR IGNORE INTO daily_task_completions VALUES(?,?)", id, input.day);
+        else this.sql.exec("DELETE FROM daily_task_completions WHERE task_id=? AND day=?", id, input.day);
+      } else {
+        this.sql.exec("UPDATE weekly_tasks SET done=?,revision=revision+1 WHERE id=?", Number(input.done), id);
+      }
+      return json({ done: input.done, revision: task.daily ? task.revision : task.revision + 1 });
+    }
+    if (action) return err("Not found", 404);
     if (req.method === "DELETE") {
       if (!id) return err("Choose a task", 400);
       const deleted = this.sql.exec("DELETE FROM weekly_tasks WHERE id=? AND revision=?", id, revision!).rowsWritten;
@@ -594,21 +623,31 @@ export class AdminStore extends DurableObject<Env> {
     }
     if (!input || !this.projectDate(input.day) || !TASK_CATEGORIES.some((item) => item === input.category)
       || typeof input.title !== "string" || !input.title.trim() || input.title.length > 160
+      || (input.daily !== undefined && typeof input.daily !== "boolean")
       || typeof input.done !== "boolean" || typeof input.time !== "string"
       || (input.time !== "" && (input.category !== "Meetings" || !/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(input.time)))) {
       return err("Check the task title, date and time", 400);
     }
+    const daily = input.daily === true;
     const task = {
       id: id ?? uid(), title: input.title.trim(), day: input.day, category: input.category,
-      done: input.done, time: input.time, revision: id ? revision! + 1 : 1,
+      done: !daily && input.done, time: input.time, revision: id ? revision! + 1 : 1,
+      ...(daily ? { daily: true, startDay: input.day } : {}),
     };
-    const values = [task.day, task.category!, task.title, Number(task.done), task.time] as const;
+    const values = [task.day, task.category!, task.title, Number(task.done), task.time, Number(daily)] as const;
     if (!id) {
-      this.sql.exec("INSERT INTO weekly_tasks (day,category,title,done,time,id,revision) VALUES(?,?,?,?,?,?,1)", ...values, task.id);
+      this.sql.exec("INSERT INTO weekly_tasks (day,category,title,done,time,daily,id,revision) VALUES(?,?,?,?,?,?,?,1)", ...values, task.id);
       return json(task, 201);
     }
-    const changed = this.sql.exec("UPDATE weekly_tasks SET day=?,category=?,title=?,done=?,time=?,revision=revision+1 WHERE id=? AND revision=?",
-      ...values, id, revision!).rowsWritten;
+    const changed = this.ctx.storage.transactionSync(() => {
+      const updated = this.sql.exec("UPDATE weekly_tasks SET day=?,category=?,title=?,done=?,time=?,daily=?,revision=revision+1 WHERE id=? AND revision=?",
+        ...values, id, revision!).rowsWritten;
+      if (updated) {
+        if (daily) this.sql.exec("DELETE FROM daily_task_completions WHERE task_id=? AND day<?", id, task.day);
+        else this.sql.exec("DELETE FROM daily_task_completions WHERE task_id=?", id);
+      }
+      return updated;
+    });
     return changed ? json(task) : err("This task changed. Reopen the week and try again.", 409);
   }
 
