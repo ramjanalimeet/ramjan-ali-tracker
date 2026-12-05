@@ -11,7 +11,8 @@ import { MeetingsView } from "./MeetingsView";
 import { InboxView } from "./InboxView";
 import { OverviewView } from "./OverviewView";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
-import type { Account, View } from "./types";
+import type { EarningsEntry, Project } from "@/lib/projects";
+import type { Account, Overview, View } from "./types";
 import { api, Icon } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
@@ -46,20 +47,52 @@ export interface AppCtx {
   refreshBadge: () => void;
 }
 
+type InitialData =
+  | { view: "overview"; overview: Promise<Overview> }
+  | { view: "projects"; projects: Promise<Project[]> }
+  | { view: "earnings"; earnings: Promise<EarningsEntry[]>; recurring: Promise<{ monthlyCents: number }> };
+
+function preload<T>(path: string) {
+  const request = api<T>(path);
+  // The destination will handle errors once the session check finishes.
+  void request.catch(() => {});
+  return request;
+}
+
 export function AdminApp() {
   const [authed, setAuthed] = useState<boolean | null>(null);
 
+  const [initial, setInitial] = useState<InitialData>();
+  const clearInitial = useCallback(() => setInitial(undefined), []);
+
   useEffect(() => {
-    api("me")
-      .then(() => setAuthed(true))
-      .catch(() => setAuthed(false));
-    const out = () => setAuthed(false);
+    let active = true;
+    const view = viewFromHash();
+    const session = api("me");
+    if (view === "overview") setInitial({ view, overview: preload<Overview>("overview") });
+    if (view === "projects") setInitial({ view, projects: preload<Project[]>("projects") });
+    if (view === "earnings") setInitial({
+      view, earnings: preload<EarningsEntry[]>("earnings"), recurring: preload<{ monthlyCents: number }>("earnings/recurring"),
+    });
+    const out = () => {
+      active = false;
+      setInitial(undefined);
+      setAuthed(false);
+    };
+    session.then(() => {
+      if (active) setAuthed(true);
+    }).catch(() => {
+      if (active) out();
+    });
     window.addEventListener("admin:logout", out);
-    return () => window.removeEventListener("admin:logout", out);
+    return () => {
+      active = false;
+      window.removeEventListener("admin:logout", out);
+    };
   }, []);
 
   if (authed === false) return <Login onDone={() => setAuthed(true)} />;
-  return <Shell ready={authed === true} />;
+  return <Shell ready={authed === true} initial={initial} clearInitial={clearInitial} />;
 }
 
 function Login({ onDone }: { onDone: () => void }) {
@@ -122,7 +155,7 @@ function viewFromHash(): View {
   return NAV.find((item) => item.id === window.location.hash.slice(1))?.id ?? "overview";
 }
 
-function Shell({ ready }: { ready: boolean }) {
+function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: InitialData; clearInitial: () => void }) {
   const [view, setView] = useState<View | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [unread, setUnread] = useState(0);
@@ -170,9 +203,13 @@ function Shell({ ready }: { ready: boolean }) {
       setView((current) => h === "settings" && current ? current : viewFromHash());
     };
     fromHash();
-    window.addEventListener("hashchange", fromHash);
-    return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+    const navigateFromHash = () => {
+      if (location.hash !== "#settings") clearInitial();
+      fromHash();
+    };
+    window.addEventListener("hashchange", navigateFromHash);
+    return () => window.removeEventListener("hashchange", navigateFromHash);
+  }, [clearInitial]);
 
   useEffect(() => {
     if (!ready) return;
@@ -190,6 +227,7 @@ function Shell({ ready }: { ready: boolean }) {
   }, [view]);
 
   const go = (v: View) => {
+    if (v !== view) clearInitial();
     setView(v);
     setNavOpen(false);
     history.replaceState(null, "", `#${v}`);
@@ -265,13 +303,13 @@ function Shell({ ready }: { ready: boolean }) {
         <div className={`adm-page${widePage ? " adm-project-page-wrap" : ""}`}>
           {!ready && <span className="adm-boot-label" role="status">Loading workspace…</span>}
           {ready && <>
-            {view === "overview" && <OverviewView ctx={ctx} />}
+            {view === "overview" && <OverviewView ctx={ctx} initial={initial?.view === "overview" ? initial.overview : undefined} />}
             {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
             {view === "meetings" && <MeetingsView />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
-            {view === "projects" && <ProjectsView />}
-            {view === "earnings" && <EarningsView />}
+            {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
+            {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
             {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
           </>}
         </div>
