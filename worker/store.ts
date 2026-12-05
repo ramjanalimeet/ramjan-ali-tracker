@@ -571,6 +571,18 @@ export class AdminStore extends DurableObject<Env> {
       });
     }
 
+    if (res === "settings" && id === "test-cal" && m === "POST") {
+      const eventTypeId = this.setting("cal_event_type_id");
+      if (!this.setting("cal_api_key") || !eventTypeId) return err("Save your Cal.com API key and numeric event type ID first", 400);
+      const today = dhakaDay();
+      try {
+        await this.calRequest(`/slots?eventTypeId=${eventTypeId}&start=${today}&end=${today}&timeZone=Asia%2FDhaka`, "GET", undefined, "2024-09-04");
+        return json({ connected: true, webhookConnected: Boolean(this.setting("cal_webhook_received")) });
+      } catch {
+        return err("Cal.com could not verify the API key and event type ID. Check both in Cal.com.", 502);
+      }
+    }
+
     if (res === "settings" && id === "test-lead-notification" && m === "POST") {
       const { email, account } = this.leadNotificationSettings();
       const sender = this.emailAccounts().find((a) => a.id === account && a.status === "ok");
@@ -1722,7 +1734,7 @@ export class AdminStore extends DurableObject<Env> {
       timezone: this.setting("timezone") || "Asia/Dhaka",
       anthropicKeySet: !!this.setting("anthropic_key"),
       calSecretSet: !!this.setting("cal_secret"),
-      calConnected: Boolean(this.setting("cal_webhook_received") || this.one("SELECT 1 FROM bookings LIMIT 1")),
+      calConnected: Boolean(this.setting("cal_webhook_received")),
       calApiKeySet: !!this.setting("cal_api_key"),
       calEventTypeId: this.setting("cal_event_type_id") || "",
       passwordFromEnv: !!this.env.ADMIN_PASSWORD,
