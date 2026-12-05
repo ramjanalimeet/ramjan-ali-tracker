@@ -43,7 +43,12 @@ export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
   const term = query.trim().toLowerCase();
   const visible = projects.filter((project) => (filter === "All" || project.status === filter) &&
     (!term || [project.title, project.client, ...project.fields.map((field) => field.value)]
-      .some((value) => value.toLowerCase().includes(term))));
+      .some((value) => value.toLowerCase().includes(term))))
+    .sort((a, b) => {
+      if (!a.startDate) return b.startDate ? 1 : 0;
+      if (!b.startDate) return -1;
+      return b.startDate.localeCompare(a.startDate);
+    });
   const active = projects.filter((project) => project.status === "Active");
   const pending = projects.filter((project) => project.status === "Pending");
   const opportunity = pending.reduce((total, project) => total + project.valueCents, 0);
