@@ -3300,3 +3300,14 @@ html:has(.adm-modal[open]) {
     transition: none !important;
   }
 }
+
+@media (min-width: 1051px) {
+  .adm-project-summary-six {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 521px) and (max-width: 1050px) {
+  .adm-project-summary-six {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
