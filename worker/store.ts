@@ -365,6 +365,12 @@ export class AdminStore extends DurableObject<Env> {
         );
         return json(records.map((row) => ({ ...JSON.parse(row.content), id: row.id, revision: row.revision })));
       }
+      if (m === "DELETE" && action) {
+        const b = await this.body<{ revision?: number }>(req);
+        if (!Number.isSafeInteger(b.revision) || Number(b.revision) < 1) return err("Reload this entry before deleting", 400);
+        const removed = this.sql.exec("DELETE FROM workspace_records WHERE kind=? AND id=? AND revision=?", kind, action, b.revision!).rowsWritten;
+        return removed ? json({ ok: true }) : err("This entry changed. Reload it before deleting.", 409);
+      }
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
     }
 
