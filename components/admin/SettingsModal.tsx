@@ -404,7 +404,7 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
         <Status value={calCheck === "checking" ? "checking" : calCheck} />
       </div>
       {calError && <p className="adm-error" role="alert">{calError}</p>}
-      <p className="adm-hint">Connect an API key and event type to book clients here and import all Cal.com meetings. Cal.com sends attendee confirmation when it is enabled for that event type.</p>
+      <p className="adm-hint">Use a Cal.com API key beginning with cal_ and a numeric event type ID. The webhook URL below is for Cal.com to call your website; it is not an API key. Cal.com sends attendee confirmation when enabled for that event type.</p>
       <form className="adm-stack" onSubmit={async (e) => {
         e.preventDefault();
         try {
@@ -419,7 +419,7 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
       }}>
         <div className="adm-meeting-setup">
           <label>Cal.com API key<input type="password" autoComplete="off" placeholder={s.calApiKeySet ? "API key saved" : "cal_live_…"} value={calApiKey} onChange={(e) => setCalApiKey(e.target.value)} /></label>
-          <label>Event type ID<input inputMode="numeric" placeholder="Event type ID" value={calEventTypeId} onChange={(e) => setCalEventTypeId(e.target.value)} /></label>
+          <label>Event type ID<input inputMode="numeric" pattern="[0-9]*" placeholder="Numeric ID" value={calEventTypeId} onChange={(e) => setCalEventTypeId(e.target.value)} /></label>
           <button className="adm-btn primary" type="submit">Save Cal.com connection</button>
         </div>
       </form>
@@ -461,7 +461,9 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
           <h3>Website forms</h3>
           <p>Any form that posts to this address lands in your Inbox, and the person is added to Contacts.</p>
         </div>
+        <Status value={s.leadNotifyEmail && s.leadNotifySender ? "connected" : "not_connected"} />
       </div>
+      <p className="adm-hint">{s.leadNotifyEmail && s.leadNotifySender ? "Form notification sender and recipient are configured." : "Connect a sending account and save a notification recipient to complete form notifications."}</p>
       <form className="adm-stack" onSubmit={async (e) => {
         e.preventDefault();
         setSavingNotify(true);

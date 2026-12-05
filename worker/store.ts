@@ -1769,12 +1769,14 @@ export class AdminStore extends DurableObject<Env> {
     if (typeof b.unsubscribeLine === "string") this.setSetting("unsubscribe_line", b.unsubscribeLine);
     if (b.anthropicKey) this.setSetting("anthropic_key", b.anthropicKey.trim());
     if (b.calSecret) this.setSetting("cal_secret", b.calSecret.trim());
-    if (b.calApiKey) this.setSetting("cal_api_key", b.calApiKey.trim());
+    const calKey = b.calApiKey?.trim();
+    if (calKey && !/^cal_[A-Za-z0-9_-]{10,}$/.test(calKey)) throw new Error("Enter a Cal.com API key, not the webhook URL");
     if (typeof b.calEventTypeId === "string") {
       const id = b.calEventTypeId.trim();
       if (id && (!/^\d+$/.test(id) || Number(id) < 1)) throw new Error("Enter a valid Cal.com event type ID");
       this.setSetting("cal_event_type_id", id);
     }
+    if (calKey) this.setSetting("cal_api_key", calKey);
     if (b.newPassword) {
       if (b.newPassword.length < 8) throw new Error("Use at least 8 characters for the password");
       this.setSetting("password_hash", await hashPassword(b.newPassword));
