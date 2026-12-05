@@ -81,6 +81,7 @@ export interface Overview {
     activeProjects: number; pendingProjects: number; totalProjects: number;
     monthlyRecurringCents: number; currentMonthCents: number; priorMonthCents: number; totalEarningsCents: number;
     months: { month: string; amountCents: number }[];
+    periods: { month: string; incomeCents: number; meetings: number; clients: number; inbounds: number; sponsorships: number; published: number }[];
     recentProjects: { id: string; title: string; client: string; status: string }[];
     contentIdeas: number; contentWorking: number; contentPublished: number; sponsors: number; upcomingMeetings: number;
   };

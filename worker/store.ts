@@ -854,11 +854,38 @@ export class AdminStore extends DurableObject<Env> {
     });
     const recentProjects = this.q<{ id: string; title: string; client: string; status: string }>(`SELECT p.id,json_extract(p.content,'$.title') AS title,json_extract(p.content,'$.client') AS client,json_extract(p.content,'$.status') AS status
       FROM projects p WHERE NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id) ORDER BY p.updated_at DESC LIMIT 4`);
+    const periodTotals = new Map<string, { incomeCents: number; meetings: number; clients: number; inbounds: number; sponsorships: number; published: number }>();
+    const period = (month: string) => {
+      if (!periodTotals.has(month)) periodTotals.set(month, { incomeCents: 0, meetings: 0, clients: 0, inbounds: 0, sponsorships: 0, published: 0 });
+      return periodTotals.get(month)!;
+    };
+    for (const payment of paymentRows) if (payment.paidOn) period(payment.paidOn.slice(0, 7)).incomeCents += payment.amountCents;
+    for (const row of this.q<{ date: string; received: number }>("SELECT json_extract(content,'$.date') AS date,json_extract(content,'$.received') AS received FROM workspace_records WHERE kind='sponsorship'")) {
+      if (row.date) { const bucket = period(row.date.slice(0, 7)); bucket.sponsorships++; bucket.incomeCents += Number(row.received ?? 0); }
+    }
+    for (const row of this.q<{ date: string; status: string }>("SELECT json_extract(content,'$.date') AS date,json_extract(content,'$.status') AS status FROM workspace_records WHERE kind='youtube-content'")) {
+      if (row.date && row.status === 'Published') period(row.date.slice(0, 7)).published++;
+    }
+    for (const row of this.q<{ month: string; count: number }>("SELECT strftime('%Y-%m',start_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM bookings WHERE status!='cancelled' GROUP BY month")) {
+      if (row.month) period(row.month).meetings += row.count;
+    }
+    for (const row of this.q<{ month: string; count: number }>("SELECT strftime('%Y-%m',created_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM messages WHERE direction='in' AND channel='form' GROUP BY month")) {
+      if (row.month) period(row.month).inbounds += row.count;
+    }
+    const firstMonthByClient = new Map<string, string>();
+    for (const project of this.q<{ date: string; client: string }>("SELECT json_extract(content,'$.startDate') AS date,json_extract(content,'$.client') AS client FROM projects WHERE id NOT IN (SELECT project_id FROM archived_projects)")) {
+      if (!project.date || !project.client?.trim()) continue;
+      const month = project.date.slice(0, 7);
+      const client = project.client.trim().toLocaleLowerCase();
+      if (!firstMonthByClient.has(client) || firstMonthByClient.get(client)! > month) firstMonthByClient.set(client, month);
+    }
+    for (const month of firstMonthByClient.values()) period(month).clients++;
     return {
       growth: {
         activeProjects, pendingProjects, totalProjects: n("SELECT COUNT(*) n FROM projects p WHERE NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)"),
         monthlyRecurringCents, currentMonthCents: revenue(currentMonth), priorMonthCents: revenue(priorMonth),
         totalEarningsCents: paymentRows.reduce((sum, payment) => sum + payment.amountCents, 0), months, recentProjects,
+        periods: [...periodTotals].map(([month, values]) => ({ month, ...values })),
         contentIdeas: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status') IN ('Idea','Ideas')"),
         contentWorking: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status')='Working'"),
         contentPublished: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status')='Published'"),
