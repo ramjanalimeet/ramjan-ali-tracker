@@ -1,3 +1,4 @@
+import { TASK_CATEGORIES, saturdayOf, shiftDay, type TaskInput, type WeekTask, type WeekMeeting } from "../lib/tasks";
 import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
 import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
 import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
@@ -107,6 +108,10 @@ CREATE TABLE IF NOT EXISTS blog_entries (
   slug TEXT PRIMARY KEY, title TEXT NOT NULL, excerpt TEXT NOT NULL, body TEXT NOT NULL,
   status TEXT NOT NULL, publish_at INTEGER, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS editorial_blog_imports (slug TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS weekly_tasks (
+  id TEXT PRIMARY KEY, day TEXT NOT NULL, category TEXT NOT NULL, title TEXT NOT NULL,
+  done INTEGER NOT NULL, time TEXT NOT NULL, revision INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS weekly_tasks_day ON weekly_tasks(day);
 CREATE TABLE IF NOT EXISTS projects (
   id TEXT PRIMARY KEY, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS workspace_records (
@@ -130,6 +135,13 @@ CREATE TABLE IF NOT EXISTS lead_notifications (
   subject TEXT NOT NULL, body TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, due_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS activity (id INTEGER PRIMARY KEY AUTOINCREMENT, level TEXT, text TEXT, created_at INTEGER);
 `;
+
+const MEETING_ROWS = `WITH replacements AS (
+  SELECT id,CASE WHEN json_valid(raw) THEN json_extract(raw,'$.payload.rescheduleUid') END AS uid FROM bookings
+), meetings AS (
+  SELECT id,title,start_at,end_at,name,email,status,notes,meeting_url FROM bookings b
+  WHERE NOT EXISTS (SELECT 1 FROM replacements r WHERE r.uid=b.uid AND r.id<>b.id)
+)`;
 
 export class AdminStore extends DurableObject<Env> {
   private sql: SqlStorage;
@@ -350,6 +362,8 @@ export class AdminStore extends DurableObject<Env> {
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
     }
 
+    if (res === "tasks") return this.weeklyTasks(req, url, id);
+
     if (res === "projects") {
       if (id && action === "payments") {
         if (m === "GET") return this.projectTotals(id);
@@ -492,20 +506,14 @@ export class AdminStore extends DurableObject<Env> {
       start.setUTCMonth(start.getUTCMonth() + 1);
       const to = start.getTime() - 6 * 3600_000;
       const timestamp = now();
-      const rows = `WITH replacements AS (
-        SELECT id,CASE WHEN json_valid(raw) THEN json_extract(raw,'$.payload.rescheduleUid') END AS uid FROM bookings
-      ), meetings AS (
-        SELECT id,title,start_at,end_at,name,email,status,notes,meeting_url FROM bookings b
-        WHERE NOT EXISTS (SELECT 1 FROM replacements r WHERE r.uid=b.uid AND r.id<>b.id)
-      )`;
       return json({
-        counts: this.one(`${rows} SELECT
+        counts: this.one(`${MEETING_ROWS} SELECT
           COUNT(CASE WHEN status!='cancelled' AND start_at>=? THEN 1 END) AS upcoming,
           COUNT(CASE WHEN status!='cancelled' AND start_at>=? AND start_at<? THEN 1 END) AS month,
           COUNT(CASE WHEN status!='cancelled' AND start_at<? THEN 1 END) AS past,
           COUNT(CASE WHEN status='cancelled' THEN 1 END) AS cancelled FROM meetings`, timestamp, from, to, timestamp),
-        upcoming: this.q(`${rows} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
-        recent: this.q(`${rows} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
+        upcoming: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
+        recent: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
       });
     }
 
@@ -559,6 +567,51 @@ export class AdminStore extends DurableObject<Env> {
     return err("Not found", 404);
   }
 
+  private async weeklyTasks(req: Request, url: URL, id?: string) {
+    if (req.method === "GET" && !id) {
+      const day = url.searchParams.get("week");
+      if (!this.projectDate(day) || saturdayOf(day) !== day) return err("Choose a Saturday", 400);
+      const end = shiftDay(day, 7);
+      const from = Date.parse(day + "T00:00:00+06:00");
+      const to = Date.parse(end + "T00:00:00+06:00");
+      const tasks = this.q<Omit<WeekTask, "done"> & { done: number }>(
+        "SELECT * FROM weekly_tasks WHERE day>=? AND day<? ORDER BY day,time,rowid", day, end,
+      ).map((task) => ({ ...task, done: Boolean(task.done) }));
+      const meetings = this.q<WeekMeeting>(`${MEETING_ROWS}
+        SELECT id,title,start_at,name,meeting_url FROM meetings
+        WHERE status!='cancelled' AND start_at>=? AND start_at<? ORDER BY start_at,id`, from, to);
+      return json({ tasks, meetings });
+    }
+
+    if (req.method !== "POST" && req.method !== "DELETE") return err("Method not allowed", 405);
+    const input = await this.body<Partial<TaskInput> & { revision?: number }>(req);
+    const revision = input?.revision;
+    if (id && (!Number.isSafeInteger(revision) || Number(revision) < 1)) return err("Reload the task before editing", 400);
+    if (req.method === "DELETE") {
+      if (!id) return err("Choose a task", 400);
+      const deleted = this.sql.exec("DELETE FROM weekly_tasks WHERE id=? AND revision=?", id, revision!).rowsWritten;
+      return deleted ? json({ ok: true }) : err("This task changed. Reopen the week and try again.", 409);
+    }
+    if (!input || !this.projectDate(input.day) || !TASK_CATEGORIES.some((item) => item === input.category)
+      || typeof input.title !== "string" || !input.title.trim() || input.title.length > 160
+      || typeof input.done !== "boolean" || typeof input.time !== "string"
+      || (input.time !== "" && (input.category !== "Meetings" || !/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(input.time)))) {
+      return err("Check the task title, date and time", 400);
+    }
+    const task = {
+      id: id ?? uid(), title: input.title.trim(), day: input.day, category: input.category,
+      done: input.done, time: input.time, revision: id ? revision! + 1 : 1,
+    };
+    const values = [task.day, task.category!, task.title, Number(task.done), task.time] as const;
+    if (!id) {
+      this.sql.exec("INSERT INTO weekly_tasks (day,category,title,done,time,id,revision) VALUES(?,?,?,?,?,?,1)", ...values, task.id);
+      return json(task, 201);
+    }
+    const changed = this.sql.exec("UPDATE weekly_tasks SET day=?,category=?,title=?,done=?,time=?,revision=revision+1 WHERE id=? AND revision=?",
+      ...values, id, revision!).rowsWritten;
+    return changed ? json(task) : err("This task changed. Reopen the week and try again.", 409);
+  }
+
   private async saveWorkspaceRecord(req: Request, kind: WorkspacePage, id?: string) {
     const b = await this.body<Partial<WorkspaceEntry> & { revision?: number; markPaid?: boolean }>(req);
     const text = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
@@ -587,6 +640,7 @@ export class AdminStore extends DurableObject<Env> {
         return err("Enter a positive amount and, for payments, a valid payment date", 400);
       }
       record.amount = b.amount;
+      if (kind === "money-owed" && destination === kind && b.status === "Repaid") record.status = "Repaid";
     }
     const data = JSON.stringify(record);
     if (!id) {

@@ -107,4 +107,4 @@ export interface Settings {
   unsubscribeLine: string;
 }
 
-export type View = "overview" | "inbox" | "blogs" | "contacts" | "projects" | "earnings" | "meetings" | import("@/lib/workspace-records").WorkspacePage;
+export type View = "task" | "loans" | "overview" | "inbox" | "blogs" | "contacts" | "projects" | "earnings" | "meetings" | import("@/lib/workspace-records").WorkspacePage;

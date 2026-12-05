@@ -8,8 +8,8 @@ import { api, Empty, Field, Icon, Modal } from "./ui";
 const INFO = {
   "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New content", icon: "book" },
   sponsorship: { title: "Sponsorship", name: "Sponsor or brand", date: "Deal date", create: "Add sponsorship", icon: "form" },
-  "money-paid": { title: "Money paid", name: "Paid to", date: "Payment date", create: "Record payment", icon: "form" },
-  "money-owed": { title: "Money owed", name: "Payable to", date: "Due date", create: "Add payable", icon: "clock" },
+  "money-paid": { title: "Money I lent", name: "Borrower", date: "Date lent", create: "Add money lent", icon: "form" },
+  "money-owed": { title: "My loans", name: "Lender", date: "Due date", create: "Add my loan", icon: "clock" },
 } as const;
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -49,7 +49,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
     if (row.date.slice(0, 7) === today.slice(0, 7)) sums.current++;
     if (row.date.slice(0, 7) === previous.toISOString().slice(0, 7)) sums.previous++;
     sums.paid += row.received;
-    sums.amount += row.amount;
+    if (row.status !== "Repaid") sums.amount += row.amount;
     return sums;
   }, { current: 0, previous: 0, paid: 0, amount: 0 });
   const cards = [
@@ -59,21 +59,21 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
     { label: "Earnings received", value: totals && money(totals.paid), icon: "sparkle" },
   ];
 
-  function saved(record: WorkspaceRecord, moved: boolean) {
+  function saved(record: WorkspaceRecord) {
     setRecords((current) => {
       const others = (current ?? []).filter((item) => item.id !== record.id);
-      return moved ? others : [record, ...others];
+      return [record, ...others];
     });
-    if (!moved && status && status !== record.status) setStatus("");
-    if (!moved) setQuery("");
+    if (status && status !== record.status) setStatus("");
+    setQuery("");
     setEditor(null);
   }
 
   return (
     <div className="adm-stack adm-project-page">
       <header className="adm-head">
-        <div><h1>{info.title}</h1>
-          {!hasStatus && totals && <p>{page === "money-paid" ? "Total paid" : "Total owed"} · {money(totals.amount)}</p>}
+        <div>{hasStatus ? <h1>{info.title}</h1> : <h2>{info.title}</h2>}
+          {!hasStatus && totals && <p>{page === "money-paid" ? "Total lent" : "Outstanding"} · {money(totals.amount)}</p>}
         </div>
         <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}>{info.create}</button>
       </header>
@@ -110,6 +110,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                 <th scope="col">{info.date}</th>
                 {!isContent && <th scope="col">{isSponsor ? "Deal value" : "Amount"}</th>}
                 {isSponsor && <th scope="col">Received</th>}
+                {page === "money-owed" && <th scope="col">Status</th>}
                 {!isSponsor && <th scope="col">Notes</th>}
               </tr></thead>
               <tbody>{visible.map((record) => <tr key={record.id}>
@@ -121,6 +122,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                 <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
                 {!isContent && <td>{money(record.amount)}</td>}
                 {isSponsor && <td>{money(record.received)}</td>}
+                {page === "money-owed" && <td>{record.status || "Outstanding"}</td>}
                 {!isSponsor && <td className="adm-workspace-note">{record.notes || "—"}</td>}
               </tr>)}</tbody>
             </table>
@@ -135,13 +137,13 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
 function RecordEditor({ page, record, save, close }: {
   page: WorkspacePage;
   record?: WorkspaceRecord;
-  save: (record: WorkspaceRecord, moved: boolean) => void;
+  save: (record: WorkspaceRecord) => void;
   close: () => void;
 }) {
   const info = INFO[page];
   const isContent = page === "youtube-content";
   const isSponsor = page === "sponsorship";
-  const [markPaid, setMarkPaid] = useState(false);
+  const [markPaid, setMarkPaid] = useState(record?.status === "Repaid");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = dhakaDay();
@@ -157,12 +159,12 @@ function RecordEditor({ page, record, save, close }: {
     try {
       const saved = await api<WorkspaceRecord>(record ? `workspace/${page}/${record.id}` : `workspace/${page}`, {
         body: {
-          title: get("title"), notes: get("notes"), date: get("date"), status: get("status"),
+          title: get("title"), notes: get("notes"), date: get("date"), status: page === "money-owed" && markPaid ? "Repaid" : get("status"),
           format: get("format"), link: get("link"), amount: cents("amount"), received: cents("received"),
-          revision: record?.revision, markPaid,
+          revision: record?.revision,
         },
       });
-      save(saved, markPaid);
+      save(saved);
     } catch (e) {
       setError((e as Error).message);
     } finally { setBusy(false); }
@@ -188,18 +190,18 @@ function RecordEditor({ page, record, save, close }: {
         {isSponsor && <Field label="Received (USD)"><input name="received" type="number" min={0} max={1000000000}
           step=".01" defaultValue={(record?.received ?? 0) / 100} /></Field>}
         {record && page === "money-owed" && <label className="adm-workspace-check">
-          <input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} /> Move to Money paid
+          <input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} /> Loan repaid
         </label>}
-        <Field label={markPaid ? "Payment date" : info.date}>
-          <input key={String(markPaid)} name="date" type="date" required={isSponsor || page === "money-paid" || markPaid}
-            max={page === "money-paid" || markPaid ? today : undefined}
-            defaultValue={markPaid ? today : record?.date ?? (isSponsor || page === "money-paid" ? today : "")} />
+        <Field label={info.date}>
+          <input name="date" type="date" required={isSponsor || page === "money-paid"}
+            max={page === "money-paid" ? today : undefined}
+            defaultValue={record?.date ?? (isSponsor || page === "money-paid" ? today : "")} />
         </Field>
         {isContent && <Field label="YouTube link"><input name="link" type="url" maxLength={500} defaultValue={record?.link} /></Field>}
         <Field label="Notes"><textarea name="notes" aria-label="Notes" rows={4} maxLength={12000}
           placeholder={isContent ? "Hook, outline or production notes" : isSponsor ? "Deliverables or payment terms" : "Reason or reference"} defaultValue={record?.notes} /></Field>
         {error && <p className="adm-error" role="alert">{error}</p>}
-        <button type="submit" className="adm-btn primary self-start" disabled={busy}>{busy ? "Saving…" : markPaid ? "Record as paid" : "Save entry"}</button>
+        <button type="submit" className="adm-btn primary self-start" disabled={busy}>{busy ? "Saving…" : "Save entry"}</button>
       </form>
     </Modal>
   );

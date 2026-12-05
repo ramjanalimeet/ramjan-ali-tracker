@@ -109,7 +109,7 @@ export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
                 <table>
                   <thead><tr>
                     <th scope="col">Project</th><th scope="col">Client</th><th scope="col">Status</th>
-                    <th scope="col">Type</th><th scope="col">Start date</th><th scope="col">End date</th><th scope="col">Value</th><th scope="col">Received</th>
+                    <th scope="col">Type</th><th scope="col">Start date</th><th scope="col">End date</th><th scope="col">Monthly Recurring</th><th scope="col">Received</th>
                   </tr></thead>
                   <tbody>
                     {visible.map((project) => <tr key={project.id} onClick={() => setEditing(project)}>
