@@ -839,7 +839,32 @@ export class AdminStore extends DurableObject<Env> {
   private overview() {
     const n = (sql: string, ...a: SqlStorageValue[]) => Number(this.one<{ n: number }>(sql, ...a)?.n ?? 0);
     const today = startOfDay();
+    const activeProjects = n("SELECT COUNT(*) n FROM projects p WHERE json_extract(p.content,'$.status')='Active' AND NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)");
+    const pendingProjects = n("SELECT COUNT(*) n FROM projects p WHERE json_extract(p.content,'$.status')='Pending' AND NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)");
+    const monthlyRecurringCents = n("SELECT COALESCE(SUM(json_extract(p.content,'$.valueCents')),0) n FROM projects p WHERE json_extract(p.content,'$.status')='Active' AND json_extract(p.content,'$.projectType')='Monthly' AND NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)");
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const priorMonth = new Date(Date.UTC(Number(currentMonth.slice(0, 4)), Number(currentMonth.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7);
+    const paymentRows = this.q<{ paidOn: string | null; amountCents: number }>(`SELECT paid_on AS paidOn,amount_cents AS amountCents FROM project_payments
+      UNION ALL SELECT NULL,json_extract(content,'$.receivedCents') FROM projects WHERE json_extract(content,'$.receivedCents')>0`);
+    const revenue = (month: string) => paymentRows.reduce((sum, payment) => sum + (payment.paidOn?.slice(0, 7) === month ? payment.amountCents : 0), 0);
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(Date.UTC(Number(currentMonth.slice(0, 4)), Number(currentMonth.slice(5, 7)) - 6 + index, 1));
+      const month = date.toISOString().slice(0, 7);
+      return { month, amountCents: revenue(month) };
+    });
+    const recentProjects = this.q<{ id: string; title: string; client: string; status: string }>(`SELECT p.id,json_extract(p.content,'$.title') AS title,json_extract(p.content,'$.client') AS client,json_extract(p.content,'$.status') AS status
+      FROM projects p WHERE NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id) ORDER BY p.updated_at DESC LIMIT 4`);
     return {
+      growth: {
+        activeProjects, pendingProjects, totalProjects: n("SELECT COUNT(*) n FROM projects p WHERE NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)"),
+        monthlyRecurringCents, currentMonthCents: revenue(currentMonth), priorMonthCents: revenue(priorMonth),
+        totalEarningsCents: paymentRows.reduce((sum, payment) => sum + payment.amountCents, 0), months, recentProjects,
+        contentIdeas: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status') IN ('Idea','Ideas')"),
+        contentWorking: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status')='Working'"),
+        contentPublished: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='youtube-content' AND json_extract(content,'$.status')='Published'"),
+        sponsors: n("SELECT COUNT(*) n FROM workspace_records WHERE kind='sponsorship'"),
+        upcomingMeetings: n("SELECT COUNT(*) n FROM bookings WHERE start_at>=? AND status!='cancelled'", now()),
+      },
       unread: this.unreadInboxCount(),
       sentToday: n("SELECT COUNT(*) n FROM messages WHERE direction='out' AND channel='email' AND created_at>=?", today),
       sentWeek: n("SELECT COUNT(*) n FROM messages WHERE direction='out' AND channel='email' AND created_at>=?", now() - 7 * DAY),

@@ -77,6 +77,13 @@ export interface Booking {
 }
 
 export interface Overview {
+  growth: {
+    activeProjects: number; pendingProjects: number; totalProjects: number;
+    monthlyRecurringCents: number; currentMonthCents: number; priorMonthCents: number; totalEarningsCents: number;
+    months: { month: string; amountCents: number }[];
+    recentProjects: { id: string; title: string; client: string; status: string }[];
+    contentIdeas: number; contentWorking: number; contentPublished: number; sponsors: number; upcomingMeetings: number;
+  };
   unread: number;
   sentToday: number;
   sentWeek: number;

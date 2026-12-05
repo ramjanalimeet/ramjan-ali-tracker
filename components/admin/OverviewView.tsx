@@ -3,112 +3,58 @@
 import { useEffect, useState } from "react";
 import type { AppCtx } from "./AdminApp";
 import type { Overview } from "./types";
-import { api, Brand, Empty, fmtDateTime, Icon, timeAgo } from "./ui";
+import { api, Icon } from "./ui";
+
+const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
+const monthLabel = (month: string) => new Date(`${month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 
 export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<Overview> }) {
-  const [o, setO] = useState<Overview | null>(null);
+  const [overview, setOverview] = useState<Overview | null>(null);
   useEffect(() => {
     let active = true;
-    (initial ?? api<Overview>("overview")).then((data) => {
-      if (active) setO(data);
-    }).catch((error: Error) => {
-      if (active) ctx.toast(error.message, "error");
-    });
+    (initial ?? api<Overview>("overview")).then((data) => { if (active) setOverview(data); })
+      .catch((error: Error) => { if (active) ctx.toast(error.message, "error"); });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  if (!overview) return <div className="adm-skel tall" />;
 
-  if (!o) return <div className="adm-skel tall" />;
+  const g = overview.growth;
+  const max = Math.max(1, ...g.months.map((m) => m.amountCents));
+  const currentMonthName = new Date(`${g.months[5].month}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const trend = g.priorMonthCents ? Math.round(((g.currentMonthCents - g.priorMonthCents) / g.priorMonthCents) * 100) : null;
 
-  const setupDone = o.accounts.some((a) => a.kind === "email");
-
-  return (
-    <div className="adm-overview">
-      {!setupDone && (
-        <div className="adm-callout">
-          <Icon name="sparkle" />
-          <div>
-            <b>Finish setting up your workspace</b>
-            <p>Connect your sending inboxes and link Cal.com to see bookings here.</p>
-          </div>
-          <button className="adm-btn primary" onClick={() => ctx.openSettings("email")}>
-            Open settings
-          </button>
-        </div>
-      )}
-
-      <div className="adm-overview-stats">
-        <Stat icon="inbox" label="Unread messages" value={o.unread} sub={o.unread ? "Needs your attention" : "You're all caught up"} tone="lime" onClick={() => ctx.go("inbox")} />
-        <Stat icon="mail" label="Replies this week" value={o.repliesWeek} sub="Client conversations" tone="violet" />
-        <Stat icon="sparkle" label="New leads" value={o.leadsWeek} sub="Forms & bookings · 7 days" tone="blue" />
-        <Stat icon="users" label="Contacts" value={o.contacts} sub={`${o.sentToday} email${o.sentToday === 1 ? "" : "s"} sent today`} tone="dark" onClick={() => ctx.go("contacts")} />
-      </div>
-
-      <div className="adm-overview-grid">
-        <section className="adm-card adm-overview-inbox">
-          <div className="adm-card-head">
-            <div><span className="adm-section-kicker">Conversations</span><h2>Latest in inbox</h2></div>
-            <button className="adm-link" onClick={() => ctx.go("inbox")}>View all</button>
-          </div>
-          {o.recentInbox.length ? (
-            <ul className="adm-overview-message-list">
-              {o.recentInbox.map((m) => (
-                <li key={m.id} className={m.read ? "" : "unread"} onClick={() => ctx.go("inbox")}>
-                  <Brand platform={m.channel} size={34} />
-                  <div>
-                    <div><b>{m.from_name || m.from_addr}</b><time>{timeAgo(m.created_at)}</time></div>
-                    <span>{m.subject || m.body.slice(0, 90)}</span>
-                  </div>
-                  <Icon name="chevron" size={15} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty icon="inbox" title="Inbox zero">
-              Replies, form submissions and bookings land here.
-            </Empty>
-          )}
-        </section>
-
-        <div className="adm-overview-side">
-          <section className="adm-card adm-overview-calls">
-            <div className="adm-card-head"><div><span className="adm-section-kicker">Schedule</span><h2>Upcoming calls</h2></div></div>
-            {o.upcomingBookings.length ? (
-            <ul className="adm-list">
-              {o.upcomingBookings.map((b) => (
-                <li key={b.id}>
-                  <Brand platform="booking" size={28} />
-                  <div>
-                    <b>{b.name || b.email}</b>
-                    <span>{b.title} · {fmtDateTime(b.start_at)}</span>
-                  </div>
-                  {b.meeting_url && <a className="adm-btn sm" href={b.meeting_url} target="_blank" rel="noopener">Join</a>}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty icon="calendar" title="No upcoming calls">
-              New bookings will appear here automatically.
-            </Empty>
-          )}
-          </section>
-
-          {o.activity.length > 0 && <section className="adm-card adm-overview-activity">
-            <div className="adm-card-head"><div><span className="adm-section-kicker">Live updates</span><h2>Recent activity</h2></div></div>
-            <div className="adm-overview-log">{o.activity.slice(0, 6).map((a) => <div key={a.id} className={a.level}><i /><div><span>{a.text}</span><time>{timeAgo(a.created_at)}</time></div></div>)}</div>
-          </section>}
-        </div>
-      </div>
+  return <div className="adm-overview adm-growth">
+    <div className="adm-growth-heading"><div><span className="adm-section-kicker">Your workspace at a glance</span><h1>Overview</h1><p>Projects, revenue, content and opportunities in one place.</p></div><span className="adm-growth-period">{currentMonthName}</span></div>
+    <div className="adm-growth-stats">
+      <Metric icon="checklist" label="Earned this month" value={money(g.currentMonthCents)} detail={trend === null ? "No previous month comparison" : `${trend >= 0 ? "+" : ""}${trend}% vs previous month`} onClick={() => ctx.go("earnings")} featured />
+      <Metric icon="sparkle" label="Monthly recurring" value={money(g.monthlyRecurringCents)} detail="Active monthly projects" onClick={() => ctx.go("earnings")} />
+      <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail={`${g.totalProjects} projects in total`} onClick={() => ctx.go("projects")} />
+      <Metric icon="calendar" label="Upcoming meetings" value={String(g.upcomingMeetings)} detail="Scheduled calls" onClick={() => ctx.go("meetings")} />
     </div>
-  );
+    <div className="adm-growth-main">
+      <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Revenue</span><h2>Earnings over time</h2><p>Payments recorded in the last six months</p></div><button className="adm-link" onClick={() => ctx.go("earnings")}>View earnings →</button></div>
+        <div className="adm-growth-bars" role="img" aria-label={`Monthly earnings: ${g.months.map((m) => `${monthLabel(m.month)} ${money(m.amountCents)}`).join(", ")}`}>
+          {g.months.map((m) => <div className="adm-growth-barcol" key={m.month}><span>{m.amountCents ? money(m.amountCents) : ""}</span><div className="adm-growth-track"><i style={{ height: `${m.amountCents ? Math.max(5, m.amountCents / max * 100) : 0}%` }} /></div><small>{monthLabel(m.month)}</small></div>)}
+        </div>
+      </section>
+      <section className="adm-card adm-growth-pipeline"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Pipeline</span><h2>Project health</h2><p>Current work and opportunities</p></div><button className="adm-link" onClick={() => ctx.go("projects")}>Projects →</button></div>
+        <div className="adm-growth-pipeline-row"><span>Active</span><strong>{g.activeProjects}</strong></div><div className="adm-growth-pipeline-row"><span>Pending</span><strong>{g.pendingProjects}</strong></div><div className="adm-growth-pipeline-row"><span>All projects</span><strong>{g.totalProjects}</strong></div>
+        <div className="adm-growth-total"><span>Total earned</span><b>{money(g.totalEarningsCents)}</b></div>
+      </section>
+    </div>
+    <div className="adm-growth-bottom">
+      <section className="adm-card"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Projects</span><h2>Recently updated</h2></div><button className="adm-link" onClick={() => ctx.go("projects")}>View all →</button></div>
+        {g.recentProjects.length ? <div className="adm-growth-projects">{g.recentProjects.map((project) => <button key={project.id} onClick={() => ctx.go("projects")}><span><b>{project.title}</b><small>{project.client || "No client"}</small></span><em>{project.status}</em></button>)}</div> : <p className="adm-growth-empty">No projects yet. Add your first project to track progress here.</p>}
+      </section>
+      <section className="adm-card"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">YouTube</span><h2>Content progress</h2></div><button className="adm-link" onClick={() => ctx.go("youtube-content")}>View content →</button></div>
+        <div className="adm-growth-content"><div><strong>{g.contentIdeas}</strong><span>Ideas</span></div><div><strong>{g.contentWorking}</strong><span>Working</span></div><div><strong>{g.contentPublished}</strong><span>Published</span></div></div>
+        <button className="adm-growth-sponsors" onClick={() => ctx.go("sponsorship")}><span>Sponsorships tracked</span><b>{g.sponsors} →</b></button>
+      </section>
+    </div>
+  </div>;
 }
 
-function Stat({ icon, label, value, sub, tone, onClick }: { icon: string; label: string; value: number; sub?: string; tone: string; onClick?: () => void }) {
-  const Tag = onClick ? "button" : "div";
-  return (
-    <Tag className={`adm-overview-stat ${tone}${onClick ? " clickable" : ""}`} onClick={onClick}>
-      <span className="adm-overview-stat-icon"><Icon name={icon} size={18} /></span>
-      <div><span>{label}</span><b>{value.toLocaleString()}</b><small>{sub}</small></div>
-    </Tag>
-  );
+function Metric({ icon, label, value, detail, onClick, featured = false }: { icon: string; label: string; value: string; detail: string; onClick: () => void; featured?: boolean }) {
+  return <button className={`adm-growth-metric${featured ? " featured" : ""}`} onClick={onClick}><span className="adm-growth-metric-icon"><Icon name={icon} size={18} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b><small>{detail}</small></button>;
 }
