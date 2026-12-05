@@ -22,29 +22,31 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   const isContent = page === "youtube-content";
   const isSponsor = page === "sponsorship";
   const hasStatus = isContent || isSponsor;
-  const stages = isContent ? CONTENT_STAGES : SPONSOR_STAGES;
   const [records, setRecords] = useState<WorkspaceRecord[] | null>(null);
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [editor, setEditor] = useState<WorkspaceRecord | "new" | null>(null);
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("Ideas");
+  const [status, setStatus] = useState(isContent ? "Ideas" : "");
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
   const money = (amount: number) => isSponsor ? usd.format(amount / 100) : `৳${taka.format(amount / 100)}`;
 
   useEffect(() => {
+    setStatus(page === "youtube-content" ? "Ideas" : "");
+    setQuery("");
+    setRecords(null);
     let active = true;
     api<WorkspaceRecord[]>(`workspace/${page}`).then((rows) => {
-      if (active) setRecords(rows);
+      if (active) { setRecords(rows); setError(""); }
     }).catch((e: Error) => { if (active) setError(e.message); });
     return () => { active = false; };
   }, [page, refresh]);
 
   const term = query.trim().toLowerCase();
   const visible = records?.filter((row) => (isContent ? contentStage(row.status) === status : !status || row.status === status)
-    && (!term || [row.title, row.notes, row.status, row.format].some((value) => value.toLowerCase().includes(term))));
+    && (!term || [row.title, row.notes, row.status, row.format].some((value) => String(value ?? "").toLowerCase().includes(term))));
   const today = dhakaDay();
   const previous = new Date(today.slice(0, 7) + "-01T00:00:00Z");
   previous.setUTCMonth(previous.getUTCMonth() - 1);
@@ -111,12 +113,22 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
         </label>
         {visible && <span className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} contents</span>}
       </div>}
+      {isSponsor && <div className="adm-content-filter-row adm-sponsor-filter-row">
+        <div className="adm-chips" role="group" aria-label="Filter sponsorships by stage">
+          {SPONSOR_STAGES.map((stage) => <button type="button" key={stage}
+            className={`adm-chip${status === stage ? " on" : ""}`} aria-pressed={status === stage}
+            onClick={() => setStatus(stage)}>{stage} <span className="adm-sponsor-stage-count">{records?.filter((row) => row.status === stage).length ?? 0}</span></button>)}
+          <button type="button" className={`adm-chip${status === "" ? " on" : ""}`} aria-pressed={status === ""}
+            onClick={() => setStatus("")}>All <span className="adm-sponsor-stage-count">{records?.length ?? 0}</span></button>
+        </div>
+        <label className="adm-project-search"><Icon name="search" size={16} />
+          <input type="search" aria-label="Search sponsorships" placeholder="Search sponsorships" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        {visible && <span className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} sponsorships</span>}
+      </div>}
       <section className="adm-card flush" aria-label={info.title + " records"}>
-        {!isContent && <div className="adm-project-tools">
+        {!hasStatus && <div className="adm-project-tools">
           <div className="adm-workspace-filters">
-            {hasStatus && <select aria-label="Filter by status" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">All stages</option>{stages.map((stage) => <option key={stage}>{stage}</option>)}
-            </select>}
             {visible && <span className="adm-hint" role="status">{visible.length} {visible.length === 1 ? "entry" : "entries"}</span>}
           </div>
           <label className="adm-project-search">
@@ -140,7 +152,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                 {isSponsor && <th scope="col">Received</th>}
                 {page === "money-owed" && <th scope="col">Status</th>}
                 {!isSponsor && <th scope="col">Notes</th>}
-                {isContent && <th scope="col">Actions</th>}
+                {hasStatus && <th scope="col">Actions</th>}
               </tr></thead>
               <tbody>{visible.map((record) => <tr key={record.id}>
                 <th scope="row"><button type="button" onClick={() => setEditor(record)}>
@@ -149,23 +161,24 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                 {hasStatus && <td>{isContent
                   ? <button type="button" className="adm-project-status adm-content-stage" onClick={() => setEditor(record)}
                     aria-label={`Change stage for ${record.title}`}>{contentStage(record.status)}</button>
-                  : <span className="adm-project-status">{record.status}</span>}</td>}
+                  : <button type="button" className="adm-project-status adm-content-stage" onClick={() => setEditor(record)}
+                    aria-label={`Change stage for ${record.title}`}>{record.status}</button>}</td>}
                 {isContent && <td>{record.format}</td>}
                 <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
                 {!isContent && <td>{money(record.amount)}</td>}
                 {isSponsor && <td>{money(record.received)}</td>}
                 {page === "money-owed" && <td>{record.status || "Outstanding"}</td>}
                 {!isSponsor && <td className="adm-workspace-note">{record.notes || "—"}</td>}
-                {isContent && <td className="adm-content-row-actions">
+                {hasStatus && <td className="adm-content-row-actions">
                   <button type="button" className="adm-btn sm" onClick={() => setEditor(record)}>Edit</button>
-                  <button type="button" className="adm-btn sm danger" onClick={() => setDeleting(record)}>Delete</button>
+                  <button type="button" className="adm-btn sm danger" onClick={() => { setDeleteError(""); setDeleting(record); }}>Delete</button>
                 </td>}
               </tr>)}</tbody>
             </table>
           </div> : <Empty icon={info.icon} title={records?.length ? "No matching records" : "No records yet"} />
         ) : <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading records" /></div>}
       </section>
-      {deleting && <Modal title="Delete content?" onClose={() => setDeleting(null)}>
+      {deleting && <Modal title={`Delete ${isSponsor ? "sponsorship" : "content"}?`} onClose={() => setDeleting(null)}>
         <div className="adm-stack">
           <p>Delete “{deleting.title}”?</p>
           {deleteError && <p className="adm-error" role="alert">{deleteError}</p>}

@@ -3466,6 +3466,8 @@ html:has(.adm-modal[open]) {
 
 .adm-content-stage { border: 0; cursor: pointer; }
 .adm-content-stage:hover { text-decoration: underline; }
+.adm-sponsor-filter-row .adm-chips { flex-wrap: wrap; }
+.adm-sponsor-stage-count { margin-inline-start: 3px; opacity: .65; font-variant-numeric: tabular-nums; }
 
 /* Growth overview */
 .adm-growth { max-width: 1200px; gap: 18px; }
