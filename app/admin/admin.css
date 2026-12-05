@@ -3463,3 +3463,6 @@ html:has(.adm-modal[open]) {
 @media (max-width: 600px) {
   .adm-content-filter-row .adm-project-search { margin-inline-start: 0; width: 100%; }
 }
+
+.adm-content-stage { border: 0; cursor: pointer; }
+.adm-content-stage:hover { text-decoration: underline; }
