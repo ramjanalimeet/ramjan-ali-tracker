@@ -25,7 +25,7 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
 ];
 const NAV_GROUPS = [
   { title: "Project Management", items: [
-    { id: "task", label: "Task", icon: "check" },
+    { id: "task", label: "Task", icon: "checklist" },
     { id: "projects", label: "Projects", icon: "folder" },
     { id: "earnings", label: "Earnings", icon: "form" },
   ] },
