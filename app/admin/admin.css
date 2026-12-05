@@ -3533,3 +3533,18 @@ html:has(.adm-modal[open]) {
 .adm-growth-barcol.selected small { color: #263a13; font-weight: 700; }
 @media (max-width: 1000px) { .adm-growth-stats { grid-template-columns: repeat(4, minmax(0,1fr)); } }
 @media (max-width: 760px) { .adm-growth-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } .adm-growth-heading { flex-wrap: wrap; } .adm-growth-filters { justify-content: flex-start; } .adm-growth-chart { overflow-x: auto; } .adm-growth-bars { min-width: 610px; } }
+
+/* Compact overview */
+.adm-growth { max-width: none; }
+.adm-growth-month-nav { display: flex; align-items: center; gap: 7px; border: 1px solid var(--a-line); border-radius: 100px; padding: 4px; background: #fff; white-space: nowrap; }
+.adm-growth-month-nav span { min-width: 110px; text-align: center; font-size: 12px; font-weight: 700; }
+.adm-growth-month-nav button { width: 27px; height: 27px; border: 0; border-radius: 50%; background: #f2f5ec; cursor: pointer; font-size: 15px; }
+.adm-growth-month-nav button:hover { background: #dafa72; }
+.adm-growth-stats { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 7px; }
+.adm-growth-metric { min-height: 100px; padding: 10px; gap: 4px; border-radius: 12px; }
+.adm-growth-metric-icon { width: 25px; height: 25px; border-radius: 7px; }
+.adm-growth-metric-label { font-size: 10px; line-height: 1.2; min-height: 24px; }
+.adm-growth-metric b { font-size: clamp(16px, 1.7vw, 22px); }
+.adm-growth-metric small { display: none; }
+@media (max-width: 1150px) { .adm-growth-stats { overflow-x: auto; grid-template-columns: repeat(8, minmax(105px, 1fr)); padding-bottom: 5px; } }
+@media (max-width: 760px) { .adm-growth-stats { grid-template-columns: repeat(8, 110px); } .adm-growth-heading { align-items: center; } .adm-growth-month-nav span { min-width: 90px; } }
