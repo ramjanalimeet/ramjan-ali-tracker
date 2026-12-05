@@ -361,6 +361,11 @@ export class AdminStore extends DurableObject<Env> {
     }
 
     if (res === "earnings" && m === "GET" && !action) {
+      if (id === "recurring") return json(this.one<{ monthlyCents: number }>(`
+        SELECT COALESCE(SUM(json_extract(p.content,'$.valueCents')),0) AS monthlyCents
+        FROM projects p
+        WHERE json_extract(p.content,'$.status')='Active' AND json_extract(p.content,'$.projectType')='Monthly'
+          AND NOT EXISTS (SELECT 1 FROM archived_projects a WHERE a.project_id=p.id)`));
       if (!id) return json(this.q<EarningsEntry>(`
         SELECT pay.id,pay.amount_cents AS amountCents,pay.paid_on AS paidOn,pay.note,
           json_extract(p.content,'$.title') AS project,json_extract(p.content,'$.client') AS client,
