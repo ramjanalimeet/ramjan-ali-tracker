@@ -105,7 +105,9 @@ export interface Settings {
   calSecretSet: boolean;
   calConnected: boolean;
   calApiKeySet: boolean;
+  calKeyFromEnv: boolean;
   calEventTypeId: string;
+  calBookingUrl: string;
   passwordFromEnv: boolean;
   calWebhookUrl: string;
   leadEndpoint: string;

@@ -3594,6 +3594,8 @@ html:has(.adm-modal[open]) {
 .adm-booking-modal .adm-modal-body > .adm-hint { margin: 0 0 18px; }
 .adm-meeting-setup-notice { margin: 0; padding: 14px; border: 1px solid var(--a-line); border-radius: 9px; background: var(--a-side); color: var(--a-ink-2); }
 .adm-meeting-form, .adm-meeting-setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.adm-meeting-setup { grid-template-columns: minmax(0, 1fr) auto; }
+.adm-meeting-setup:has(> button:only-child) { display: block; }
 .adm-meeting-form label, .adm-meeting-setup label { display: grid; gap: 5px; color: var(--a-ink-2); font-size: 12px; font-weight: 600; }
 .adm-meeting-form input, .adm-meeting-form select, .adm-meeting-form textarea, .adm-meeting-setup input, .adm-meeting-search { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-bg); color: var(--a-ink); font: inherit; }
 .adm-meeting-form :is(input, select, textarea):focus-visible, .adm-meeting-setup input:focus-visible, .adm-meeting-search:focus-visible { outline: 2px solid #9ad530; outline-offset: 1px; }
