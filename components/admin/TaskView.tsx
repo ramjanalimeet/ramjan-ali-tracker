@@ -20,7 +20,8 @@ export function TaskView() {
   const [loaded, setLoaded] = useState<{ week: string; data: TaskWeek }>();
   const [error, setError] = useState("");
   const [refresh, setRefresh] = useState(0);
-  const [editor, setEditor] = useState<(TaskInput & Partial<Pick<WeekTask, "id" | "revision">>) | null>(null);
+  const [editor, setEditor] = useState<(TaskInput & Partial<Pick<WeekTask, "id" | "revision" | "startDay">>) | null>(null);
+  const [deleting, setDeleting] = useState<WeekTask | null>(null);
   const [checking, setChecking] = useState<string | null>(null);
   const data = loaded?.week === week ? loaded.data : undefined;
   const days = Array.from({ length: 7 }, (_, index) => shiftDay(week, index));
@@ -56,12 +57,15 @@ export function TaskView() {
     setError("");
     function replaceTask(updated: WeekTask) {
       setLoaded((current) => current && ({
-        ...current, data: { ...current.data, tasks: current.data.tasks.map((item) => item.id === updated.id ? updated : item) },
+        ...current, data: { ...current.data, tasks: current.data.tasks.map((item) => item.id === updated.id && item.day === updated.day ? updated : item) },
       }));
     }
     replaceTask({ ...task, done });
     try {
-      replaceTask(await api<WeekTask>(`tasks/${task.id}`, { body: { ...task, done } }));
+      const completion = await api<Pick<WeekTask, "done" | "revision">>(`tasks/${task.id}/completion`, {
+        body: { day: task.day, revision: task.revision, done },
+      });
+      replaceTask({ ...task, ...completion });
     } catch (error) {
       replaceTask(task);
       setError((error as Error).message);
@@ -102,9 +106,12 @@ export function TaskView() {
             <h3><Icon name={category === "Meetings" ? "calendar" : category === "Marketing" ? "sparkle" : "folder"} size={15} />{category}</h3>
             {data?.tasks.filter((item) => item.day === day && item.category === category).map((item) => <div className="adm-task-item" key={item.id}>
               <input type="checkbox" aria-label={`Complete ${item.title}`} checked={item.done} disabled={checking !== null} onChange={(event) => void toggle(item, event.target.checked)} />
-              <button type="button" className="adm-task-title" disabled={checking === item.id} onClick={() => setEditor(item)}>
-                {item.title}{item.time && <small>{item.time}</small>}
-              </button>
+              <span className="adm-task-title">
+                {item.title}
+                {(item.daily || item.time) && <small>{[item.daily && "Daily", item.time].filter(Boolean).join(" · ")}</small>}
+              </span>
+              <TaskActions task={item} busy={checking === item.id}
+                onEdit={() => setEditor(item)} onDelete={() => setDeleting(item)} />
             </div>)}
             {category === "Meetings" && data?.meetings.filter((meeting) => dhakaDay(meeting.start_at) === day).map((meeting) => <div className="adm-task-booking" key={meeting.id}>
               <strong>{meeting.title || "Meeting"}</strong>
@@ -117,6 +124,11 @@ export function TaskView() {
           </section>)}
         </article>)}
       </div>
+      {deleting && <DeleteTask task={deleting} close={() => setDeleting(null)} saved={() => {
+        setDeleting(null);
+        setError("");
+        setRefresh((n) => n + 1);
+      }} />}
       {editor && <TaskEditor task={editor} close={() => setEditor(null)} saved={(day) => {
         if (day && !days.includes(day)) changeWeek(saturdayOf(day), day.slice(0, 7));
         setEditor(null);
@@ -127,12 +139,61 @@ export function TaskView() {
   );
 }
 
+function TaskActions({ task, busy, onEdit, onDelete }: {
+  task: WeekTask; busy: boolean; onEdit: () => void; onDelete: () => void;
+}) {
+  return <details className="adm-task-actions" onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+  }} onKeyDown={(event) => {
+    if (event.key === "Escape" && event.currentTarget.open) {
+      event.stopPropagation();
+      event.currentTarget.open = false;
+      event.currentTarget.querySelector("summary")?.focus();
+    }
+  }}>
+    <summary aria-label={`Actions for ${task.title}`} title="Task actions"><Icon name="menu" size={15} /></summary>
+    <div className="adm-task-menu">
+      <button type="button" disabled={busy} onClick={onEdit}>Edit</button>
+      <button type="button" className="danger" disabled={busy} onClick={onDelete}>Delete</button>
+    </div>
+  </details>;
+}
+
+function DeleteTask({ task, close, saved }: { task: WeekTask; close: () => void; saved: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function remove() {
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`tasks/${task.id}`, { method: "DELETE", body: { revision: task.revision } });
+      saved();
+    } catch (error) {
+      setError((error as Error).message);
+    } finally { setBusy(false); }
+  }
+
+  return <Modal title={task.daily ? "Delete daily task?" : "Delete task?"} onClose={close}>
+    <div className="adm-stack">
+      <p>{task.daily ? `Delete every occurrence of “${task.title}”?` : `Delete “${task.title}” from the task board?`}</p>
+      {error && <p className="adm-error" role="alert">{error}</p>}
+      <div className="adm-task-nav">
+        <button type="button" className="adm-btn" disabled={busy} onClick={close}>Cancel</button>
+        <button type="button" className="adm-btn danger" disabled={busy} onClick={() => void remove()}>Delete</button>
+      </div>
+    </div>
+  </Modal>;
+}
+
 function TaskEditor({ task, close, saved }: {
-  task: TaskInput & Partial<Pick<WeekTask, "id" | "revision">>;
+  task: TaskInput & Partial<Pick<WeekTask, "id" | "revision" | "startDay">>;
   close: () => void;
   saved: (day?: string) => void;
 }) {
   const [category, setCategory] = useState(task.category);
+  const [daily, setDaily] = useState(task.daily ?? false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -140,25 +201,15 @@ function TaskEditor({ task, close, saved }: {
     event.preventDefault();
     if (busy) return;
     const fields = new FormData(event.currentTarget);
+    const day = String(fields.get("day"));
     setBusy(true);
     setError("");
     try {
       await api(task.id ? `tasks/${task.id}` : "tasks", { body: {
-        title: fields.get("title"), day: fields.get("day"), time: fields.get("time") ?? "",
-        category, done: task.done, revision: task.revision,
+        title: fields.get("title"), day, daily, time: fields.get("time") ?? "",
+        category, done: !task.daily && task.done, revision: task.revision,
       } });
-      saved(String(fields.get("day")));
-    } catch (error) { setError((error as Error).message); }
-    finally { setBusy(false); }
-  }
-
-  async function remove() {
-    if (busy || !window.confirm(`Remove “${task.title}” from the task board?`)) return;
-    setBusy(true);
-    setError("");
-    try {
-      await api(`tasks/${task.id}`, { method: "DELETE", body: { revision: task.revision } });
-      saved();
+      saved(daily && task.id && day <= task.day ? undefined : day);
     } catch (error) { setError((error as Error).message); }
     finally { setBusy(false); }
   }
@@ -169,12 +220,17 @@ function TaskEditor({ task, close, saved }: {
       <Field label="Category"><select value={category} onChange={(event) => setCategory(event.target.value as TaskCategory)}>
         {TASK_CATEGORIES.map((item) => <option key={item}>{item}</option>)}
       </select></Field>
-      <Field label="Date"><input name="day" type="date" min={FIRST_WEEK} max={shiftDay(LAST_WEEK,6)} required defaultValue={task.day} /></Field>
+      <Field label="Schedule"><select value={daily ? "daily" : "custom"} onChange={(event) => setDaily(event.target.value === "daily")}>
+        <option value="custom">Custom date</option>
+        <option value="daily">Daily</option>
+      </select></Field>
+      <Field label={daily ? "Start date" : "Date"}>
+        <input name="day" type="date" min={FIRST_WEEK} max={shiftDay(LAST_WEEK, 6)} required defaultValue={task.startDay ?? task.day} />
+      </Field>
       {category === "Meetings" && <Field label="Time (Dhaka, optional)"><input name="time" type="time" defaultValue={task.time} /></Field>}
       {error && <p className="adm-error" role="alert">{error}</p>}
       <div className="adm-task-nav">
         <button className="adm-btn primary" disabled={busy}>Save</button>
-        {task.id && <button type="button" className="adm-btn" disabled={busy} onClick={() => void remove()}>Remove</button>}
       </div>
     </form>
   </Modal>;
