@@ -15,6 +15,8 @@ const emptyPeriod = (): Omit<Period, "month"> => ({ incomeCents: 0, meetings: 0,
 export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<Overview> }) {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(() => todayDhaka());
+  const [yearMode, setYearMode] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(() => Number(todayDhaka().slice(0, 4)));
   useEffect(() => {
     let active = true;
     (initial ?? api<Overview>("overview")).then((data) => { if (active) setOverview(data); })
@@ -25,27 +27,36 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   if (!overview) return <div className="adm-skel tall" />;
 
   const g = overview.growth;
-  const year = Number(selectedMonth.slice(0, 4));
-  const selected = g.periods.filter((p) => p.month === selectedMonth)
+  const year = yearMode ? selectedYear : Number(selectedMonth.slice(0, 4));
+  const selected = g.periods.filter((p) => yearMode ? p.month.startsWith(`${selectedYear}-`) : p.month === selectedMonth)
     .reduce((total, p) => ({ incomeCents: total.incomeCents + p.incomeCents, meetings: total.meetings + p.meetings,
       clients: total.clients + p.clients, inbounds: total.inbounds + p.inbounds, sponsorships: total.sponsorships + p.sponsorships,
       published: total.published + p.published }), emptyPeriod());
   const chart = Array.from({ length: 12 }, (_, index) => ({ month: `${year}-${String(index + 1).padStart(2, "0")}`,
     amountCents: g.periods.find((p) => p.month === `${year}-${String(index + 1).padStart(2, "0")}`)?.incomeCents ?? 0 }));
   const max = Math.max(1, ...chart.map((m) => m.amountCents));
-  const periodLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const periodLabel = yearMode ? String(selectedYear) : monthLabel;
   const shiftMonth = (offset: number) => {
     const [currentYear, currentMonth] = selectedMonth.split("-").map(Number);
     const date = new Date(Date.UTC(currentYear, currentMonth - 1 + offset, 1));
     setSelectedMonth(date.toISOString().slice(0, 7));
+    setSelectedYear(date.getUTCFullYear());
   };
 
   return <div className="adm-overview adm-growth">
     <div className="adm-growth-heading"><div><span className="adm-section-kicker">Your workspace at a glance</span><h1>Overview</h1><p>Income, clients, projects and content in one place.</p></div>
-      <div className="adm-growth-month-nav" aria-label="Select month">
-        <button type="button" aria-label="Previous month" onClick={() => shiftMonth(-1)}>←</button>
-        <span>{periodLabel}</span>
-        <button type="button" aria-label="Next month" onClick={() => shiftMonth(1)}>→</button>
+      <div className="adm-growth-period-controls">
+        <div className={`adm-growth-month-nav${yearMode ? " inactive" : ""}`} aria-label="Select month">
+          <button type="button" aria-label="Previous month" disabled={yearMode} onClick={() => shiftMonth(-1)}>←</button>
+          <button type="button" className="adm-growth-period-label" aria-pressed={!yearMode} onClick={() => setYearMode(false)}>{monthLabel}</button>
+          <button type="button" aria-label="Next month" disabled={yearMode} onClick={() => shiftMonth(1)}>→</button>
+        </div>
+        <div className={`adm-growth-year-nav${yearMode ? " active" : ""}`} aria-label="Select year">
+          <button type="button" aria-label="Previous year" disabled={!yearMode} onClick={() => setSelectedYear((value) => value - 1)}>←</button>
+          <button type="button" className="adm-growth-period-label" aria-pressed={yearMode} onClick={() => { setSelectedYear(Number(selectedMonth.slice(0, 4))); setYearMode(true); }}>Year · {selectedYear}</button>
+          <button type="button" aria-label="Next year" disabled={!yearMode} onClick={() => setSelectedYear((value) => value + 1)}>→</button>
+        </div>
       </div>
     </div>
     <div className="adm-growth-stats">
@@ -60,7 +71,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
     </div>
     <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
-        {chart.map((m, index) => <div className={`adm-growth-barcol${m.month === selectedMonth ? " selected" : ""}`} key={m.month}><span>{m.amountCents ? money(m.amountCents) : ""}</span><div className="adm-growth-track"><i style={{ height: `${m.amountCents ? Math.max(5, m.amountCents / max * 100) : 0}%` }} /></div><small>{monthName(index)}</small></div>)}
+        {chart.map((m, index) => <div className={`adm-growth-barcol${!yearMode && m.month === selectedMonth ? " selected" : ""}`} key={m.month}><span>{m.amountCents ? money(m.amountCents) : ""}</span><div className="adm-growth-track"><i style={{ height: `${m.amountCents ? Math.max(5, m.amountCents / max * 100) : 0}%` }} /></div><small>{monthName(index)}</small></div>)}
       </div>
     </section>
 

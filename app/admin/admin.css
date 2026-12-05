@@ -3548,3 +3548,23 @@ html:has(.adm-modal[open]) {
 .adm-growth-metric small { display: none; }
 @media (max-width: 1150px) { .adm-growth-stats { overflow-x: auto; grid-template-columns: repeat(8, minmax(105px, 1fr)); padding-bottom: 5px; } }
 @media (max-width: 760px) { .adm-growth-stats { grid-template-columns: repeat(8, 110px); } .adm-growth-heading { align-items: center; } .adm-growth-month-nav span { min-width: 90px; } }
+
+/* Wide overview with independent month and year controls */
+.adm-page:has(.adm-growth) { max-width: none; padding-inline: clamp(16px, 2vw, 30px); }
+.adm-growth { width: 100%; }
+.adm-growth-period-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 9px; }
+.adm-growth-month-nav, .adm-growth-year-nav { display: flex; align-items: center; gap: 5px; padding: 4px; border: 1px solid var(--a-line); border-radius: 100px; background: #fff; white-space: nowrap; }
+.adm-growth-year-nav.active { border-color: #b5dc66; background: #f4fbdc; }
+.adm-growth-month-nav.inactive { background: #f7f8f6; color: #92998d; }
+.adm-growth-month-nav button, .adm-growth-year-nav button { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #f0f3e9; cursor: pointer; font-size: 15px; }
+.adm-growth-month-nav button:hover:not(:disabled), .adm-growth-year-nav button:hover:not(:disabled) { background: #dafa72; }
+.adm-growth-month-nav button:disabled, .adm-growth-year-nav button:disabled { background: transparent; color: #bcc1b7; cursor: default; }
+.adm-growth-month-nav .adm-growth-period-label, .adm-growth-year-nav .adm-growth-period-label { width: auto; min-width: 106px; padding: 0 8px; border-radius: 100px; background: transparent; font-size: 11px; font-weight: 700; }
+.adm-growth-stats { gap: 9px; }
+.adm-growth-metric { min-height: 112px; padding: 12px; }
+.adm-growth-metric-label { font-size: 11px; }
+.adm-growth-metric b { font-size: clamp(18px, 1.7vw, 25px); }
+.adm-growth-bars { height: 270px; gap: clamp(8px, 1vw, 17px); }
+.adm-growth-track { width: min(100%, 70px); }
+@media (max-width: 1150px) { .adm-growth-stats { grid-template-columns: repeat(8, minmax(130px, 1fr)); } }
+@media (max-width: 760px) { .adm-growth-period-controls { justify-content: flex-start; } .adm-growth-stats { grid-template-columns: repeat(8, 130px); } .adm-growth-bars { min-width: 650px; } }
