@@ -3568,3 +3568,12 @@ html:has(.adm-modal[open]) {
 .adm-growth-track { width: min(100%, 70px); }
 @media (max-width: 1150px) { .adm-growth-stats { grid-template-columns: repeat(8, minmax(130px, 1fr)); } }
 @media (max-width: 760px) { .adm-growth-period-controls { justify-content: flex-start; } .adm-growth-stats { grid-template-columns: repeat(8, 130px); } .adm-growth-bars { min-width: 650px; } }
+
+/* Tighter Overview header and aligned cards */
+.adm-page:has(.adm-growth) { padding-top: 8px; }
+.adm-growth { gap: 12px; }
+.adm-growth-heading { align-items: center; min-height: 38px; }
+.adm-growth-heading h1 { margin: 0; font-size: 27px; line-height: 1.1; }
+.adm-growth-metric { justify-content: flex-start; }
+.adm-growth-metric-label { display: flex; align-items: flex-end; min-height: 26px; }
+@media (max-width: 760px) { .adm-growth-heading { align-items: flex-start; } }

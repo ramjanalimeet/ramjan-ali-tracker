@@ -45,7 +45,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   };
 
   return <div className="adm-overview adm-growth">
-    <div className="adm-growth-heading"><div><span className="adm-section-kicker">Your workspace at a glance</span><h1>Overview</h1><p>Income, clients, projects and content in one place.</p></div>
+    <div className="adm-growth-heading"><h1>Overview</h1>
       <div className="adm-growth-period-controls">
         <div className={`adm-growth-month-nav${yearMode ? " inactive" : ""}`} aria-label="Select month">
           <button type="button" aria-label="Previous month" disabled={yearMode} onClick={() => shiftMonth(-1)}>←</button>
