@@ -45,8 +45,8 @@ export function EarningsView() {
   const stats = [
     { label: `${monthName.format(new Date(today))} earnings`, value: totals && usd.format(totals.current / 100), icon: "calendar", tone: "green" },
     { label: `${monthName.format(previousDate)} earnings`, value: totals && usd.format(totals.previous / 100), icon: "clock", tone: "neutral" },
-    { label: "Total earnings", value: totals && usd.format(totals.all / 100), icon: "form", tone: "green" },
     { label: "Monthly Recurring", value: typeof recurring === "number" ? usd.format(recurring / 100) : undefined, icon: "clock", tone: "green", hint: recurring === null ? "Could not load monthly rates" : "Active monthly rates" },
+    { label: "Total earnings", value: totals && usd.format(totals.all / 100), icon: "form", tone: "green" },
     { label: "Total in Bangladeshi taka", value: totals && `৳${bdt.format(totals.all / 100 * BDT_PER_USD)}`, icon: "globe", tone: "amber" },
   ];
 
