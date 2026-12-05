@@ -17,7 +17,7 @@ const blankProject: ProjectInput = {
 
 export function ProjectsView() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [filter, setFilter] = useState<"All" | ProjectStatus>("All");
+  const [filter, setFilter] = useState<"All" | ProjectStatus>("Active");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Project | "new" | null>(null);
   const [loadError, setLoadError] = useState("");
