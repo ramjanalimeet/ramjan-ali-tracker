@@ -104,6 +104,8 @@ export interface Settings {
   anthropicKeySet: boolean;
   calSecretSet: boolean;
   calConnected: boolean;
+  calApiKeySet: boolean;
+  calEventTypeId: string;
   passwordFromEnv: boolean;
   calWebhookUrl: string;
   leadEndpoint: string;

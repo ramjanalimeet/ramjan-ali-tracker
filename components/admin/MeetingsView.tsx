@@ -1,91 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Booking } from "./types";
 import { api, Empty, Icon } from "./ui";
 
 type Meetings = {
   counts: { upcoming: number; month: number; past: number; cancelled: number };
   upcoming: Booking[];
-  recent: Booking[];
+  all: Booking[];
+  calReady: boolean;
 };
 
-const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
 const meetingTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
+const monthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "Asia/Dhaka" });
+const timeFormat = new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Dhaka" });
 
 function joinLink(url: string) {
-  try {
-    const link = new URL(url);
-    return ["https:", "http:"].includes(link.protocol) ? link.href : null;
-  } catch { return null; }
+  try { const link = new URL(url); return link.protocol === "https:" ? link.href : null; }
+  catch { return null; }
 }
 
 function MeetingRows({ meetings }: { meetings: Booking[] }) {
   return <ul className="adm-list adm-meeting-list">
     {meetings.map((meeting) => {
       const href = joinLink(meeting.meeting_url);
+      const cancelled = meeting.status.toLowerCase().includes("cancel");
       return <li key={meeting.id}>
-        <Icon name="calendar" size={18} />
-        <div>
-          <b>{meeting.title || "Meeting"}</b>
-          <span>{meetingTime.format(meeting.start_at)} · {meeting.name || meeting.email || "Guest"}</span>
-        </div>
-        <span className={`adm-project-status ${meeting.status === "cancelled" ? "" : "status-active"}`}>
-          {meeting.status === "cancelled" ? "Cancelled" : meeting.start_at >= Date.now() ? "Upcoming" : "Past"}
-        </span>
-        {href && meeting.status !== "cancelled" && meeting.start_at >= Date.now() && <a className="adm-btn sm" href={href} target="_blank" rel="noreferrer">Join</a>}
+        <span className="adm-meeting-row-icon"><Icon name="calendar" size={17} /></span>
+        <div className="adm-meeting-row-main"><b>{meeting.title || "Meeting"}</b><span>{meeting.name || meeting.email || "Guest"}</span></div>
+        <time>{meetingTime.format(meeting.start_at)}</time>
+        <span className={`adm-project-status ${cancelled ? "" : meeting.start_at >= Date.now() ? "status-active" : ""}`}>{cancelled ? "Cancelled" : meeting.start_at >= Date.now() ? "Upcoming" : "Completed"}</span>
+        {href && !cancelled && meeting.start_at >= Date.now() && <a className="adm-btn sm" href={href} target="_blank" rel="noreferrer">Join</a>}
       </li>;
     })}
   </ul>;
 }
 
 export function MeetingsView() {
-  const [tab, setTab] = useState<"upcoming" | "recent">("upcoming");
   const [result, setResult] = useState<{ data?: Meetings; error?: string } | null>(null);
-  const [refresh, setRefresh] = useState(0);
+  const [syncing, setSyncing] = useState(false);
+  const [syncNote, setSyncNote] = useState("");
+  const [form, setForm] = useState({ name: "", email: "", date: "", start: "", notes: "" });
+  const [slots, setSlots] = useState<string[]>([]);
+  const [slotError, setSlotError] = useState("");
+  const [booking, setBooking] = useState(false);
+  const [booked, setBooked] = useState("");
+  const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(25);
+
+  const load = useCallback(async () => {
+    try { setResult({ data: await api<Meetings>("meetings") }); }
+    catch (error) { setResult({ error: (error as Error).message }); }
+  }, []);
+  const sync = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const response = await api<{ imported: number; complete: boolean }>("meetings/sync", { body: {} });
+      setSyncNote(response.complete ? `Synced ${response.imported} Cal.com meetings` : `Synced ${response.imported} meetings. Refresh again to continue.`);
+      await load();
+    } catch (error) { setSyncNote((error as Error).message); }
+    finally { setSyncing(false); }
+  }, [load]);
+  useEffect(() => { void load(); }, [load]);
+  useEffect(() => { if (result?.data?.calReady) void sync(); }, [result?.data?.calReady, sync]);
   useEffect(() => {
+    if (!form.date || !result?.data?.calReady) { setSlots([]); return; }
     let active = true;
-    api<Meetings>("meetings").then((data) => {
-      if (active) setResult({ data });
-    }).catch((error: Error) => { if (active) setResult({ error: error.message }); });
+    setSlots([]); setSlotError("");
+    api<{ data?: Record<string, { start: string }[]> }>(`meetings/slots?date=${encodeURIComponent(form.date)}`)
+      .then((response) => { if (active) setSlots(Object.values(response.data || {}).flat().map((slot) => slot.start).filter(Boolean)); })
+      .catch((error: Error) => { if (active) setSlotError(error.message); });
     return () => { active = false; };
-  }, [refresh]);
+  }, [form.date, result?.data?.calReady]);
+
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setBooking(true); setBooked("");
+    try {
+      const response = await api<{ booking: { start?: string }; confirmation: string }>("meetings", { body: { name: form.name, email: form.email, start: form.start, notes: form.notes } });
+      setBooked(`Booked for ${meetingTime.format(Date.parse(response.booking.start || form.start))}. ${response.confirmation}`);
+      setForm({ name: "", email: "", date: "", start: "", notes: "" });
+      await load();
+    } catch (error) { setBooked((error as Error).message); }
+    finally { setBooking(false); }
+  }
 
   const data = result?.data;
-  const error = result?.error;
+  const all = data?.all.filter((meeting) => `${meeting.title} ${meeting.name} ${meeting.email}`.toLowerCase().includes(search.toLowerCase())) || [];
   const labels = [
     { label: "Upcoming", value: data?.counts.upcoming, icon: "calendar", tone: "green" },
-    { label: monthFormat.format(Date.now()), value: data?.counts.month, icon: "calendar", tone: "neutral" },
-    { label: "Past meetings", value: data?.counts.past, icon: "clock", tone: "neutral" },
+    { label: `Current month · ${monthFormat.format(Date.now())}`, value: data?.counts.month, icon: "calendar", tone: "neutral" },
     { label: "Cancelled", value: data?.counts.cancelled, icon: "x", tone: "amber" },
+    { label: "Total meetings", value: data ? data.counts.upcoming + data.counts.past + data.counts.cancelled : undefined, icon: "users", tone: "neutral" },
   ];
-  return (
-    <div className="adm-stack adm-project-page">
-      <header className="adm-head">
-        <h1>Meetings</h1>
-        <div className="adm-project-tools-inline"><span className="adm-hint">Dhaka time · UTC+6</span>
-          <button type="button" className="adm-btn sm" onClick={() => { setResult(null); setRefresh((n) => n + 1); }}>Refresh</button>
-        </div>
-      </header>
-      <div className="adm-project-summary adm-earnings-summary" aria-label="Meeting summary">
-        {labels.map(({ label, value, icon, tone }) => <div className="adm-project-stat" key={label}>
-          <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span>
-          <span>{label}</span><strong>{value ?? "—"}</strong>
-        </div>)}
-      </div>
-      {error && <p className="adm-error" role="alert">{error}</p>}
-      <section className="adm-card" aria-label="Meeting schedule">
-        <div className="adm-project-toolbar">
-          <h2>Meeting schedule</h2>
-          <div className="adm-chips">
-            <button type="button" className={`adm-chip${tab === "upcoming" ? " on" : ""}`} aria-pressed={tab === "upcoming"} onClick={() => setTab("upcoming")}>Upcoming</button>
-            <button type="button" className={`adm-chip${tab === "recent" ? " on" : ""}`} aria-pressed={tab === "recent"} onClick={() => setTab("recent")}>Recent</button>
-          </div>
-        </div>
-        {data ? data[tab].length ? <MeetingRows meetings={data[tab]} /> :
-          <Empty icon="calendar" title={tab === "upcoming" ? "No upcoming meetings" : "No recent meetings"} />
-          : !error && <div className="adm-skel" />}
-      </section>
-    </div>
-  );
+  return <div className="adm-stack adm-project-page adm-meetings-page">
+    <header className="adm-head"><div><h1>Meetings</h1><p className="adm-hint">Bookings and client calls in one place · Dhaka time</p></div>
+      <button type="button" className="adm-btn sm" onClick={() => void sync()} disabled={!data?.calReady || syncing}>{syncing ? "Syncing…" : "Sync Cal.com"}</button>
+    </header>
+    <section className="adm-card adm-meeting-booking" aria-label="Add Meetings">
+      <div className="adm-meeting-booking-head"><span className="adm-project-stat-icon tone-green"><Icon name="plus" size={17} /></span><div><h2>Add Meetings</h2><p className="adm-hint">Choose a free Cal.com time and enter your client details.</p></div></div>
+      {!data?.calReady ? <p className="adm-meeting-setup-notice">To book here, add your Cal.com API key and event type ID in <b>Settings → Website & bookings</b>.</p> :
+        <form onSubmit={submit} className="adm-meeting-form">
+          <label>Client name<input required maxLength={120} placeholder="Client name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+          <label>Client email<input required type="email" placeholder="client@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
+          <label>Date<input required type="date" value={form.date} min={new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })} onChange={(e) => setForm({ ...form, date: e.target.value, start: "" })} /></label>
+          <label>Available time<select required value={form.start} disabled={!slots.length} onChange={(e) => setForm({ ...form, start: e.target.value })}><option value="">{form.date ? slots.length ? "Choose a time" : "No free times" : "Select a date first"}</option>{slots.map((slot) => <option key={slot} value={slot}>{timeFormat.format(Date.parse(slot))}</option>)}</select></label>
+          <label className="adm-meeting-notes">Notes for the meeting<textarea rows={2} maxLength={2000} placeholder="What will you discuss?" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
+          <div className="adm-meeting-form-footer"><span className="adm-hint">Cal.com handles the client email confirmation for this event type.</span><button className="adm-btn primary" disabled={booking || !form.start}>{booking ? "Booking…" : "Book meeting"}</button></div>
+        </form>}
+      {slotError && <p className="adm-error" role="alert">{slotError}</p>}{booked && <p className="adm-meeting-message" role="status">{booked}</p>}
+    </section>
+    <div className="adm-project-summary adm-meeting-summary" aria-label="Meeting summary">{labels.map(({ label, value, icon, tone }) => <div className="adm-project-stat" key={label}><span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span><span>{label}</span><strong>{value ?? "—"}</strong></div>)}</div>
+    {result?.error && <p className="adm-error" role="alert">{result.error}</p>}{syncNote && <p className="adm-hint" role="status">{syncNote}</p>}
+    <section className="adm-card" aria-label="Meeting schedule"><div className="adm-project-toolbar"><h2>Meeting schedule</h2><span className="adm-hint">Next client calls</span></div>{data ? data.upcoming.length ? <MeetingRows meetings={data.upcoming} /> : <Empty icon="calendar" title="No upcoming meetings" /> : !result?.error && <div className="adm-skel" />}</section>
+    <section className="adm-card" aria-label="All Meetings"><div className="adm-project-toolbar"><div><h2>All Meetings</h2><p className="adm-hint">Past, upcoming and cancelled bookings</p></div><input className="adm-meeting-search" aria-label="Search meetings" placeholder="Search meetings" value={search} onChange={(e) => { setSearch(e.target.value); setShowAll(25); }} /></div>{data ? all.length ? <><MeetingRows meetings={all.slice(0, showAll)} />{all.length > showAll && <button className="adm-btn adm-meeting-more" onClick={() => setShowAll(showAll + 25)}>Show more meetings</button>}</> : <Empty icon="calendar" title="No meetings found" /> : !result?.error && <div className="adm-skel" />}</section>
+  </div>;
 }

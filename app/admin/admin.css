@@ -3582,3 +3582,33 @@ html:has(.adm-modal[open]) {
 .adm-growth-metric, .adm-growth-metric.featured { background: #f3facf; border-color: #e3eeac; cursor: default; }
 .adm-growth-metric:hover { border-color: #e3eeac; transform: none; }
 .adm-growth-metric-icon, .adm-growth-metric.featured .adm-growth-metric-icon { background: #dafa72; }
+
+/* Meetings workspace */
+.adm-meetings-page { gap: 14px; }
+.adm-meetings-page .adm-head { align-items: flex-start; }
+.adm-meetings-page .adm-head h1 { margin-bottom: 3px; }
+.adm-meetings-page .adm-head .adm-hint { margin: 0; }
+.adm-meeting-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adm-meeting-booking { padding: 18px; }
+.adm-meeting-booking-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.adm-meeting-booking-head h2 { margin: 0 0 2px; }
+.adm-meeting-booking-head .adm-hint { margin: 0; }
+.adm-meeting-booking-head .adm-project-stat-icon { flex: none; margin: 0; }
+.adm-meeting-setup-notice { margin: 0; padding: 14px; border: 1px solid var(--a-line); border-radius: 9px; background: var(--a-side); color: var(--a-ink-2); }
+.adm-meeting-form, .adm-meeting-setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.adm-meeting-form label, .adm-meeting-setup label { display: grid; gap: 5px; color: var(--a-ink-2); font-size: 12px; font-weight: 600; }
+.adm-meeting-form input, .adm-meeting-form select, .adm-meeting-form textarea, .adm-meeting-setup input, .adm-meeting-search { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-bg); color: var(--a-ink); font: inherit; }
+.adm-meeting-form :is(input, select, textarea):focus-visible, .adm-meeting-setup input:focus-visible, .adm-meeting-search:focus-visible { outline: 2px solid #9ad530; outline-offset: 1px; }
+.adm-meeting-notes { grid-column: 1 / -1; }
+.adm-meeting-form-footer { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.adm-meeting-form-footer .adm-hint { margin: 0; }
+.adm-meeting-message { margin: 12px 0 0; color: var(--a-ink); font-size: 13px; }
+.adm-meeting-list li { display: flex; align-items: center; gap: 13px; }
+.adm-meeting-row-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 9px; background: var(--a-side); color: var(--a-ink-2); }
+.adm-meeting-row-main { flex: 1; min-width: 0; }
+.adm-meeting-row-main b, .adm-meeting-row-main span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-meeting-row-main span, .adm-meeting-list time { color: var(--a-ink-2); font-size: 12px; }
+.adm-meeting-search { max-width: 210px; }
+.adm-meeting-more { display: block; margin: 12px auto; }
+@media (max-width: 900px) { .adm-meeting-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-meeting-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .adm-meeting-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-meeting-form, .adm-meeting-setup { grid-template-columns: 1fr; } .adm-meeting-list li { flex-wrap: wrap; } .adm-meeting-list time { order: 4; width: 100%; padding-left: 45px; } .adm-meeting-form-footer { align-items: stretch; flex-direction: column; } .adm-meeting-search { max-width: 150px; } }
