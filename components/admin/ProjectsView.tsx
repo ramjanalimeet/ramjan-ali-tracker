@@ -44,16 +44,18 @@ export function ProjectsView() {
   const visible = projects.filter((project) => (filter === "All" || project.status === filter) &&
     (!term || [project.title, project.client, ...project.fields.map((field) => field.value)]
       .some((value) => value.toLowerCase().includes(term))));
-  const active = projects.filter((project) => project.status === "Active").length;
-  const pending = projects.filter((project) => project.status === "Pending").length;
+  const active = projects.filter((project) => project.status === "Active");
+  const pending = projects.filter((project) => project.status === "Pending");
+  const recurring = active.reduce((total, project) => total + (project.projectType === "Monthly" ? project.valueCents : 0), 0);
+  const opportunity = pending.reduce((total, project) => total + project.valueCents, 0);
   const received = projects.reduce((total, project) => total + project.receivedCents, 0);
-  const outstanding = projects.reduce((total, project) => total + Math.max(0, project.valueCents - project.receivedCents), 0);
   const stats = [
-    { label: "Total projects", value: projects.length, icon: "folder", tone: "neutral" },
-    { label: "Active", value: active, icon: "sparkle", tone: "green" },
-    { label: "Pending", value: pending, icon: "clock", tone: "amber" },
+    { label: "Active", value: active.length, icon: "sparkle", tone: "green" },
+    { label: "Pending", value: pending.length, icon: "clock", tone: "amber" },
+    { label: "Total Projects", value: projects.length, icon: "folder", tone: "neutral" },
+    { label: "Monthly Recurring", value: money(recurring), icon: "calendar", tone: "green", hint: "Active monthly rates" },
+    { label: "Pending Opportunity", value: money(opportunity), icon: "clock", tone: "amber", hint: "Pending project values" },
     { label: "Earnings received", value: money(received), icon: "form", tone: "green" },
-    { label: "Outstanding", value: money(outstanding), icon: "calendar", tone: "neutral" },
   ];
 
   function saved(project: Project) {
@@ -78,12 +80,13 @@ export function ProjectsView() {
           setRefresh((current) => current + 1);
         }}>Try again</button>
       </section> : <>
-        <div className="adm-project-summary" aria-label="Project summary">
-          {stats.map(({ label, value, icon, tone }) => (
+        <div className="adm-project-summary adm-project-summary-six" aria-label="Project summary">
+          {stats.map(({ label, value, icon, tone, hint }) => (
             <div className="adm-project-stat" key={label}>
               <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
               <span>{label}</span>
               <strong>{loading ? "—" : value}</strong>
+              {hint && <small>{hint}</small>}
             </div>
           ))}
         </div>
@@ -209,7 +212,7 @@ function ProjectEditor({ project, close, saved, removed, paymentRecorded }: {
               </select></Field>
               <Field label="Start date"><input type="date" value={entry.startDate} onChange={(event) => update("startDate", event.target.value)} /></Field>
               <Field label="End date"><input type="date" min={entry.startDate || undefined} value={entry.dueDate} onChange={(event) => update("dueDate", event.target.value)} /></Field>
-              <Field label="Project value (USD)"><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
+              <Field label={entry.projectType === "Monthly" ? "Monthly rate (USD)" : "Project value (USD)"}><input name="value" type="number" min={0} max={1000000000} step="0.01" defaultValue={entry.valueCents / 100} /></Field>
             </div>
 
             <section className="adm-project-editor-section" aria-labelledby="project-client-title">
