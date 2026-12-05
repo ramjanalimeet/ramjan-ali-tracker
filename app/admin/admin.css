@@ -3589,11 +3589,9 @@ html:has(.adm-modal[open]) {
 .adm-meetings-page .adm-head h1 { margin-bottom: 3px; }
 .adm-meetings-page .adm-head .adm-hint { margin: 0; }
 .adm-meeting-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.adm-meeting-booking { padding: 18px; }
-.adm-meeting-booking-head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.adm-meeting-booking-head h2 { margin: 0 0 2px; }
-.adm-meeting-booking-head .adm-hint { margin: 0; }
-.adm-meeting-booking-head .adm-project-stat-icon { flex: none; margin: 0; }
+.adm-meeting-header-actions { display: flex; align-items: center; gap: 8px; }
+.adm-meeting-header-actions .adm-btn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.adm-booking-modal .adm-modal-body > .adm-hint { margin: 0 0 18px; }
 .adm-meeting-setup-notice { margin: 0; padding: 14px; border: 1px solid var(--a-line); border-radius: 9px; background: var(--a-side); color: var(--a-ink-2); }
 .adm-meeting-form, .adm-meeting-setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .adm-meeting-form label, .adm-meeting-setup label { display: grid; gap: 5px; color: var(--a-ink-2); font-size: 12px; font-weight: 600; }
@@ -3612,3 +3610,4 @@ html:has(.adm-modal[open]) {
 .adm-meeting-more { display: block; margin: 12px auto; }
 @media (max-width: 900px) { .adm-meeting-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-meeting-setup { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .adm-meeting-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-meeting-form, .adm-meeting-setup { grid-template-columns: 1fr; } .adm-meeting-list li { flex-wrap: wrap; } .adm-meeting-list time { order: 4; width: 100%; padding-left: 45px; } .adm-meeting-form-footer { align-items: stretch; flex-direction: column; } .adm-meeting-search { max-width: 150px; } }
+@media (max-width: 640px) { .adm-meeting-header-actions { flex-wrap: wrap; justify-content: flex-end; } }
