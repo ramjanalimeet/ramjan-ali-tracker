@@ -5,6 +5,7 @@ import { BlogsView } from "./BlogsView";
 import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
+import { TaskView } from "./TaskView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
 import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
 import { MeetingsView } from "./MeetingsView";
@@ -24,6 +25,7 @@ const MAIN_NAV: { id: View; label: string; icon: string }[] = [
 ];
 const NAV_GROUPS = [
   { title: "Project Management", items: [
+    { id: "task", label: "Task", icon: "check" },
     { id: "projects", label: "Projects", icon: "folder" },
     { id: "earnings", label: "Earnings", icon: "form" },
   ] },
@@ -31,9 +33,8 @@ const NAV_GROUPS = [
     { id: "youtube-content", label: "Content", icon: "book" },
     { id: "sponsorship", label: "Sponsorship", icon: "sparkle" },
   ] },
-  { title: "Personal Finance", items: [
-    { id: "money-paid", label: "Money paid", icon: "form" },
-    { id: "money-owed", label: "Money owed", icon: "clock" },
+  { title: "Personal Information", items: [
+    { id: "loans", label: "Loans", icon: "form" },
   ] },
 ] as const;
 const NAV: { id: View; label: string; icon: string }[] = [...MAIN_NAV, ...NAV_GROUPS.flatMap(({ items }) => [...items])];
@@ -152,7 +153,9 @@ function Login({ onDone }: { onDone: () => void }) {
 
 function viewFromHash(): View {
   if (typeof window === "undefined") return "overview";
-  return NAV.find((item) => item.id === window.location.hash.slice(1))?.id ?? "overview";
+  const hash = window.location.hash.slice(1);
+  if (hash === "money-paid" || hash === "money-owed") return "loans";
+  return NAV.find((item) => item.id === hash)?.id ?? "overview";
 }
 
 function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: InitialData; clearInitial: () => void }) {
@@ -237,7 +240,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
-  const widePage = view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
+  const widePage = view === "task" || view === "loans" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -308,6 +311,14 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "meetings" && <MeetingsView />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
+            {view === "task" && <TaskView />}
+            {view === "loans" && <div className="adm-stack adm-project-page">
+              <header className="adm-head"><h1>Loans</h1></header>
+              <div className="adm-loans-grid">
+                <WorkspaceRecordsView page="money-owed" />
+                <WorkspaceRecordsView page="money-paid" />
+              </div>
+            </div>}
             {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
             {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
             {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}

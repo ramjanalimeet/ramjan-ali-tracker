@@ -3305,3 +3305,87 @@ html:has(.adm-modal[open]) {
 @media (min-width: 761px) and (max-width: 1050px) {
   .adm-earnings-summary-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+.adm-task-toolbar,
+.adm-task-filters,
+.adm-task-nav {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.adm-task-toolbar {
+  padding: 12px 16px;
+  justify-content: space-between;
+}
+.adm-task-toolbar .adm-task-nav { margin-inline-start: auto; }
+.adm-task-filters .adm-field { margin: 0; }
+.adm-task-scroll { overflow-x: auto; }
+.adm-task-board { min-width: 870px; }
+.adm-task-days,
+.adm-task-cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.adm-task-days > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--a-side);
+}
+.adm-task-days span { color: var(--a-ink-2); font-size: 12px; }
+.adm-task-days .today { background: var(--a-active); color: var(--a-active-ink); }
+.adm-task-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  background: #f1f4ee;
+  border-block: 1px solid var(--a-line);
+  font-size: 13px;
+}
+.adm-task-cell {
+  min-height: 112px;
+  padding: 6px;
+  border-inline-end: 1px solid var(--a-line);
+}
+.adm-task-cell:last-child { border-inline-end: 0; }
+.adm-task-item,
+.adm-task-booking {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  margin-bottom: 5px;
+  padding: 5px;
+  border-radius: 5px;
+  background: var(--a-side);
+  overflow-wrap: anywhere;
+}
+.adm-task-item input { accent-color: var(--a-green); flex-shrink: 0; }
+.adm-task-item:has(input:checked) .adm-task-title { text-decoration: line-through; color: var(--a-mute); }
+.adm-task-title,
+.adm-task-add {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+}
+.adm-task-title { padding: 0; min-width: 0; }
+.adm-task-title small { display: block; }
+.adm-task-add { width: 100%; padding: 4px 5px; border-radius: 5px; color: var(--a-ink-2) !important; }
+.adm-task-add:hover { background: var(--a-hover); }
+.adm-task-booking { flex-direction: column; background: #edf5ff; }
+.adm-loans-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.adm-loans-grid > div { min-width: 0; }
+.adm-loans-grid h2 { margin: 0; }
+.adm-loans-grid .adm-workspace-table table { min-width: 420px; }
+@media (max-width: 900px) {
+  .adm-loans-grid { grid-template-columns: 1fr; }
+}
