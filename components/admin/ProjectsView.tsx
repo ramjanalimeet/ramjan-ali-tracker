@@ -15,7 +15,7 @@ const blankProject: ProjectInput = {
   valueCents: 0, notes: "", fields: [],
 };
 
-export function ProjectsView() {
+export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [filter, setFilter] = useState<"All" | ProjectStatus>("Active");
   const [query, setQuery] = useState("");
@@ -26,7 +26,7 @@ export function ProjectsView() {
 
   useEffect(() => {
     let active = true;
-    api<Project[]>("projects").then((items) => {
+    ((refresh === 0 ? initial : undefined) ?? api<Project[]>("projects")).then((items) => {
       if (active) {
         setProjects(items);
         setLoading(false);
@@ -38,7 +38,7 @@ export function ProjectsView() {
       }
     });
     return () => { active = false; };
-  }, [refresh]);
+  }, [initial, refresh]);
 
   const term = query.trim().toLowerCase();
   const visible = projects.filter((project) => (filter === "All" || project.status === filter) &&

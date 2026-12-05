@@ -5,10 +5,16 @@ import type { AppCtx } from "./AdminApp";
 import type { Overview } from "./types";
 import { api, Brand, Empty, fmtDateTime, Icon, timeAgo } from "./ui";
 
-export function OverviewView({ ctx }: { ctx: AppCtx }) {
+export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<Overview> }) {
   const [o, setO] = useState<Overview | null>(null);
   useEffect(() => {
-    api<Overview>("overview").then(setO).catch((e) => ctx.toast(e.message, "error"));
+    let active = true;
+    (initial ?? api<Overview>("overview")).then((data) => {
+      if (active) setO(data);
+    }).catch((error: Error) => {
+      if (active) ctx.toast(error.message, "error");
+    });
+    return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

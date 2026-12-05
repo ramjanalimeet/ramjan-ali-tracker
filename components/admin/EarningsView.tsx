@@ -9,7 +9,7 @@ const bdt = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 });
 const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 const shortDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
-export function EarningsView() {
+export function EarningsView({ initial }: { initial?: { earnings: Promise<EarningsEntry[]>; recurring: Promise<{ monthlyCents: number }> } }) {
   const [recurring, setRecurring] = useState<number | null | undefined>(undefined);
   const [entries, setEntries] = useState<EarningsEntry[] | null>(null);
   const [period, setPeriod] = useState("all");
@@ -26,14 +26,14 @@ export function EarningsView() {
 
   useEffect(() => {
     let active = true;
-    api<EarningsEntry[]>("earnings").then((items) => {
+    (initial?.earnings ?? api<EarningsEntry[]>("earnings")).then((items) => {
       if (active) setEntries(items);
     }).catch((e: Error) => { if (active) setError(e.message); });
-    api<{ monthlyCents: number }>("earnings/recurring").then(({ monthlyCents }) => {
+    (initial?.recurring ?? api<{ monthlyCents: number }>("earnings/recurring")).then(({ monthlyCents }) => {
       if (active) setRecurring(monthlyCents);
     }).catch(() => { if (active) setRecurring(null); });
     return () => { active = false; };
-  }, []);
+  }, [initial]);
 
   const totals = entries?.reduce((result, payment) => {
     result.all += payment.amountCents;
