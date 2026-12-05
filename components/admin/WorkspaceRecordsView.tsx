@@ -92,20 +92,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
         <div>{hasStatus ? <h1>{info.title}</h1> : <h2>{info.title}</h2>}
           {!hasStatus && totals && <p>{page === "money-paid" ? "Total lent" : "Outstanding"} · {money(totals.amount)}</p>}
         </div>
-        <div className="adm-content-head-actions">
-          {isContent && <div className="adm-content-head-filters">
-            <select aria-label="Filter by stage" value={status} onChange={(e) => setStatus(e.target.value)}>
-              <option value="">All stages</option>{CONTENT_STAGES.map((stage) => <option key={stage}>{stage}</option>)}
-            </select>
-            <select aria-label="Filter by format" value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)}>
-              <option value="">All formats</option>{CONTENT_FORMATS.map((format) => <option key={format}>{format}</option>)}
-            </select>
-            <label className="adm-project-search"><Icon name="search" size={16} />
-              <input type="search" aria-label="Search content" placeholder="Search content" value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
-          </div>}
-          <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}>{info.create}</button>
-        </div>
+        <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}>{info.create}</button>
       </header>
       {isSponsor && <div className="adm-project-summary adm-earnings-summary" aria-label="Sponsorship summary">
         {cards.map(({ label, value, icon }) => <div className="adm-project-stat" key={label}>
@@ -113,7 +100,18 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
           <span>{label}</span><strong>{value ?? "—"}</strong>
         </div>)}
       </div>}
-      {isContent && visible && <p className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} contents</p>}
+      {isContent && <div className="adm-content-filter-row">
+        <select aria-label="Filter by stage" value={status} onChange={(e) => setStatus(e.target.value)}>
+          <option value="">All stages</option>{CONTENT_STAGES.map((stage) => <option key={stage}>{stage}</option>)}
+        </select>
+        <select aria-label="Filter by format" value={formatFilter} onChange={(e) => setFormatFilter(e.target.value)}>
+          <option value="">All formats</option>{CONTENT_FORMATS.map((format) => <option key={format}>{format}</option>)}
+        </select>
+        <label className="adm-project-search"><Icon name="search" size={16} />
+          <input type="search" aria-label="Search content" placeholder="Search content" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        {visible && <span className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} contents</span>}
+      </div>}
       <section className="adm-card flush" aria-label={info.title + " records"}>
         {!isContent && <div className="adm-project-tools">
           <div className="adm-workspace-filters">

@@ -3448,21 +3448,18 @@ html:has(.adm-modal[open]) {
   .adm-loans-grid { grid-template-columns: 1fr; }
 }
 
-.adm-content-head-actions,
-.adm-content-head-filters {
+.adm-content-filter-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  width: 100%;
 }
-.adm-content-head-actions { margin-inline-start: auto; }
-.adm-content-head-filters select,
-.adm-content-head-filters .adm-project-search { min-height: 32px; }
-.adm-content-head-filters .adm-project-search { min-width: 190px; }
-.adm-content-count { margin: 0; color: var(--a-ink-2); font-size: 12px; }
+.adm-content-filter-row select { width: auto; min-width: 128px; }
+.adm-content-filter-row .adm-project-search { min-width: 190px; margin-inline-start: auto; }
+.adm-content-count { color: var(--a-ink-2); font-size: 12px; }
 .adm-content-row-actions { white-space: nowrap; }
 .adm-content-row-actions .adm-btn + .adm-btn { margin-inline-start: 6px; }
-@media (max-width: 900px) {
-  .adm-content-head-actions { margin-inline-start: 0; width: 100%; }
-  .adm-content-head-filters { flex: 1; }
+@media (max-width: 600px) {
+  .adm-content-filter-row .adm-project-search { margin-inline-start: 0; width: 100%; }
 }
