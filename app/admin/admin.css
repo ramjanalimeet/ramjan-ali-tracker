@@ -3596,6 +3596,17 @@ html:has(.adm-modal[open]) {
 .adm-meeting-form, .adm-meeting-setup { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: end; }
 .adm-meeting-setup { grid-template-columns: minmax(0, 1fr) auto; }
 .adm-meeting-setup:has(> button:only-child) { display: block; }
+.adm-connection-settings { gap: 10px; }
+.adm-connection-item { border: 1px solid var(--a-line); border-radius: 10px; background: var(--a-bg); overflow: hidden; }
+.adm-connection-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 14px; }
+.adm-connection-row h3 { margin: 0 0 3px; }
+.adm-connection-row p { margin: 0; color: var(--a-ink-2); font-size: 12px; overflow-wrap: anywhere; }
+.adm-connection-edit { padding: 15px; border-top: 1px solid var(--a-line); background: var(--a-side); }
+.adm-connection-edit .adm-hint { margin: 0; }
+.adm-connection-edit details > summary { cursor: pointer; font-size: 12px; }
+.adm-connection-edit details > .adm-stack { margin-top: 12px; }
+.adm-connection-edit .adm-code { max-height: 220px; overflow: auto; }
+@media (max-width: 600px) { .adm-connection-row { grid-template-columns: minmax(0, 1fr) auto; } .adm-connection-row .adm-status { grid-column: 1; grid-row: 2; width: max-content; } .adm-connection-row .adm-btn { grid-column: 2; grid-row: 1 / 3; } }
 .adm-meeting-form label, .adm-meeting-setup label { display: grid; gap: 5px; color: var(--a-ink-2); font-size: 12px; font-weight: 600; }
 .adm-meeting-form input, .adm-meeting-form select, .adm-meeting-form textarea, .adm-meeting-setup input, .adm-meeting-search { width: 100%; min-width: 0; padding: 9px 11px; border: 1px solid var(--a-line); border-radius: 8px; background: var(--a-bg); color: var(--a-ink); font: inherit; }
 .adm-meeting-form :is(input, select, textarea):focus-visible, .adm-meeting-setup input:focus-visible, .adm-meeting-search:focus-visible { outline: 2px solid #9ad530; outline-offset: 1px; }
