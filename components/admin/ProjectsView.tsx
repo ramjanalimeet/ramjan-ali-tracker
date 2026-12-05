@@ -17,7 +17,7 @@ const blankProject: ProjectInput = {
 
 export function ProjectsView() {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [filter, setFilter] = useState<"All" | ProjectStatus>("All");
+  const [filter, setFilter] = useState<"All" | ProjectStatus>("Active");
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<Project | "new" | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -46,14 +46,12 @@ export function ProjectsView() {
       .some((value) => value.toLowerCase().includes(term))));
   const active = projects.filter((project) => project.status === "Active");
   const pending = projects.filter((project) => project.status === "Pending");
-  const recurring = active.reduce((total, project) => total + (project.projectType === "Monthly" ? project.valueCents : 0), 0);
   const opportunity = pending.reduce((total, project) => total + project.valueCents, 0);
   const received = projects.reduce((total, project) => total + project.receivedCents, 0);
   const stats = [
     { label: "Active", value: active.length, icon: "sparkle", tone: "green" },
     { label: "Pending", value: pending.length, icon: "clock", tone: "amber" },
     { label: "Total Projects", value: projects.length, icon: "folder", tone: "neutral" },
-    { label: "Monthly Recurring", value: money(recurring), icon: "calendar", tone: "green", hint: "Active monthly rates" },
     { label: "Pending Opportunity", value: money(opportunity), icon: "clock", tone: "amber", hint: "Pending project values" },
     { label: "Earnings received", value: money(received), icon: "form", tone: "green" },
   ];
@@ -80,7 +78,7 @@ export function ProjectsView() {
           setRefresh((current) => current + 1);
         }}>Try again</button>
       </section> : <>
-        <div className="adm-project-summary adm-project-summary-six" aria-label="Project summary">
+        <div className="adm-project-summary" aria-label="Project summary">
           {stats.map(({ label, value, icon, tone, hint }) => (
             <div className="adm-project-stat" key={label}>
               <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>

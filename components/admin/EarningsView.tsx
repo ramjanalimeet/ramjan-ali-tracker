@@ -10,6 +10,7 @@ const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC"
 const shortDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
 export function EarningsView() {
+  const [recurring, setRecurring] = useState<number | null | undefined>(undefined);
   const [entries, setEntries] = useState<EarningsEntry[] | null>(null);
   const [period, setPeriod] = useState("all");
   const [query, setQuery] = useState("");
@@ -28,6 +29,9 @@ export function EarningsView() {
     api<EarningsEntry[]>("earnings").then((items) => {
       if (active) setEntries(items);
     }).catch((e: Error) => { if (active) setError(e.message); });
+    api<{ monthlyCents: number }>("earnings/recurring").then(({ monthlyCents }) => {
+      if (active) setRecurring(monthlyCents);
+    }).catch(() => { if (active) setRecurring(null); });
     return () => { active = false; };
   }, []);
 
@@ -42,6 +46,7 @@ export function EarningsView() {
     { label: `${monthName.format(new Date(today))} earnings`, value: totals && usd.format(totals.current / 100), icon: "calendar", tone: "green" },
     { label: `${monthName.format(previousDate)} earnings`, value: totals && usd.format(totals.previous / 100), icon: "clock", tone: "neutral" },
     { label: "Total earnings", value: totals && usd.format(totals.all / 100), icon: "form", tone: "green" },
+    { label: "Monthly Recurring", value: typeof recurring === "number" ? usd.format(recurring / 100) : undefined, icon: "clock", tone: "green", hint: recurring === null ? "Could not load monthly rates" : "Active monthly rates" },
     { label: "Total in Bangladeshi taka", value: totals && `৳${bdt.format(totals.all / 100 * BDT_PER_USD)}`, icon: "globe", tone: "amber" },
   ];
 
@@ -75,12 +80,13 @@ export function EarningsView() {
           </label>
         </div>
       </header>
-      <div className="adm-project-summary adm-earnings-summary" aria-label="Earnings summary">
-        {stats.map(({ label, value, icon, tone }) => (
+      <div className="adm-project-summary adm-earnings-summary adm-earnings-summary-five" aria-label="Earnings summary">
+        {stats.map(({ label, value, icon, tone, hint }) => (
           <div className="adm-project-stat" key={label}>
             <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
             <span>{label}</span>
             <strong>{value ?? "—"}</strong>
+            {hint && <small>{hint}</small>}
             {icon === "globe" && <small>Fixed rate · ৳{BDT_PER_USD} per USD</small>}
           </div>
         ))}
