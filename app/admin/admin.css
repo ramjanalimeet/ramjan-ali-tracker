@@ -3306,52 +3306,62 @@ html:has(.adm-modal[open]) {
   .adm-earnings-summary-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+.adm-task-head { flex-wrap: wrap; }
 .adm-task-toolbar,
 .adm-task-filters,
 .adm-task-nav {
   display: flex;
   align-items: end;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
-.adm-task-toolbar {
-  padding: 12px 16px;
-  justify-content: space-between;
-}
-.adm-task-toolbar .adm-task-nav { margin-inline-start: auto; }
+.adm-task-toolbar { margin-inline-start: auto; gap: 12px; }
 .adm-task-filters .adm-field { margin: 0; }
-.adm-task-scroll { overflow-x: auto; }
-.adm-task-board { min-width: 870px; }
-.adm-task-days,
-.adm-task-cells {
+.adm-task-board {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
 }
-.adm-task-days > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 10px 12px;
+.adm-task-day {
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.adm-task-day > header {
+  padding: 11px 10px;
   background: var(--a-side);
+  border-bottom: 1px solid var(--a-line);
 }
-.adm-task-days span { color: var(--a-ink-2); font-size: 12px; }
-.adm-task-days .today { background: var(--a-active); color: var(--a-active-ink); }
-.adm-task-section h2 {
+.adm-task-day > header.today {
+  background: var(--a-active);
+  color: var(--a-active-ink);
+}
+.adm-task-day h2 { margin: 0; font-size: 14px; }
+.adm-task-day time { color: var(--a-ink-2); font-size: 12px; }
+.adm-task-section {
+  padding: 8px;
+  min-height: 76px;
+}
+.adm-task-section + .adm-task-section { border-top: 1px solid var(--a-line); }
+.adm-task-section h3 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 8px 12px;
-  background: #f1f4ee;
-  border-block: 1px solid var(--a-line);
-  font-size: 13px;
+  gap: 5px;
+  margin: 0 0 5px;
+  font-size: 12px;
 }
-.adm-task-cell {
-  min-height: 112px;
-  padding: 6px;
-  border-inline-end: 1px solid var(--a-line);
+.adm-task-section h3 svg { flex-shrink: 0; color: var(--a-ink-2); }
+@media (max-width: 1200px) {
+  .adm-task-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-.adm-task-cell:last-child { border-inline-end: 0; }
+@media (max-width: 900px) {
+  .adm-task-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .adm-task-toolbar { margin-inline-start: 0; }
+}
+@media (max-width: 560px) {
+  .adm-task-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .adm-task-item,
 .adm-task-booking {
   display: flex;

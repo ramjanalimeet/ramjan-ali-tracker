@@ -70,57 +70,52 @@ export function TaskView() {
 
   return (
     <div className="adm-stack adm-project-page">
-      <header className="adm-head">
+      <header className="adm-head adm-task-head">
         <div><h1>Task</h1><p>Weekly planner · Dhaka time</p></div>
-        <button className="adm-btn primary" onClick={() => add(days.includes(today) ? today : week, "Project tasks")}>New task</button>
+        <div className="adm-task-toolbar">
+          <div className="adm-task-filters">
+            <Field label="Month"><input type="month" aria-label="Month" value={month} min="1900-01" max="9998-12" onChange={(event) => {
+              const next = event.target.value;
+              if (/^\d{4}-(0[1-9]|1[0-2])$/.test(next) && next >= "1900-01" && next <= "9998-12") changeWeek(saturdayOf(next + "-01"), next);
+            }} /></Field>
+            <Field label="Week"><select aria-label="Week" value={week} onChange={(event) => changeWeek(event.target.value)}>
+              {weeks.map((item) => <option value={item} key={item}>{weekLabel(item)}</option>)}
+            </select></Field>
+          </div>
+          <div className="adm-task-nav" aria-label="Week navigation">
+            <button className="adm-btn sm" aria-label="Previous week" disabled={week <= FIRST_WEEK} onClick={() => stepWeek(-7)}>←</button>
+            <button className="adm-btn sm" onClick={() => changeWeek(saturdayOf(today), today.slice(0, 7))}>This week</button>
+            <button className="adm-btn sm" aria-label="Next week" disabled={week >= LAST_WEEK} onClick={() => stepWeek(7)}>→</button>
+          </div>
+          <button className="adm-btn primary" onClick={() => add(days.includes(today) ? today : week, "Project tasks")}>New task</button>
+        </div>
       </header>
-      <div className="adm-card adm-task-toolbar">
-        <div className="adm-task-filters">
-          <Field label="Month"><input type="month" aria-label="Month" value={month} min="1900-01" max="9998-12" onChange={(event) => {
-            const next = event.target.value;
-            if (/^\d{4}-(0[1-9]|1[0-2])$/.test(next) && next >= "1900-01" && next <= "9998-12") changeWeek(saturdayOf(next + "-01"), next);
-          }} /></Field>
-          <Field label="Week"><select aria-label="Week" value={week} onChange={(event) => changeWeek(event.target.value)}>
-            {weeks.map((item) => <option value={item} key={item}>{weekLabel(item)}</option>)}
-          </select></Field>
-        </div>
-        <div className="adm-task-nav" aria-label="Week navigation">
-          <button className="adm-btn sm" aria-label="Previous week" disabled={week <= FIRST_WEEK} onClick={() => stepWeek(-7)}>←</button>
-          <button className="adm-btn sm" onClick={() => changeWeek(saturdayOf(today), today.slice(0, 7))}>This week</button>
-          <button className="adm-btn sm" aria-label="Next week" disabled={week >= LAST_WEEK} onClick={() => stepWeek(7)}>→</button>
-        </div>
-      </div>
       {error && <p className="adm-error" role="alert">{error} <button className="adm-btn sm" onClick={() => { setError(""); setRefresh((n) => n + 1); }}>Reload week</button></p>}
       {!data && !error && <span className="adm-hint" role="status">Loading week…</span>}
-      <div className="adm-task-scroll adm-card" tabIndex={0} role="region" aria-label="Saturday to Friday task board">
-        <div className="adm-task-board">
-          <div className="adm-task-days">
-            {days.map((day) => <div key={day} className={day === today ? "today" : ""} aria-current={day === today ? "date" : undefined}>
-              <strong>{dayName.format(new Date(day))}</strong><span>{dateLabel(day)}</span>
-            </div>)}
-          </div>
+      <div className="adm-task-board" role="region" aria-label="Saturday to Friday task board">
+        {days.map((day) => <article key={day} className="adm-card adm-task-day" aria-labelledby={`task-day-${day}`}>
+          <header className={day === today ? "today" : undefined} aria-current={day === today ? "date" : undefined}>
+            <h2 id={`task-day-${day}`}>{dayName.format(new Date(day))}</h2>
+            <time dateTime={day}>{dateLabel(day)}</time>
+          </header>
           {TASK_CATEGORIES.map((category) => <section key={category} className="adm-task-section" aria-label={category}>
-            <h2><Icon name={category === "Meetings" ? "calendar" : category === "Marketing" ? "sparkle" : "folder"} size={16} />{category}</h2>
-            <div className="adm-task-cells">
-              {days.map((day) => <div key={day} className="adm-task-cell">
-                {data?.tasks.filter((item) => item.day === day && item.category === category).map((item) => <div className="adm-task-item" key={item.id}>
-                  <input type="checkbox" aria-label={`Complete ${item.title}`} checked={item.done} disabled={checking !== null} onChange={(event) => void toggle(item, event.target.checked)} />
-                  <button type="button" className="adm-task-title" disabled={checking === item.id} onClick={() => setEditor(item)}>
-                    {item.title}{item.time && <small>{item.time}</small>}
-                  </button>
-                </div>)}
-                {category === "Meetings" && data?.meetings.filter((meeting) => dhakaDay(meeting.start_at) === day).map((meeting) => <div className="adm-task-booking" key={meeting.id}>
-                  <strong>{meeting.title || "Meeting"}</strong>
-                  <small>{timeOfDay.format(meeting.start_at)}{meeting.name && ` · ${meeting.name}`}</small>
-                  {/^https?:\/\//i.test(meeting.meeting_url) && <a href={meeting.meeting_url} target="_blank" rel="noreferrer">Join meeting</a>}
-                </div>)}
-                <button type="button" className="adm-task-add" aria-label={`Add ${category} for ${dateLabel(day)}`} onClick={() => add(day, category)}>
-                  <span aria-hidden="true">+</span> {category === "Meetings" ? "Add meeting" : "Add task"}
-                </button>
-              </div>)}
-            </div>
+            <h3><Icon name={category === "Meetings" ? "calendar" : category === "Marketing" ? "sparkle" : "folder"} size={15} />{category}</h3>
+            {data?.tasks.filter((item) => item.day === day && item.category === category).map((item) => <div className="adm-task-item" key={item.id}>
+              <input type="checkbox" aria-label={`Complete ${item.title}`} checked={item.done} disabled={checking !== null} onChange={(event) => void toggle(item, event.target.checked)} />
+              <button type="button" className="adm-task-title" disabled={checking === item.id} onClick={() => setEditor(item)}>
+                {item.title}{item.time && <small>{item.time}</small>}
+              </button>
+            </div>)}
+            {category === "Meetings" && data?.meetings.filter((meeting) => dhakaDay(meeting.start_at) === day).map((meeting) => <div className="adm-task-booking" key={meeting.id}>
+              <strong>{meeting.title || "Meeting"}</strong>
+              <small>{timeOfDay.format(meeting.start_at)}{meeting.name && ` · ${meeting.name}`}</small>
+              {/^https?:\/\//i.test(meeting.meeting_url) && <a href={meeting.meeting_url} target="_blank" rel="noreferrer">Join meeting</a>}
+            </div>)}
+            <button type="button" className="adm-task-add" aria-label={`Add ${category} for ${dateLabel(day)}`} onClick={() => add(day, category)}>
+              <span aria-hidden="true">+</span> {category === "Meetings" ? "Add meeting" : "Add task"}
+            </button>
           </section>)}
-        </div>
+        </article>)}
       </div>
       {editor && <TaskEditor task={editor} close={() => setEditor(null)} saved={(day) => {
         if (day && !days.includes(day)) changeWeek(saturdayOf(day), day.slice(0, 7));

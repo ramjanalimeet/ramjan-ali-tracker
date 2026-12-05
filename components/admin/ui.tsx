@@ -117,6 +117,7 @@ const P: Record<string, ReactNode> = {
   trash: <path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" />,
   refresh: <path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4" />,
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  checklist: <><rect x="5" y="3" width="14" height="18" rx="2" /><path d="m8 9 1.5 1.5L12 8m2 1h2m-8 6 1.5 1.5L12 14m2 1h2" /></>,
   check: <path d="m5 12 5 5 9-10" />,
   search: (
     <>
