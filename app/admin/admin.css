@@ -3577,3 +3577,8 @@ html:has(.adm-modal[open]) {
 .adm-growth-metric { justify-content: flex-start; }
 .adm-growth-metric-label { display: flex; align-items: flex-end; min-height: 26px; }
 @media (max-width: 760px) { .adm-growth-heading { align-items: flex-start; } }
+
+/* Overview metrics are read-only */
+.adm-growth-metric, .adm-growth-metric.featured { background: #f3facf; border-color: #e3eeac; cursor: default; }
+.adm-growth-metric:hover { border-color: #e3eeac; transform: none; }
+.adm-growth-metric-icon, .adm-growth-metric.featured .adm-growth-metric-icon { background: #dafa72; }
