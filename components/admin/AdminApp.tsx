@@ -58,9 +58,8 @@ export function AdminApp() {
     return () => window.removeEventListener("admin:logout", out);
   }, []);
 
-  if (authed === null) return <div className="adm-boot" />;
-  if (!authed) return <Login onDone={() => setAuthed(true)} />;
-  return <Shell />;
+  if (authed === false) return <Login onDone={() => setAuthed(true)} />;
+  return <Shell ready={authed === true} />;
 }
 
 function Login({ onDone }: { onDone: () => void }) {
@@ -123,8 +122,8 @@ function viewFromHash(): View {
   return NAV.find((item) => item.id === window.location.hash.slice(1))?.id ?? "overview";
 }
 
-function Shell() {
-  const [view, setView] = useState<View>(viewFromHash);
+function Shell({ ready }: { ready: boolean }) {
+  const [view, setView] = useState<View | null>(null);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [unread, setUnread] = useState(0);
   const [settings, setSettings] = useState<SettingsTab | null>(null);
@@ -164,23 +163,27 @@ function Shell() {
       .catch(() => {});
   }, [toast]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const fromHash = () => {
       const h = location.hash.slice(1);
       if (h === "settings") setSettings("email");
-      else setView(viewFromHash());
+      setView((current) => h === "settings" && current ? current : viewFromHash());
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     reloadAccounts().catch(() => {});
     refreshBadge();
     const t = setInterval(refreshBadge, 5_000);
     return () => {
       ++badgeRequest.current;
-      window.removeEventListener("hashchange", fromHash);
       clearInterval(t);
     };
-  }, [reloadAccounts, refreshBadge]);
+  }, [ready, reloadAccounts, refreshBadge]);
 
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -194,12 +197,13 @@ function Shell() {
   };
 
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
-  const current = NAV.find((n) => n.id === view)!;
+  const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
+  const widePage = view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
-      <aside className="adm-side">
+      <aside className="adm-side" inert={!ready}>
         <div className="adm-ws-wrap">
           <button className="adm-ws" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>
             <span className="adm-ws-logo">R</span>
@@ -251,32 +255,35 @@ function Shell() {
 
       <div className="adm-main">
         <div className="adm-topbar">
-          <button className="adm-icon-btn adm-burger" onClick={() => setNavOpen(true)} aria-label="Menu">
+          <button className="adm-icon-btn adm-burger" disabled={!ready} onClick={() => setNavOpen(true)} aria-label="Menu">
             <Icon name="menu" />
           </button>
-          <span className="adm-crumb">
+          {current && <span className="adm-crumb">
             <Icon name={current.icon} size={16} /> {current.label}
-          </span>
+          </span>}
         </div>
-        <div className={`adm-page${view === "projects" || view === "earnings" || view === "meetings" || workspacePage ? " adm-project-page-wrap" : ""}`}>
-          {view === "overview" && <OverviewView ctx={ctx} />}
-          {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
-          {view === "meetings" && <MeetingsView />}
-          {view === "blogs" && <BlogsView ctx={ctx} />}
-          {view === "contacts" && <ContactsView ctx={ctx} />}
-          {view === "projects" && <ProjectsView />}
-          {view === "earnings" && <EarningsView />}
-          {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
+        <div className={`adm-page${widePage ? " adm-project-page-wrap" : ""}`}>
+          {!ready && <span className="adm-boot-label" role="status">Loading workspace…</span>}
+          {ready && <>
+            {view === "overview" && <OverviewView ctx={ctx} />}
+            {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
+            {view === "meetings" && <MeetingsView />}
+            {view === "blogs" && <BlogsView ctx={ctx} />}
+            {view === "contacts" && <ContactsView ctx={ctx} />}
+            {view === "projects" && <ProjectsView />}
+            {view === "earnings" && <EarningsView />}
+            {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
+          </>}
         </div>
       </div>
 
-      {settings && (
+      {ready && settings && (
         <SettingsModal
           ctx={ctx}
           initial={settings}
           onClose={() => {
             setSettings(null);
-            if (location.hash === "#settings") history.replaceState(null, "", `#${view}`);
+            if (location.hash === "#settings") history.replaceState(null, "", `#${view ?? "overview"}`);
           }}
         />
       )}
