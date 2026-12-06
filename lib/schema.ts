@@ -62,7 +62,8 @@ export const SITE_SCHEMA = {
     {
       "@type": "Organization",
       "@id": `${SITE_URL}/#business`,
-      name: "Ramjan Ali Akash, Local SEO & AI Visibility for Local Businesses",
+      name: "Ramjan Ali Akash",
+      slogan: "Local SEO & AI Visibility for Local Businesses",
       alternateName: "Ramjan Ali",
       url: `${SITE_URL}/`,
       image: { "@id": PORTRAIT_SCHEMA["@id"] },

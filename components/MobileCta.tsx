@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { LEGAL_PAGES } from "@/lib/legal";
-import { AVATAR } from "@/lib/site";
+import { AVATAR, SITE_NAME } from "@/lib/site";
 import { WEBSITE_DESIGN } from "@/lib/services";
 
 const HirePopup = dynamic(() => import("./HirePopup").then((mod) => mod.HirePopup), { ssr: false });
@@ -90,12 +90,12 @@ export function MobileCta() {
             <div className="mcta-top">
               <span className="mcta-avatar">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={AVATAR} alt="Ramjan Ali" width={46} height={46} />
+                <img src={AVATAR} alt={SITE_NAME} width={46} height={46} />
                 <i className="mcta-dot" aria-hidden="true" />
               </span>
               <span className="mcta-who">
-                <b>Ramjan Ali</b>
-                <small>SEO &amp; GEO Specialist</small>
+                <b>{SITE_NAME}</b>
+                <small>Local SEO &amp; AI Visibility Specialist</small>
               </span>
               <span className="mcta-avail">
                 <i aria-hidden="true" />

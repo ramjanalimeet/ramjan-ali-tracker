@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Ramjan Ali | Local SEO & AI Visibility for Local Businesses",
-    short_name: "Ramjan Ali",
+    name: "Ramjan Ali Akash | Local SEO & AI Visibility Specialist",
+    short_name: "Ramjan Ali Akash",
     description: "Local SEO and AI visibility for local businesses.",
     start_url: "/",
     display: "browser",

@@ -5,7 +5,7 @@ import { PostCards } from "./PostCards";
 import { RelatedLinks } from "./RelatedLinks";
 import { MainCta } from "./MainCta";
 import { type Post, formatDate, topicOf } from "@/lib/posts";
-import { type FaqItem, SITE_URL, faqSchema } from "@/lib/site";
+import { AVATAR, type FaqItem, PROFILE_IMAGE, SITE_NAME, SITE_URL, faqSchema } from "@/lib/site";
 
 /** Page frame for a blog article: header, body, sidebar, related posts and CTA. */
 export function ArticleLayout({
@@ -99,7 +99,11 @@ export function ArticleLayout({
           <h1 style={{ maxWidth: "22ch", fontSize: "clamp(34px,4.6vw,60px)" }}>{post.title}</h1>
           <p className="lead">{lead}</p>
           <div className="ameta">
-            <span>By Ramjan Ali Akash</span>
+            <Link className="ameta-by" href="/about" rel="author">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={AVATAR} alt="" width={28} height={28} />
+              By {SITE_NAME}
+            </Link>
             <span>{post.minutes} min read</span>
             <span>
               Updated <time dateTime={updated}>{formatDate(updated)}</time>
@@ -143,6 +147,33 @@ export function ArticleLayout({
                 </div>
               </section>
             )}
+            <aside className="author-box" aria-label="About the author">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={PROFILE_IMAGE.url}
+                alt={PROFILE_IMAGE.alt}
+                width={PROFILE_IMAGE.width}
+                height={PROFILE_IMAGE.height}
+                loading="lazy"
+                decoding="async"
+              />
+              <div>
+                <p className="author-kicker">Written by</p>
+                <p className="author-name">
+                  <Link href="/about" rel="author">
+                    {SITE_NAME}
+                  </Link>
+                </p>
+                <p className="author-role">Local SEO &amp; AI Visibility Specialist · Dhaka, Bangladesh</p>
+                <p>
+                  I help local businesses get found on Google, Google Maps and in AI search. Every guide here comes from
+                  work on real Business Profiles and websites.
+                </p>
+                <Link className="author-more" href="/about">
+                  More about me <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </aside>
           </article>
           <aside className="aside">
             <div className="panel">

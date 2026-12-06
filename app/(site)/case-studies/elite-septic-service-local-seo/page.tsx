@@ -12,6 +12,7 @@ export default function EliteSepticCaseStudy() {
     <>
       <CaseStudyHero
         name="Elite Septic Service"
+        path={ELITE_SEPTIC_PATH}
         context="Industry example · Lufkin and Jasper, Texas"
         title={title}
         summary={description}
