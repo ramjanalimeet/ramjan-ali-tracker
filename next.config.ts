@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { RETIRED_CITY_SLUGS } from "./lib/cities";
 import { ALSO_SERVED } from "./lib/industries";
 
 const SECURITY_HEADERS = [
@@ -41,6 +42,8 @@ const nextConfig: NextConfig = {
       { source: "/locations/georgia", destination: "/locations", permanent: true },
       { source: "/locations/arizona", destination: "/locations", permanent: true },
       { source: "/locations/north-carolina", destination: "/locations", permanent: true },
+      // City pages outside ACTIVE_GROUPS (lib/cities) are retired and listed on /locations.
+      ...RETIRED_CITY_SLUGS.map((slug) => ({ source: `/locations/${slug}`, destination: "/locations", permanent: true })),
       { source: "/blog/local-seo", destination: "/blog", permanent: true },
       { source: "/blog/google-maps", destination: "/blog", permanent: true },
       { source: "/blog/technical-seo", destination: "/blog", permanent: true },

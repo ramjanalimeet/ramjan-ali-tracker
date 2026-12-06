@@ -18,8 +18,17 @@ async function read<T>(path: string): Promise<T | null> {
   return (await response.json()) as T;
 }
 
+/**
+ * Dashboard-published articles. Returns [] when the store cannot be reached, so /blog and
+ * post-sitemap.xml still serve the built-in articles instead of failing with a 500.
+ */
 export async function publishedBlogs() {
-  return (await read<Summary[]>("")) ?? [];
+  try {
+    return (await read<Summary[]>("")) ?? [];
+  } catch (error) {
+    console.error("publishedBlogs:", error);
+    return [];
+  }
 }
 
 export function publishedBlog(slug: string) {
