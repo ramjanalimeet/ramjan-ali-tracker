@@ -201,6 +201,33 @@ ol {
 .logo b {
   color: var(--accent-deep);
 }
+.hdr .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.logo-img {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  object-fit: cover;
+  background: var(--card);
+  border: 2px solid var(--accent);
+  box-shadow: 0 6px 16px -8px rgba(17, 18, 16, 0.45);
+}
+@media (max-width: 380px) {
+  .hdr .logo {
+    font-size: 18px;
+  }
+  .logo-img {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+}
 .links {
   display: flex;
   gap: 2px;
