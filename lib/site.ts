@@ -11,9 +11,9 @@ export const PROFILE_IMAGE = {
   url: "/assets/ramjan-ali-akash-portrait.webp",
   width: 800,
   height: 864,
-  alt: "Portrait of Ramjan Ali Akash",
+  alt: "Ramjan Ali Akash, Local SEO and AI visibility specialist in Dhaka, Bangladesh",
 };
-export const OG_ALT = "Ramjan Ali - Local SEO and AI visibility for local businesses";
+export const OG_ALT = "Ramjan Ali Akash, Local SEO and AI visibility specialist for local businesses";
 
 export const SOCIAL = [
   { label: "YouTube", href: "https://www.youtube.com/@Ramjanali-Akash" },

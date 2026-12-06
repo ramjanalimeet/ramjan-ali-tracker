@@ -175,7 +175,7 @@ export default function RoofingStormDamageLeadsPage() {
       </div>
       <p>A short &quot;How to spot a storm chaser&quot; section on your inspection page also performs well: it answers a real worry and positions you as the safe choice.</p>
       <h2 id="markets">Storm-heavy markets</h2>
-      <p>Some areas see severe weather often enough that storm SEO is a year-round priority. North Texas sits in a hail corridor, which is why roofers in <Link href="/locations/mckinney">McKinney</Link>, <Link href="/locations/lubbock">Lubbock</Link> and <Link href="/locations/tyler">Tyler</Link> plan storm content well before spring. On Florida&apos;s coasts, hurricane and wind damage drive the same pattern for roofers around <Link href="/locations/cape-coral">Cape Coral</Link> and <Link href="/locations/port-st-lucie">Port St. Lucie</Link>.</p>
+      <p>Some areas see severe weather often enough that storm SEO is a year-round priority. North Texas sits in a hail corridor, which is why roofers in McKinney, Lubbock and Tyler plan storm content well before spring. On Florida&apos;s coasts, hurricane and wind damage drive the same pattern for roofers around Cape Coral and Port St. Lucie.</p>
       <h2 id="measure">How to measure storm SEO</h2>
       <ul>
       <li>Calls and form leads by town in the 30 days after each storm.</li>

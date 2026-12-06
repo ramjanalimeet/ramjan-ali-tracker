@@ -16,7 +16,7 @@ import { ELITE_SEPTIC_METRICS, ELITE_SEPTIC_PATH } from "@/lib/elite-septic";
 export const metadata = pageMeta({
   title: "Local SEO Services for Local Businesses | Ramjan Ali Akash",
   description:
-    "Local SEO services that win Google map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly map rank tracking.",
+    "Local SEO services that win map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly rank tracking.",
   path: "/seo-services/local-seo",
 });
 
@@ -74,7 +74,7 @@ const SCHEMA = {
       url: `${SITE_URL}/seo-services/local-seo`,
       name: "Local SEO Services for Local Businesses | Ramjan Ali Akash",
       description:
-        "Local SEO services that win Google map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly map rank tracking.",
+        "Local SEO services that win map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly rank tracking.",
       isPartOf: {
         "@id": `${SITE_URL}/#website`,
       },
@@ -110,7 +110,7 @@ const SCHEMA = {
       "@id": `${SITE_URL}/seo-services/local-seo#service`,
       name: "Local SEO",
       description:
-        "Local SEO services that win Google map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly map rank tracking.",
+        "Local SEO services that win map pack rankings: Google Business Profile, service and area pages, reviews, citations, local links and monthly rank tracking.",
       url: `${SITE_URL}/seo-services/local-seo`,
       provider: {
         "@id": `${SITE_URL}/#business`,

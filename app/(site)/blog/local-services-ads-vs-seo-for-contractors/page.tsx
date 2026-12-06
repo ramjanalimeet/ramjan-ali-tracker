@@ -8,7 +8,7 @@ import { type FaqItem } from "@/lib/site";
 const post = getPost("local-services-ads-vs-seo-for-contractors")!;
 
 export const metadata = postMeta(post, {
-  title: "Local Services Ads vs SEO for Contractors: Cost, Leads & Which Wins",
+  title: "Local Services Ads vs SEO for Contractors: Which Wins?",
   description:
     "Local Services Ads vs local SEO vs Google Ads for roofers, plumbers, HVAC and septic companies: how each is paid, cost per lead over time and which to choose.",
 });

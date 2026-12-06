@@ -8,7 +8,7 @@ import { type FaqItem } from "@/lib/site";
 const post = getPost("google-business-profile-suspended")!;
 
 export const metadata = postMeta(post, {
-  title: "Google Business Profile Suspended? How Contractors Get Reinstated",
+  title: "Google Business Profile Suspended? How to Get Reinstated",
   description:
     "Why Google suspends contractor and service-area business profiles, what to fix before you appeal, and the evidence that gets a suspended profile reinstated.",
 });

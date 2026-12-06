@@ -108,7 +108,7 @@ export default function HighValuePlumbingKeywordsPage() {
       </table>
       </div>
       <div className="note">
-      <p><strong>Local twist:</strong> soil and housing stock change the list. Expansive clay soil in parts of Texas makes slab leak searches common, which is why <Link href="/locations/mckinney">McKinney</Link> plumbers often rank slab leak pages early. Older housing stock means more repipe and polybutylene searches. Build for the jobs your area actually produces.</p>
+      <p><strong>Local twist:</strong> soil and housing stock change the list. Expansive clay soil in parts of Texas makes slab leak searches common, which is why McKinney plumbers often rank slab leak pages early. Older housing stock means more repipe and polybutylene searches. Build for the jobs your area actually produces.</p>
       </div>
       <h2 id="long-tail">Low-competition long-tail searches</h2>
       <p>Long, specific searches have less competition and more motivated searchers. They are usually the fastest wins for a plumbing site.</p>

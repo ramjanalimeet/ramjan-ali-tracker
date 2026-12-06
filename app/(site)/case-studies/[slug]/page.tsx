@@ -18,6 +18,12 @@ export function generateStaticParams() {
 
 type Props = { params: Promise<{ slug: string }> };
 
+/** Fits a description inside the ~160 characters Google shows, cutting at a word boundary. */
+function clipDescription(text: string, max = 158) {
+  if (text.length <= max) return text;
+  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "").replace(/[,;:.\s]+$/, "")}…`;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).slug;
   const c = getCase(slug);
@@ -25,15 +31,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const overview = getCaseOverview(slug);
     if (!overview) return {};
     return pageMeta({
-      title: `${overview.name} | Website Overview`,
-      description: overview.summary,
+      title: `${overview.name} Website Case Study | Ramjan Ali Akash`,
+      description: clipDescription(
+        `${overview.summary} See the website build, key pages and what it was designed to do, by Ramjan Ali Akash.`,
+      ),
       path: caseOverviewPath(slug),
       image: { url: caseOverviewCover(slug), width: 960, height: 540, alt: overview.alt },
     });
   }
   return pageMeta({
-    title: `${c.title} | Local SEO Case Study`,
-    description: c.summary.slice(0, 160),
+    title: `${c.title} | Local SEO Case Study`.length <= 60 ? `${c.title} | Local SEO Case Study` : c.title,
+    description: clipDescription(c.summary),
     path: `/case-studies/${c.slug}`,
     type: "article",
     image: { url: c.image, width: 1280, height: 720, alt: c.imageAlt },
