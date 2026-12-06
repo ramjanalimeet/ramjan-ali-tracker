@@ -1,20 +1,71 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { POSTS } from "@/lib/posts";
 import type { DashboardBlog } from "@/lib/dashboard-blogs";
 import type { AppCtx } from "./AdminApp";
-import { api, Empty, Field, fmtDateTime, Modal } from "./ui";
+import { api, Empty, Field, Modal, Status } from "./ui";
 
 const filters = [
-  { id: "published", label: "Published" },
-  { id: "scheduled", label: "Scheduled" },
-  { id: "draft", label: "Draft" },
   { id: "all", label: "All" },
+  { id: "scheduled", label: "Scheduled" },
+  { id: "published", label: "Published" },
+  { id: "draft", label: "Draft" },
 ] as const;
+type FilterId = (typeof filters)[number]["id"];
+type PostStatus = DashboardBlog["current_status"];
+
+/** One row in the list: a dashboard entry, or one of the built-in articles in lib/posts.ts. */
+type Row = { slug: string; title: string; status: PostStatus; at: number | null; entry?: DashboardBlog };
+
+const TZ = "Asia/Dhaka";
+const DAY_MS = 86_400_000;
+const dayKey = (t: number) => new Date(t + 6 * 3600_000).toISOString().slice(0, 10);
+const monthLabel = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: TZ });
+const dayLabel = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: TZ });
+const timeLabel = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+
+/** Sections in display order. Upcoming posts read soonest first; published newest first. */
+const SECTIONS: { status: PostStatus; title: string; asc: boolean }[] = [
+  { status: "scheduled", title: "Scheduled", asc: true },
+  { status: "published", title: "Published", asc: false },
+  { status: "draft", title: "Drafts", asc: false },
+];
+
+function relativeDay(key: string) {
+  const today = dayKey(Date.now());
+  if (key === today) return "Today";
+  if (key === dayKey(Date.now() + DAY_MS)) return "Tomorrow";
+  if (key === dayKey(Date.now() - DAY_MS)) return "Yesterday";
+  return null;
+}
+
+/** Groups rows by month, then by Dhaka calendar day. Rows without a date go last. */
+function groupByDate(rows: Row[], asc: boolean) {
+  const sorted = [...rows].sort((a, b) => {
+    if (a.at === null || b.at === null) return a.at === null ? (b.at === null ? 0 : 1) : -1;
+    return asc ? a.at - b.at : b.at - a.at;
+  });
+  const months: { label: string; days: { key: string; label: string; rows: Row[] }[] }[] = [];
+  for (const row of sorted) {
+    const month = row.at === null ? "No date" : monthLabel.format(row.at);
+    const key = row.at === null ? "none" : dayKey(row.at);
+    let m = months.at(-1);
+    if (!m || m.label !== month) months.push((m = { label: month, days: [] }));
+    let d = m.days.at(-1);
+    if (!d || d.key !== key) {
+      const rel = key === "none" ? null : relativeDay(key);
+      const label = row.at === null ? "Not scheduled" : `${rel ? `${rel} · ` : ""}${dayLabel.format(row.at)}`;
+      m.days.push((d = { key, label, rows: [] }));
+    }
+    d.rows.push(row);
+  }
+  return months;
+}
 
 export function BlogsView({ ctx }: { ctx: AppCtx }) {
-  const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+  const [filter, setFilter] = useState<FilterId>("all");
+  const [query, setQuery] = useState("");
   const [entries, setEntries] = useState<DashboardBlog[]>([]);
   const [editor, setEditor] = useState<DashboardBlog | "new" | null>(null);
   const { toast } = ctx;
@@ -25,9 +76,38 @@ export function BlogsView({ ctx }: { ctx: AppCtx }) {
     return () => window.clearInterval(timer);
   }, [load]);
 
-  const managed = entries
-    .filter((post) => filter === "all" || filter === post.current_status);
-  const existing = filter === "all" || filter === "published" ? POSTS : [];
+  const rows = useMemo<Row[]>(() => {
+    const managed = entries.map((entry) => ({
+      slug: entry.slug, title: entry.title, status: entry.current_status,
+      at: entry.current_status === "draft" ? entry.updated_at : entry.publish_at, entry,
+    }));
+    const taken = new Set(managed.map((r) => r.slug));
+    const builtIn = POSTS.filter((p) => !taken.has(p.slug)).map((p) => ({
+      slug: p.slug, title: p.title, status: "published" as const, at: Date.parse(`${p.date}T12:00:00+06:00`),
+    }));
+    return [...managed, ...builtIn];
+  }, [entries]);
+
+  const counts = useMemo(() => {
+    const c: Record<FilterId, number> = { all: rows.length, scheduled: 0, published: 0, draft: 0 };
+    for (const r of rows) c[r.status]++;
+    return c;
+  }, [rows]);
+
+  const next = useMemo(
+    () => rows.filter((r) => r.status === "scheduled" && r.at !== null).sort((a, b) => a.at! - b.at!)[0],
+    [rows],
+  );
+  const lastScheduled = useMemo(
+    () => rows.reduce((max, r) => (r.status === "scheduled" && r.at !== null && r.at > max ? r.at : max), 0),
+    [rows],
+  );
+
+  const q = query.trim().toLowerCase();
+  const visible = rows.filter(
+    (r) => (filter === "all" || r.status === filter) && (!q || r.title.toLowerCase().includes(q) || r.slug.includes(q)),
+  );
+  const sections = SECTIONS.map((s) => ({ ...s, rows: visible.filter((r) => r.status === s.status) })).filter((s) => s.rows.length);
 
   return (
     <div className="adm-stack lg">
@@ -35,32 +115,54 @@ export function BlogsView({ ctx }: { ctx: AppCtx }) {
         <h1>Blogs</h1>
         <button type="button" className="adm-btn primary" onClick={() => setEditor("new")}>New article</button>
       </header>
-      <div className="adm-chips" aria-label="Blog status">
-        {filters.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={filter === id} className={`adm-chip${filter === id ? " on" : ""}`} onClick={() => setFilter(id)}>
-            {label}
-          </button>
-        ))}
+      <div className="adm-blog-summary">
+        <div><span>Scheduled</span><b>{counts.scheduled}</b></div>
+        <div><span>Published</span><b>{counts.published}</b></div>
+        <div>
+          <span>Next to publish</span>
+          <b title={next?.title}>{next ? `${dayLabel.format(next.at!)}, ${timeLabel.format(next.at!)}` : "Nothing scheduled"}</b>
+        </div>
+        <div><span>Queue runs until</span><b>{lastScheduled ? dayLabel.format(lastScheduled) : "–"}</b></div>
       </div>
-      <section className="adm-card" aria-label="Blog articles">
-        {managed.length || existing.length ? (
-          <ul className="adm-list">
-            {managed.map((post) => (
-              <li key={post.slug}>
-                <div><b>{post.title}</b><span>{filters.find((f) => f.id === post.current_status)?.label}{post.publish_at ? ` · ${fmtDateTime(post.publish_at)}` : ""}</span></div>
-                {post.current_status === "published" && <a className="adm-btn sm" href={`/blog/${post.slug}`}>View</a>}
-                <button type="button" className="adm-btn sm" onClick={() => setEditor(post)}>Edit</button>
-              </li>
-            ))}
-            {existing.map((post) => (
-              <li key={post.slug}>
-                <div><b>{post.title}</b><span>Published · {post.date}</span></div>
-                <a className="adm-btn sm" href={`/blog/${post.slug}`}>View</a>
-              </li>
-            ))}
-          </ul>
-        ) : <Empty icon="book" title="No articles in this view" />}
-      </section>
+      <div className="adm-blog-tools">
+        <div className="adm-chips" aria-label="Blog status">
+          {filters.map(({ id, label }) => (
+            <button key={id} type="button" aria-pressed={filter === id} className={`adm-chip${filter === id ? " on" : ""}`} onClick={() => setFilter(id)}>
+              {label} <small>{counts[id]}</small>
+            </button>
+          ))}
+        </div>
+        <input className="adm-blog-search" type="search" placeholder="Search title or slug" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search articles" />
+      </div>
+      {sections.length ? sections.map((section) => (
+        <section className="adm-card adm-blog-section" key={section.status} aria-label={section.title}>
+          <div className="adm-card-head">
+            <h2>{section.title} <span className="adm-blog-n">{section.rows.length}</span></h2>
+            {section.status === "scheduled" && <span className="adm-blog-hint">Times are Dhaka time</span>}
+          </div>
+          {groupByDate(section.rows, section.asc).map((month) => (
+            <div key={month.label} className="adm-blog-month">
+              <h3>{month.label}</h3>
+              {month.days.map((day) => (
+                <div key={day.key} className="adm-blog-day">
+                  <div className="adm-blog-dayhead"><span>{day.label}</span><small>{day.rows.length} {day.rows.length === 1 ? "article" : "articles"}</small></div>
+                  <ul className="adm-list">
+                    {day.rows.map((row) => (
+                      <li key={row.slug}>
+                        <time className="adm-blog-time">{row.at === null ? "–" : row.entry && row.status !== "draft" ? timeLabel.format(row.at) : "·"}</time>
+                        <div><b>{row.title}</b><span>/blog/{row.slug}{!row.entry ? " · built-in" : row.status === "draft" ? " · last edited" : ""}</span></div>
+                        <Status value={row.status} />
+                        {row.status === "published" && <a className="adm-btn sm" href={`/blog/${row.slug}`} target="_blank" rel="noopener">View</a>}
+                        {row.entry && <button type="button" className="adm-btn sm" onClick={() => setEditor(row.entry!)}>Edit</button>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          ))}
+        </section>
+      )) : <section className="adm-card"><Empty icon="book" title="No articles in this view" /></section>}
       {editor && <BlogEditor ctx={ctx} entry={editor === "new" ? undefined : editor} close={() => setEditor(null)} saved={load} />}
     </div>
   );
