@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ALL_INDUSTRIES } from "@/lib/industries";
 import { LEGAL_PAGES } from "@/lib/legal";
-import { EMAIL, SOCIAL } from "@/lib/site";
+import { AVATAR, EMAIL, SITE_NAME, SOCIAL } from "@/lib/site";
 import { ALL_SERVICES } from "@/lib/services";
 import { SocialIcon } from "./SocialIcon";
 
@@ -11,8 +11,10 @@ export function Footer() {
       <div className="wrap">
         <div className="fgrid">
           <div>
-            <Link className="logo" href="/">
-              Ramjan Ali<b>.</b>
+            <Link className="logo" href="/" aria-label={`${SITE_NAME}, home`}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="logo-img" src={AVATAR} alt="" width={40} height={40} loading="lazy" />
+              <span>{SITE_NAME}</span>
             </Link>
             <p>
               Local SEO &amp; AI visibility for local businesses. Based in Dhaka, working in your time zone.

@@ -191,6 +191,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <>
         <CaseStudyHero
           name={overview.name}
+          path={caseOverviewPath(slug)}
           context={`Public website review · ${overview.category}`}
           title={overview.name}
           summary={overview.summary}

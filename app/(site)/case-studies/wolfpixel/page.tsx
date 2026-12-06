@@ -11,6 +11,7 @@ export default function WolfpixelOverview() {
     <>
       <CaseStudyHero
         name="Wolfpixel"
+        path="/case-studies/wolfpixel"
         context="Public portfolio overview · Design agency"
         title={title}
         summary={description}

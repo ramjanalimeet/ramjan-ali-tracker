@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { JsonLd } from "./JsonLd";
+import { SITE_URL } from "@/lib/site";
 
 type HeroProps = {
   name: string;
@@ -7,11 +9,26 @@ type HeroProps = {
   summary: string;
   website: string;
   image?: { src: string; alt: string };
+  /** Page path. When set, BreadcrumbList structured data matching the visible breadcrumb is added. */
+  path?: string;
 };
 
-export function CaseStudyHero({ name, context, title, summary, website, image }: HeroProps) {
+export function CaseStudyHero({ name, context, title, summary, website, image, path }: HeroProps) {
   return (
     <header className="case-reading-hero">
+      {path && (
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+              { "@type": "ListItem", position: 2, name: "Case Studies", item: `${SITE_URL}/case-studies` },
+              { "@type": "ListItem", position: 3, name, item: `${SITE_URL}${path}` },
+            ],
+          }}
+        />
+      )}
       <div className="wrap">
         <nav aria-label="Breadcrumb">
           <ol className="crumbs">
