@@ -215,8 +215,8 @@ ol {
   border-radius: 12px;
   object-fit: cover;
   background: var(--card);
-  border: 2px solid var(--accent);
-  box-shadow: 0 6px 16px -8px rgba(17, 18, 16, 0.45);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 16px -8px rgba(17, 18, 16, 0.35);
 }
 @media (max-width: 380px) {
   .hdr .logo {
