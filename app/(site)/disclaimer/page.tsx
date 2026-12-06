@@ -3,7 +3,7 @@ import { LegalLayout } from "@/components/LegalLayout";
 import { pageMeta } from "@/lib/site";
 
 export const metadata = pageMeta({
-  title: "Disclaimer | Ramjan Ali Akash",
+  title: "SEO Results Disclaimer | Ramjan Ali Akash",
   description:
     "Important information about results, examples, third-party trademarks and the general nature of the SEO and AI search advice on this website.",
   path: "/disclaimer",

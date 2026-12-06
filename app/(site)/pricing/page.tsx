@@ -5,7 +5,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { PricingSection } from "@/components/PricingPlans";
-import { AI_PLAN, PLANS, fromPrice, usd } from "@/lib/pricing";
+import { AI_PLAN, COMPARE, type CompareCell, PLANS, fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 import styles from "./pricing.module.css";
@@ -41,6 +41,19 @@ const FAQ: FaqItem[] = [
     a: "No. Tracking and reporting tools are included. Ad spend is not part of these plans because I do not run ads.",
   },
 ];
+
+const EVERY_PLAN = [
+  { t: "Free audit first", d: "You see where you stand and which plan fits, in writing, before you pay anything." },
+  { t: "No setup fees", d: "The first month covers the audit, the plan and the foundation fixes." },
+  { t: "You own everything", d: "Your profile, website, Search Console and Analytics stay in your name." },
+  { t: "Month to month", d: "Change plans at the start of any month, or pause or cancel with a week of notice." },
+];
+
+function Cell({ v }: { v: CompareCell }) {
+  if (v === true) return <span className="cmp-yes" role="img" aria-label="Included" />;
+  if (v === false) return <span className="cmp-no" role="img" aria-label="Not included" />;
+  return <>{v}</>;
+}
 
 const SCHEMA = {
   "@context": "https://schema.org",
@@ -117,6 +130,11 @@ export default function PricingPage() {
               <div className="cta-row">
                 <MainCta />
               </div>
+              <ul className="price-trust" aria-label="Every plan includes">
+                <li>No setup fees</li>
+                <li>Month to month</li>
+                <li>Free audit first</li>
+              </ul>
             </div>
             <aside className="facts">
               <h2>At a glance</h2>
@@ -170,6 +188,73 @@ export default function PricingPage() {
           </div>
         </section>
       </PricingSection>
+      <section className="sec tight" aria-labelledby="every-plan">
+        <div className="wrap">
+          <div className="every-plan rv">
+            <h2 id="every-plan">Included in every plan</h2>
+            <ul>
+              {EVERY_PLAN.map((x) => (
+                <li key={x.t}>
+                  <b>{x.t}</b>
+                  <span>{x.d}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section className="sec alt" id="compare" aria-labelledby="compare-title">
+        <div className="wrap">
+          <div className="sec-head rv">
+            <div>
+              <span className="eyebrow">Compare plans</span>
+              <h2 id="compare-title">What each plan includes.</h2>
+            </div>
+            <p>
+              Every plan includes Local SEO. GEO &amp; AI Visibility starts at Growth, and Pro adds more pages, links, AI
+              questions and a second call each month.
+            </p>
+          </div>
+          <p className="cmp-hint" aria-hidden="true">
+            Swipe the table sideways to see every plan →
+          </p>
+          <div className="cmp-scroll rv">
+            <table className="cmp">
+              <caption className="sr-only">Starter, Growth and Pro plans compared feature by feature</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Feature</th>
+                  {PLANS.map((p) => (
+                    <th scope="col" key={p.name} className={p.popular ? "pop" : undefined}>
+                      {p.name}
+                      <small>{usd(p.price)}/month</small>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              {COMPARE.map((g) => (
+                <tbody key={g.group}>
+                  <tr className="cmp-group">
+                    <th scope="colgroup" colSpan={4}>
+                      {g.group}
+                    </th>
+                  </tr>
+                  {g.rows.map(([label, ...cells]) => (
+                    <tr key={label}>
+                      <th scope="row">{label}</th>
+                      {cells.map((c, i) => (
+                        <td key={PLANS[i].name} className={PLANS[i].popular ? "pop" : undefined}>
+                          <Cell v={c} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+          </div>
+        </div>
+      </section>
       <Testimonials title="Why clients stay." />
       <section className="sec tight">
         <div className="wrap rv">

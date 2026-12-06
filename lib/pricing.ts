@@ -63,3 +63,40 @@ export const AI_PLAN = PLANS[1];
 
 export const fromPrice = () => Math.min(...PLANS.map((p) => p.price));
 export const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+/**
+ * Plan comparison table on /pricing. Keep it in step with PLANS above: each row is
+ * [label, Starter, Growth, Pro]; `true` shows a tick and `false` a dash.
+ */
+export type CompareCell = string | boolean;
+export const COMPARE: { group: string; rows: [string, CompareCell, CompareCell, CompareCell][] }[] = [
+  {
+    group: "Local SEO",
+    rows: [
+      ["Google Business Profiles", "1", "1", "Up to 3"],
+      ["Services and towns covered", "5 + 5", "10 + 10", "10 + 10"],
+      ["Profile optimization and weekly posts", true, true, true],
+      ["Citation cleanup on the top directories", true, true, true],
+      ["New service or area pages a month", "2", "4", "8"],
+      ["Relevant local links a month", false, "2 to 4", "5 to 8 + PR mentions"],
+      ["Review request system", true, true, true],
+      ["Review reply management", false, false, true],
+      ["Map-pack rank grid across your service area", false, true, true],
+    ],
+  },
+  {
+    group: "GEO & AI Visibility",
+    rows: [
+      ["AI questions tracked monthly", false, "25 (medium)", "75 (full)"],
+      ["Bing Places, Apple Business Connect and schema", false, true, true],
+      ["Answer-ready page rewrites and AI mention outreach", false, false, true],
+    ],
+  },
+  {
+    group: "Reporting and support",
+    rows: [
+      ["Monthly report on rankings, calls and leads", true, true, true],
+      ["Strategy calls", false, "Monthly", "Every two weeks"],
+    ],
+  },
+];
