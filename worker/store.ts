@@ -1,7 +1,7 @@
 import { TASK_CATEGORIES, saturdayOf, shiftDay, type TaskInput, type WeekTask, type WeekMeeting } from "../lib/tasks";
 import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, contentStage, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
 import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
-import { EDITORIAL_QUEUE } from "../lib/editorial-queue";
+import { EDITORIAL_QUEUE, RETIRED_QUEUE_SLUGS } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
 import { POSTS } from "../lib/posts";
@@ -1818,7 +1818,34 @@ export class AdminStore extends DurableObject<Env> {
     });
   }
 
+  /**
+   * Removes retired queue posts (RETIRED_QUEUE_SLUGS) from the dashboard, published ones too.
+   * An entry is only removed while it is untouched since import: every import gives its whole
+   * batch one shared updated_at, so a row whose updated_at is shared by at least 5 imported rows
+   * has not been edited by hand. Edited rows are kept. Their slugs stay in
+   * editorial_blog_imports, so they are never imported again.
+   */
+  private retireEditorialEntries() {
+    const key = "editorial_retired_count";
+    if (this.setting(key) === String(RETIRED_QUEUE_SLUGS.length)) return;
+    this.ctx.storage.transactionSync(() => {
+      const retired = new Set(RETIRED_QUEUE_SLUGS);
+      const imported = this.q<{ slug: string; updated_at: number }>(
+        "SELECT b.slug, b.updated_at FROM blog_entries b JOIN editorial_blog_imports i ON i.slug = b.slug",
+      );
+      const batchSizes = new Map<number, number>();
+      for (const { updated_at } of imported) batchSizes.set(updated_at, (batchSizes.get(updated_at) ?? 0) + 1);
+      for (const { slug, updated_at } of imported) {
+        if (retired.has(slug) && (batchSizes.get(updated_at) ?? 0) >= 5) {
+          this.sql.exec("DELETE FROM blog_entries WHERE slug=?", slug);
+        }
+      }
+      this.setSetting(key, String(RETIRED_QUEUE_SLUGS.length));
+    });
+  }
+
   private stockEditorialQueue() {
+    this.retireEditorialEntries();
     const key = "editorial_queue_count";
     if (this.setting(key) === String(EDITORIAL_QUEUE.length)) return;
     this.ctx.storage.transactionSync(() => {
