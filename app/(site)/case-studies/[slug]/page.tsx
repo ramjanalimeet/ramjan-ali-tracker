@@ -7,6 +7,7 @@ import { AiVisibilityCharts, MapGridCompare, SearchConsoleCharts } from "@/compo
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { ALL_CASES, getCase, monthLabel } from "@/lib/case-studies";
+import { INDEX_CASE_OVERVIEWS } from "@/lib/index-policy";
 import { type Playbook, serviceOf } from "@/lib/playbooks";
 import { SITE_URL, pageMeta } from "@/lib/site";
 
@@ -36,6 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         `${overview.summary} See the website build, key pages and what it was designed to do, by Ramjan Ali Akash.`,
       ),
       path: caseOverviewPath(slug),
+      noindex: !INDEX_CASE_OVERVIEWS,
       image: { url: caseOverviewCover(slug), width: 960, height: 540, alt: overview.alt },
     });
   }

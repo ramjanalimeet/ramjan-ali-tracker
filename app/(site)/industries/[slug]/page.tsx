@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isIndexedIndustryCategory } from "@/lib/index-policy";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { RelatedLinks } from "@/components/RelatedLinks";
@@ -26,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ind = getIndustry((await params).slug);
   if (!ind) return {};
   const seo = industrySeo(ind);
-  return pageMeta({ ...seo, path: `/industries/${ind.slug}` });
+  return pageMeta({ ...seo, path: `/industries/${ind.slug}`, noindex: !isIndexedIndustryCategory(ind.category) });
 }
 
 const GENERAL_INCLUDED = [

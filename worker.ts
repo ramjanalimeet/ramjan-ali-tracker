@@ -6,12 +6,14 @@ import { default as nextHandler } from "./.open-next/worker.js";
 import PostalMime, { type Address } from "postal-mime";
 import type { Env } from "./worker/store";
 import { stripHtml } from "./worker/util";
+import { RETIRED_GLOBAL_CITY_PATHS } from "./lib/global-locations";
 
 export { AdminStore } from "./worker/store";
 
 const store = (env: Env) => env.ADMIN_STORE.get(env.ADMIN_STORE.idFromName("main"));
 const PRIMARY_HOST = "ramjanaliakash.com";
 const REDIRECT_HOSTS = new Set(["www.ramjanaliakash.com", "ramjan-ali-tracker.ramjan-ali.workers.dev"]);
+const GONE_PATHS = new Set(RETIRED_GLOBAL_CITY_PATHS);
 const NOTIFY_EMAIL = "raakash.meet@gmail.com";
 
 function mailbox(address?: Address) {
@@ -53,6 +55,13 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
     const { pathname } = url;
+    // Retired city pages: 410 tells search engines the removal is permanent.
+    if (GONE_PATHS.has(pathname.replace(/\/$/, ""))) {
+      return new Response("This page has been permanently removed.", {
+        status: 410,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" },
+      });
+    }
     if (pathname.startsWith("/api/admin/") || pathname === "/api/marketing/unsubscribe" || pathname === "/api/lead" || pathname === "/api/hooks/cal" || pathname === "/api/hooks/resend") {
       return withPrivateRobots(await store(env).fetch(request));
     }

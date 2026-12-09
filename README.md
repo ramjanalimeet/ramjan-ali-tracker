@@ -32,6 +32,9 @@ npm run typecheck
   URLs redirect to `/locations`. `docs/location-research.md` explains why each city was picked
 - `lib/testimonials.ts` — real client quotes, shown on the home and pricing pages once the
   list is not empty. `lib/case-studies.ts` — real case studies (the sample is noindexed)
+- `lib/index-policy.ts` — which city, industry and case-study pages search engines may index.
+  Others render with `noindex, follow` and stay out of the sitemaps; add a city to
+  `INDEXED_CITY_PAGES` only once you have a real client or case study there
 - `lib/services.ts` — the Services menu and service pages list
 - `lib/posts.ts` — blog article list (each article lives in `app/blog/<slug>/page.tsx`)
 - `public/` — images and favicon

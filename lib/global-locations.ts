@@ -470,6 +470,17 @@ export const GLOBAL_COUNTRIES: GlobalCountry[] = BASE_COUNTRIES.map((country) =>
   ),
 }));
 
+/**
+ * City pages that were published before the Nov 30 location review and are no
+ * longer built. worker.ts answers them with 410 Gone so search engines drop them
+ * quickly instead of treating a redirect to an unrelated hub as a soft 404.
+ */
+export const RETIRED_GLOBAL_CITY_PATHS: string[] = BASE_COUNTRIES.flatMap((country) =>
+  [...country.cities, ...(CITY_EXPANSIONS[country.slug] ?? [])]
+    .filter((city) => !keptCityKeys.has(`${country.slug}/${slugifyPlace(city)}`))
+    .map((city) => `/locations/countries/${country.slug}/${slugifyPlace(city)}`),
+);
+
 export const GLOBAL_CITY_COUNT = GLOBAL_COUNTRIES.reduce((sum, country) => sum + country.cities.length, 0);
 export const getGlobalCountry = (slug: string) => GLOBAL_COUNTRIES.find((country) => country.slug === slug);
 export const getGlobalCity = (countrySlug: string, citySlug: string) => {
