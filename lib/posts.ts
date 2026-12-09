@@ -1,6 +1,14 @@
 import { pageMeta, SITE_NAME } from "./site";
 
-export type TopicId = "local-seo" | "google-maps" | "ai-search" | "technical" | "content" | "strategy";
+export type TopicId =
+  | "local-seo"
+  | "google-maps"
+  | "ai-search"
+  | "technical"
+  | "content"
+  | "strategy"
+  | "industries"
+  | "locations";
 
 export type Topic = {
   id: TopicId;
@@ -48,6 +56,18 @@ export const TOPICS: Topic[] = [
     name: "Strategy",
     blurb: "Timelines, budgets and how to judge whether SEO is working.",
     service: { href: "/seo-services/seo-audits", name: "SEO Audit" },
+  },
+  {
+    id: "industries",
+    name: "Industry Guides",
+    blurb: "Trade-by-trade guides: the searches, pages and proof each kind of business needs.",
+    service: { href: "/industries", name: "SEO by industry" },
+  },
+  {
+    id: "locations",
+    name: "Location Guides",
+    blurb: "How local search works in specific countries and cities, from language to review sites.",
+    service: { href: "/locations", name: "SEO by location" },
   },
 ];
 
