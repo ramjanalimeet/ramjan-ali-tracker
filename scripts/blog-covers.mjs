@@ -17,6 +17,8 @@ const sharp = require("sharp");
 const { chromium } = require("playwright");
 
 const force = process.argv.includes("--force");
+/** Flat artwork compresses well as lossy WebP at this setting; same as scripts/optimize-blog-images.mjs. */
+const WEBP = { quality: 78, effort: 6, smartSubsample: true };
 const queue = JSON.parse(readFileSync(join(root, "content/blog-queue/launch.json"), "utf8"));
 const outDir = join(root, "public/assets/blog/queue");
 const manifestPath = join(root, "lib/blog-covers.json");
@@ -155,8 +157,9 @@ for (const post of queue) {
     }
   });
   const png = await page.screenshot({ type: "png" });
-  await sharp(png).webp({ quality: 82 }).toFile(file);
-  await sharp(png).resize(640, 360).webp({ quality: 80 }).toFile(join(root, "public", thumbnail));
+  await sharp(png).webp(WEBP).toFile(file);
+  await sharp(png).resize(640, 360).webp(WEBP).toFile(join(root, "public", thumbnail));
+  await sharp(png).resize(384, 216).webp(WEBP).toFile(join(root, "public", thumbnail.replace("-640.webp", "-384.webp")));
   const topic = topicOf(post.title);
   manifest[post.slug] = { url, thumbnail, alt: `Cover for “${post.title}”: ${topic.alt}.` };
   drawn++;

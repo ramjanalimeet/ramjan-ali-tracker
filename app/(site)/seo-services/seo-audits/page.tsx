@@ -255,7 +255,7 @@ export default function SeoAuditsPage() {
         </div>
       </section>
       <ServiceChips exclude="/seo-services/seo-audits" />
-      <RelatedLinks page="/seo-services/seo-audits" topics={["strategy", "technical"]} />
+      <RelatedLinks page="/seo-services/seo-audits" topics={["local-seo", "website"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>
   );

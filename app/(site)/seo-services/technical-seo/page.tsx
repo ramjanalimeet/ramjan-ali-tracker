@@ -262,7 +262,7 @@ export default function TechnicalSeoPage() {
         </div>
       </section>
       <ServiceChips exclude="/seo-services/technical-seo" />
-      <RelatedLinks page="/seo-services/technical-seo" topics={["technical"]} />
+      <RelatedLinks page="/seo-services/technical-seo" topics={["website"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>
   );

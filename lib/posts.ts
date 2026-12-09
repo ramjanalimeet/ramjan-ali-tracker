@@ -1,6 +1,6 @@
 import { pageMeta, SITE_NAME } from "./site";
 
-export type TopicId = "local-seo" | "google-maps" | "ai-search" | "technical" | "content" | "strategy";
+export type TopicId = "google-maps" | "local-seo" | "website" | "ai-search" | "industries" | "locations";
 
 export type Topic = {
   id: TopicId;
@@ -14,42 +14,49 @@ export type Topic = {
 /** Blog topics, one per service on the site. */
 export const TOPICS: Topic[] = [
   {
-    id: "local-seo",
-    name: "Local SEO",
-    blurb: "The full playbook for ranking a home service business in its own towns.",
-    service: { href: "/seo-services/local-seo", name: "Local SEO" },
-  },
-  {
     id: "google-maps",
-    name: "Google Maps",
+    name: "Google Maps & Reviews",
     blurb: "Google Business Profile, reviews and what puts you in the map pack.",
     service: { href: "/seo-services/local-seo", name: "Local SEO" },
   },
   {
+    id: "local-seo",
+    name: "Local SEO Strategy",
+    blurb: "Plans, budgets, citations and links, and how to tell whether local SEO is working.",
+    service: { href: "/seo-services/local-seo", name: "Local SEO" },
+  },
+  {
+    id: "website",
+    name: "Website & On-Page",
+    blurb: "Service pages, titles, schema, speed and indexing: the site fixes that help you rank.",
+    service: { href: "/seo-services/on-page-seo", name: "On-Page SEO" },
+  },
+  {
     id: "ai-search",
-    name: "GEO & AI Search",
+    name: "AI Search",
     blurb: "Getting named by ChatGPT, Gemini, Perplexity and Google's AI Overviews.",
     service: { href: "/seo-services/ai-visibility", name: "GEO & AI Visibility" },
   },
   {
-    id: "technical",
-    name: "Technical SEO",
-    blurb: "Speed, indexing, schema and the fixes that let Google trust your site.",
-    service: { href: "/seo-services/technical-seo", name: "Technical SEO" },
+    id: "industries",
+    name: "Industry Guides",
+    blurb: "Trade-by-trade guides: the searches, pages and proof each kind of business needs.",
+    service: { href: "/industries", name: "SEO by industry" },
   },
   {
-    id: "content",
-    name: "Content & On-Page",
-    blurb: "Service pages, area pages and copy that rank and convert.",
-    service: { href: "/seo-services/on-page-seo", name: "On-Page SEO" },
-  },
-  {
-    id: "strategy",
-    name: "Strategy",
-    blurb: "Timelines, budgets and how to judge whether SEO is working.",
-    service: { href: "/seo-services/seo-audits", name: "SEO Audit" },
+    id: "locations",
+    name: "Location Guides",
+    blurb: "How local search works in specific countries and cities, from language to review sites.",
+    service: { href: "/locations", name: "SEO by location" },
   },
 ];
+
+/** Topic ids used before topics were merged; old /blog#topic-<id> links still open the right one. */
+export const TOPIC_ALIASES: Record<string, TopicId> = {
+  technical: "website",
+  content: "website",
+  strategy: "local-seo",
+};
 
 export type Post = {
   slug: string;
@@ -171,7 +178,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "Plumbing keywords that bring high-value jobs (and the pages to rank for them)",
-    topic: "content",
+    topic: "website",
     minutes: 8,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -198,7 +205,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "HVAC SEO calendar: what to do each month to own the busy seasons",
-    topic: "strategy",
+    topic: "local-seo",
     minutes: 7,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -225,7 +232,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "How much does local SEO cost for a home service business?",
-    topic: "strategy",
+    topic: "local-seo",
     minutes: 8,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -279,7 +286,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "How to audit your local SEO in 60 minutes (with a competitor scorecard)",
-    topic: "strategy",
+    topic: "local-seo",
     minutes: 8,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -306,7 +313,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "Local business schema for contractors: a plain-English guide with examples",
-    topic: "technical",
+    topic: "website",
     minutes: 6,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -387,7 +394,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "Local Services Ads vs SEO for contractors: which brings cheaper calls?",
-    topic: "strategy",
+    topic: "local-seo",
     minutes: 6,
     date: "2026-10-18",
     updated: "2026-11-21",
@@ -550,7 +557,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "Technical SEO for service business websites: the fixes that matter",
-    topic: "technical",
+    topic: "website",
     minutes: 10,
     date: "2026-10-01",
     updated: "2026-11-21",
@@ -577,7 +584,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "How to write service area pages that rank (without doorway spam)",
-    topic: "content",
+    topic: "website",
     minutes: 10,
     date: "2026-10-01",
     updated: "2026-11-21",
@@ -604,7 +611,7 @@ export const POSTS: Post[] = [
       ],
     },
     title: "How long does local SEO take? A realistic timeline",
-    topic: "strategy",
+    topic: "local-seo",
     minutes: 10,
     date: "2026-10-01",
     updated: "2026-11-21",

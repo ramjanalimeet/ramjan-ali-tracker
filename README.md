@@ -37,6 +37,8 @@ npm run typecheck
   `INDEXED_CITY_PAGES` only once you have a real client or case study there
 - `scripts/blog-covers.mjs` — draws cover images for the dashboard blog queue into
   `public/assets/blog/queue` and `lib/blog-covers.json`; run `node scripts/blog-covers.mjs` after adding posts
+- `scripts/optimize-blog-images.mjs` — recompresses the built-in blog artwork and adds 384px card thumbnails
+- `lib/blog-topics.ts` — files dashboard posts under a blog category from their title
 - `lib/services.ts` — the Services menu and service pages list
 - `lib/posts.ts` — blog article list (each article lives in `app/blog/<slug>/page.tsx`)
 - `public/` — images and favicon

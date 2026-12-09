@@ -8,6 +8,8 @@ import { MainCta } from "@/components/MainCta";
 import { PostCards } from "@/components/PostCards";
 import { RETIRED_QUEUE_SLUGS } from "@/lib/editorial-queue";
 import { blogCover } from "@/lib/blog-covers";
+import { blogTopic } from "@/lib/blog-topics";
+import { topicOf } from "@/lib/posts";
 import { publishedBlog } from "@/lib/published-blogs";
 import { AVATAR, PROFILE_IMAGE, SITE_NAME, SITE_URL, pageMeta } from "@/lib/site";
 
@@ -69,6 +71,7 @@ export default async function DashboardBlogPage({ params }: Props) {
   const minutes = Math.max(1, Math.round(words(post.body) / 230));
   const service = relatedService(post.body);
   const cover = blogCover(post.slug);
+  const topic = topicOf(blogTopic(post.slug, post.title));
 
   const schema = {
     "@context": "https://schema.org",
@@ -82,6 +85,7 @@ export default async function DashboardBlogPage({ params }: Props) {
         mainEntityOfPage: url,
         inLanguage: "en",
         wordCount: words(post.body),
+        articleSection: topic.name,
         datePublished: date?.toISOString(),
         dateModified: date?.toISOString(),
         image: cover
@@ -126,7 +130,9 @@ export default async function DashboardBlogPage({ params }: Props) {
               <li aria-current="page">{post.title}</li>
             </ol>
           </nav>
-          <span className="eyebrow">Guide</span>
+          <Link className="eyebrow" href={`/blog#topic-${topic.id}`} style={{ textDecoration: "none" }}>
+            {topic.name}
+          </Link>
           <h1 style={{ maxWidth: "22ch", fontSize: "clamp(34px,4.6vw,60px)" }}>{post.title}</h1>
           {post.excerpt && <p className="lead">{post.excerpt}</p>}
           <div className="ameta">

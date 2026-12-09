@@ -2385,6 +2385,122 @@ dialog.booking::backdrop {
   background: var(--accent);
   color: var(--accent-ink);
 }
+.blog-cats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.blog-cat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  padding: 10px 14px 10px 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+}
+.blog-cat:hover {
+  border-color: var(--ink);
+  transform: translateY(-1px);
+}
+.blog-cat:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.blog-cat-ic {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--bg-2);
+}
+.blog-cat-ic svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.blog-cat-name {
+  flex: 1;
+  line-height: 1.25;
+}
+.blog-cat-n {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--bg-2);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.blog-cat.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.blog-cat.on .blog-cat-ic,
+.blog-cat.on .blog-cat-n {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+@media (max-width: 1000px) {
+  .blog-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  /* One swipeable row on phones instead of a tall stack. */
+  .blog-cats {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    margin: 0 -24px 18px;
+    padding: 2px 24px 6px;
+    scrollbar-width: none;
+  }
+  .blog-cats::-webkit-scrollbar {
+    display: none;
+  }
+  .blog-cat {
+    flex: none;
+    white-space: nowrap;
+    scroll-snap-align: start;
+    min-height: 50px;
+    font-size: 14px;
+  }
+  .blog-cat-ic {
+    width: 32px;
+    height: 32px;
+  }
+}
+.post-card[hidden] {
+  display: none;
+}
+.blog-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+.blog-more .btn {
+  gap: 10px;
+}
+.blog-more-n {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
 .blog-topic-note {
   color: var(--ink-2);
   margin: 0 0 18px;

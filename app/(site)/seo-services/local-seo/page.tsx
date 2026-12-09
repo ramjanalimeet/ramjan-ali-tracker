@@ -646,7 +646,7 @@ export default function LocalSeoPage() {
       </section>
       <Faq items={FAQ} />
       <ServiceChips exclude="/seo-services/local-seo" />
-      <RelatedLinks page="/seo-services/local-seo" topics={["local-seo", "google-maps", "content"]} />
+      <RelatedLinks page="/seo-services/local-seo" topics={["local-seo", "google-maps", "website"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>
   );
