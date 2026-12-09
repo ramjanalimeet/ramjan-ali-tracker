@@ -1,0 +1,1002 @@
+{
+  "301-redirects-guide": {
+    "url": "/assets/blog/queue/301-redirects-guide.webp",
+    "thumbnail": "/assets/blog/queue/301-redirects-guide-640.webp",
+    "alt": "Cover for “301 Redirects: When to Use Them and How Not to Break Things”: a browser window with code brackets."
+  },
+  "about-page-trust-eeat": {
+    "url": "/assets/blog/queue/about-page-trust-eeat.webp",
+    "thumbnail": "/assets/blog/queue/about-page-trust-eeat-640.webp",
+    "alt": "Cover for “Your About Page and E-E-A-T: Building Trust Google Can See”: a checklist with a lime tick."
+  },
+  "accountant-cpa-local-seo": {
+    "url": "/assets/blog/queue/accountant-cpa-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/accountant-cpa-local-seo-640.webp",
+    "alt": "Cover for “Accountant and CPA SEO: Win Tax Season and Beyond”: a local shopfront with an open sign."
+  },
+  "air-duct-cleaning-seo": {
+    "url": "/assets/blog/queue/air-duct-cleaning-seo.webp",
+    "thumbnail": "/assets/blog/queue/air-duct-cleaning-seo-640.webp",
+    "alt": "Cover for “Air Duct Cleaning SEO: Stand Out in a Scam-Heavy Niche”: a house with a service wrench."
+  },
+  "appliance-repair-local-seo": {
+    "url": "/assets/blog/queue/appliance-repair-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/appliance-repair-local-seo-640.webp",
+    "alt": "Cover for “Appliance Repair SEO: Brands, Symptoms and Service Areas”: a business listing card with a map pin."
+  },
+  "auto-repair-shop-local-seo": {
+    "url": "/assets/blog/queue/auto-repair-shop-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/auto-repair-shop-local-seo-640.webp",
+    "alt": "Cover for “Auto Repair Shop SEO: Rank for Repairs, Not Just Your Name”: a local shopfront with an open sign."
+  },
+  "bakery-local-seo": {
+    "url": "/assets/blog/queue/bakery-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/bakery-local-seo-640.webp",
+    "alt": "Cover for “Bakery SEO: Custom Cakes, Daily Bread and Local Search”: a local shopfront with an open sign."
+  },
+  "barber-shop-local-seo": {
+    "url": "/assets/blog/queue/barber-shop-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/barber-shop-local-seo-640.webp",
+    "alt": "Cover for “Barber Shop SEO: Walk-Ins, Bookings and Reviews”: a review card with a star rating."
+  },
+  "basement-waterproofing-seo": {
+    "url": "/assets/blog/queue/basement-waterproofing-seo.webp",
+    "thumbnail": "/assets/blog/queue/basement-waterproofing-seo-640.webp",
+    "alt": "Cover for “Basement Waterproofing SEO: Educate Before You Sell”: a house with a service wrench."
+  },
+  "bathroom-remodeler-local-seo": {
+    "url": "/assets/blog/queue/bathroom-remodeler-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/bathroom-remodeler-local-seo-640.webp",
+    "alt": "Cover for “Bathroom Remodeling SEO: Pages That Turn Browsers Into Leads”: a house with a service wrench."
+  },
+  "blog-topics-for-local-business": {
+    "url": "/assets/blog/queue/blog-topics-for-local-business.webp",
+    "thumbnail": "/assets/blog/queue/blog-topics-for-local-business-640.webp",
+    "alt": "Cover for “Blog Topics for Local Businesses That Actually Bring Customers”: a checklist with a lime tick."
+  },
+  "brand-mentions-ai-visibility": {
+    "url": "/assets/blog/queue/brand-mentions-ai-visibility.webp",
+    "thumbnail": "/assets/blog/queue/brand-mentions-ai-visibility-640.webp",
+    "alt": "Cover for “Brand Mentions: The Quiet Signal Behind AI Recommendations”: an AI answer bubble with a spark."
+  },
+  "cabinet-countertop-company-seo": {
+    "url": "/assets/blog/queue/cabinet-countertop-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/cabinet-countertop-company-seo-640.webp",
+    "alt": "Cover for “Cabinet and Countertop SEO: Showroom to Search”: a house with a service wrench."
+  },
+  "cafe-coffee-shop-local-seo": {
+    "url": "/assets/blog/queue/cafe-coffee-shop-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/cafe-coffee-shop-local-seo-640.webp",
+    "alt": "Cover for “Coffee Shop SEO: Be the Café People Find Nearby”: a local shopfront with an open sign."
+  },
+  "call-tracking-without-hurting-local-seo": {
+    "url": "/assets/blog/queue/call-tracking-without-hurting-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/call-tracking-without-hurting-local-seo-640.webp",
+    "alt": "Cover for “Call Tracking Numbers Without Hurting Your Local SEO”: a rising bar chart."
+  },
+  "carpet-cleaning-local-seo": {
+    "url": "/assets/blog/queue/carpet-cleaning-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/carpet-cleaning-local-seo-640.webp",
+    "alt": "Cover for “Carpet Cleaning SEO: Rank Without Racing to the Bottom”: a house with a service wrench."
+  },
+  "catering-company-seo": {
+    "url": "/assets/blog/queue/catering-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/catering-company-seo-640.webp",
+    "alt": "Cover for “Catering Company SEO: Corporate and Private Event Leads”: a local shopfront with an open sign."
+  },
+  "chamber-of-commerce-links": {
+    "url": "/assets/blog/queue/chamber-of-commerce-links.webp",
+    "thumbnail": "/assets/blog/queue/chamber-of-commerce-links-640.webp",
+    "alt": "Cover for “Chamber of Commerce and Association Links: Are They Worth It?”: two linked chain rings."
+  },
+  "chimney-sweep-seo": {
+    "url": "/assets/blog/queue/chimney-sweep-seo.webp",
+    "thumbnail": "/assets/blog/queue/chimney-sweep-seo-640.webp",
+    "alt": "Cover for “Chimney Sweep SEO: Seasonal Demand and Safety Trust”: a house with a service wrench."
+  },
+  "chiropractor-local-seo": {
+    "url": "/assets/blog/queue/chiropractor-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/chiropractor-local-seo-640.webp",
+    "alt": "Cover for “Local SEO for Chiropractors: More Bookings From Maps”: a local shopfront with an open sign."
+  },
+  "commercial-cleaning-company-seo": {
+    "url": "/assets/blog/queue/commercial-cleaning-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/commercial-cleaning-company-seo-640.webp",
+    "alt": "Cover for “Commercial Cleaning SEO: Win Contracts From Search”: a house with a service wrench."
+  },
+  "concrete-contractor-seo": {
+    "url": "/assets/blog/queue/concrete-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/concrete-contractor-seo-640.webp",
+    "alt": "Cover for “Concrete Contractor SEO: Driveways, Patios and Map Pack Wins”: a business listing card with a map pin."
+  },
+  "crawled-currently-not-indexed": {
+    "url": "/assets/blog/queue/crawled-currently-not-indexed.webp",
+    "thumbnail": "/assets/blog/queue/crawled-currently-not-indexed-640.webp",
+    "alt": "Cover for “'Crawled – Currently Not Indexed': What It Means and How to Fix It”: a browser window with code brackets."
+  },
+  "criminal-defense-lawyer-seo": {
+    "url": "/assets/blog/queue/criminal-defense-lawyer-seo.webp",
+    "thumbnail": "/assets/blog/queue/criminal-defense-lawyer-seo-640.webp",
+    "alt": "Cover for “Criminal Defense Lawyer SEO: Urgency, Trust and Ethics”: a local shopfront with an open sign."
+  },
+  "custom-home-builder-seo": {
+    "url": "/assets/blog/queue/custom-home-builder-seo.webp",
+    "thumbnail": "/assets/blog/queue/custom-home-builder-seo-640.webp",
+    "alt": "Cover for “Custom Home Builder SEO: Content for a Two-Year Decision”: a house with a service wrench."
+  },
+  "deck-builder-local-seo": {
+    "url": "/assets/blog/queue/deck-builder-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/deck-builder-local-seo-640.webp",
+    "alt": "Cover for “Deck Builder SEO: Projects, Materials and Seasonal Demand”: a house with a service wrench."
+  },
+  "demolition-contractor-seo": {
+    "url": "/assets/blog/queue/demolition-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/demolition-contractor-seo-640.webp",
+    "alt": "Cover for “Demolition Contractor SEO: Reach Builders and Owners”: a house with a service wrench."
+  },
+  "dental-practice-local-seo-guide": {
+    "url": "/assets/blog/queue/dental-practice-local-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/dental-practice-local-seo-guide-640.webp",
+    "alt": "Cover for “Local SEO for Dentists: How Practices Win New Patients”: a local shopfront with an open sign."
+  },
+  "dog-groomer-local-seo": {
+    "url": "/assets/blog/queue/dog-groomer-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/dog-groomer-local-seo-640.webp",
+    "alt": "Cover for “Dog Groomer SEO: Fill the Calendar From Google Maps”: a business listing card with a map pin."
+  },
+  "drain-cleaning-seo": {
+    "url": "/assets/blog/queue/drain-cleaning-seo.webp",
+    "thumbnail": "/assets/blog/queue/drain-cleaning-seo-640.webp",
+    "alt": "Cover for “Drain Cleaning SEO: Win Urgent Searches Profitably”: a house with a service wrench."
+  },
+  "dryer-vent-cleaning-seo": {
+    "url": "/assets/blog/queue/dryer-vent-cleaning-seo.webp",
+    "thumbnail": "/assets/blog/queue/dryer-vent-cleaning-seo-640.webp",
+    "alt": "Cover for “Dryer Vent Cleaning SEO: Safety-First Content That Ranks”: a house with a service wrench."
+  },
+  "drywall-contractor-seo": {
+    "url": "/assets/blog/queue/drywall-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/drywall-contractor-seo-640.webp",
+    "alt": "Cover for “Drywall Contractor SEO: Repairs, Installs and Referrals”: a house with a service wrench."
+  },
+  "dumpster-rental-seo": {
+    "url": "/assets/blog/queue/dumpster-rental-seo.webp",
+    "thumbnail": "/assets/blog/queue/dumpster-rental-seo-640.webp",
+    "alt": "Cover for “Dumpster Rental SEO: Win the Local Price-Shopper”: a house with a service wrench."
+  },
+  "electrician-local-seo-guide": {
+    "url": "/assets/blog/queue/electrician-local-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/electrician-local-seo-guide-640.webp",
+    "alt": "Cover for “Local SEO for Electricians: Rank for the Jobs You Want”: a house with a service wrench."
+  },
+  "entity-seo-local-business": {
+    "url": "/assets/blog/queue/entity-seo-local-business.webp",
+    "thumbnail": "/assets/blog/queue/entity-seo-local-business-640.webp",
+    "alt": "Cover for “Entity SEO for Local Businesses: Make Google Sure Who You Are”: a checklist with a lime tick."
+  },
+  "epoxy-flooring-seo": {
+    "url": "/assets/blog/queue/epoxy-flooring-seo.webp",
+    "thumbnail": "/assets/blog/queue/epoxy-flooring-seo-640.webp",
+    "alt": "Cover for “Epoxy Flooring SEO: Garages, Shops and Commercial Floors”: a house with a service wrench."
+  },
+  "estate-planning-attorney-seo": {
+    "url": "/assets/blog/queue/estate-planning-attorney-seo.webp",
+    "thumbnail": "/assets/blog/queue/estate-planning-attorney-seo-640.webp",
+    "alt": "Cover for “Estate Planning Attorney SEO: Content Families Search For”: a local shopfront with an open sign."
+  },
+  "ev-charger-installer-seo": {
+    "url": "/assets/blog/queue/ev-charger-installer-seo.webp",
+    "thumbnail": "/assets/blog/queue/ev-charger-installer-seo-640.webp",
+    "alt": "Cover for “EV Charger Installer SEO: Catch a Fast-Growing Search”: a house with a service wrench."
+  },
+  "event-planner-local-seo": {
+    "url": "/assets/blog/queue/event-planner-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/event-planner-local-seo-640.webp",
+    "alt": "Cover for “Event Planner SEO: Show Up for Dates, Not Just Names”: a local shopfront with an open sign."
+  },
+  "family-lawyer-local-seo": {
+    "url": "/assets/blog/queue/family-lawyer-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/family-lawyer-local-seo-640.webp",
+    "alt": "Cover for “Family Lawyer SEO: Compassionate Content That Ranks”: a local shopfront with an open sign."
+  },
+  "faq-pages-seo": {
+    "url": "/assets/blog/queue/faq-pages-seo.webp",
+    "thumbnail": "/assets/blog/queue/faq-pages-seo-640.webp",
+    "alt": "Cover for “FAQ Pages and SEO: How to Write Them So They Help”: a checklist with a lime tick."
+  },
+  "fence-company-local-seo": {
+    "url": "/assets/blog/queue/fence-company-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/fence-company-local-seo-640.webp",
+    "alt": "Cover for “Fence Company SEO: Win Local Jobs Before the Season Peaks”: a house with a service wrench."
+  },
+  "fitness-studio-gym-seo": {
+    "url": "/assets/blog/queue/fitness-studio-gym-seo.webp",
+    "thumbnail": "/assets/blog/queue/fitness-studio-gym-seo-640.webp",
+    "alt": "Cover for “Fitness Studio SEO: Turn Local Searches Into Trials”: a local shopfront with an open sign."
+  },
+  "flooring-company-seo": {
+    "url": "/assets/blog/queue/flooring-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/flooring-company-seo-640.webp",
+    "alt": "Cover for “Flooring Company SEO: Showroom and Installer Visibility”: a house with a service wrench."
+  },
+  "florist-local-seo": {
+    "url": "/assets/blog/queue/florist-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/florist-local-seo-640.webp",
+    "alt": "Cover for “Florist SEO: Beat the Order-Gatherers in Local Search”: a local shopfront with an open sign."
+  },
+  "foundation-repair-seo": {
+    "url": "/assets/blog/queue/foundation-repair-seo.webp",
+    "thumbnail": "/assets/blog/queue/foundation-repair-seo-640.webp",
+    "alt": "Cover for “Foundation Repair SEO: Answer the Scary Questions First”: a house with a service wrench."
+  },
+  "garage-door-company-local-seo": {
+    "url": "/assets/blog/queue/garage-door-company-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/garage-door-company-local-seo-640.webp",
+    "alt": "Cover for “Garage Door Company SEO: Beat Lead-Gen Listings Locally”: a house with a service wrench."
+  },
+  "general-contractor-seo-guide": {
+    "url": "/assets/blog/queue/general-contractor-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/general-contractor-seo-guide-640.webp",
+    "alt": "Cover for “General Contractor SEO: Rank for Projects, Not Just a Name”: a house with a service wrench."
+  },
+  "generator-installer-seo": {
+    "url": "/assets/blog/queue/generator-installer-seo.webp",
+    "thumbnail": "/assets/blog/queue/generator-installer-seo-640.webp",
+    "alt": "Cover for “Generator Installer SEO: Outages, Storms and Steady Leads”: a house with a service wrench."
+  },
+  "google-algorithm-updates-local-business": {
+    "url": "/assets/blog/queue/google-algorithm-updates-local-business.webp",
+    "thumbnail": "/assets/blog/queue/google-algorithm-updates-local-business-640.webp",
+    "alt": "Cover for “Google Algorithm Updates: What Local Businesses Should Actually Do”: a checklist with a lime tick."
+  },
+  "google-business-profile-optimization-guide": {
+    "url": "/assets/blog/queue/google-business-profile-optimization-guide.webp",
+    "thumbnail": "/assets/blog/queue/google-business-profile-optimization-guide-640.webp",
+    "alt": "Cover for “Google Business Profile Optimization: A Field-by-Field Guide”: a business listing card with a map pin."
+  },
+  "google-business-profile-performance-report": {
+    "url": "/assets/blog/queue/google-business-profile-performance-report.webp",
+    "thumbnail": "/assets/blog/queue/google-business-profile-performance-report-640.webp",
+    "alt": "Cover for “Reading Your Google Business Profile Performance Report”: a business listing card with a map pin."
+  },
+  "google-business-profile-photos": {
+    "url": "/assets/blog/queue/google-business-profile-photos.webp",
+    "thumbnail": "/assets/blog/queue/google-business-profile-photos-640.webp",
+    "alt": "Cover for “What Photos to Post on Google Business Profile (and Why)”: a business listing card with a map pin."
+  },
+  "google-business-profile-posts": {
+    "url": "/assets/blog/queue/google-business-profile-posts.webp",
+    "thumbnail": "/assets/blog/queue/google-business-profile-posts-640.webp",
+    "alt": "Cover for “Google Business Profile Posts: What to Publish and How Often”: a business listing card with a map pin."
+  },
+  "google-business-profile-products-services": {
+    "url": "/assets/blog/queue/google-business-profile-products-services.webp",
+    "thumbnail": "/assets/blog/queue/google-business-profile-products-services-640.webp",
+    "alt": "Cover for “Google Business Profile Services and Products: Fill Them In Properly”: a business listing card with a map pin."
+  },
+  "guest-posting-risks": {
+    "url": "/assets/blog/queue/guest-posting-risks.webp",
+    "thumbnail": "/assets/blog/queue/guest-posting-risks-640.webp",
+    "alt": "Cover for “Guest Posting for Local SEO: Risks and Safer Alternatives”: two linked chain rings."
+  },
+  "gutter-company-seo": {
+    "url": "/assets/blog/queue/gutter-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/gutter-company-seo-640.webp",
+    "alt": "Cover for “Gutter Company SEO: Small Jobs, Big Local Demand”: a house with a service wrench."
+  },
+  "hair-salon-local-seo": {
+    "url": "/assets/blog/queue/hair-salon-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/hair-salon-local-seo-640.webp",
+    "alt": "Cover for “Hair Salon SEO: Fill Your Chairs From Google and Instagram”: a local shopfront with an open sign."
+  },
+  "handyman-business-local-seo": {
+    "url": "/assets/blog/queue/handyman-business-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/handyman-business-local-seo-640.webp",
+    "alt": "Cover for “Handyman SEO: Rank for Dozens of Small Jobs”: a house with a service wrench."
+  },
+  "hardscaping-company-seo": {
+    "url": "/assets/blog/queue/hardscaping-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/hardscaping-company-seo-640.webp",
+    "alt": "Cover for “Hardscaping SEO: Patios, Walls and High-Value Projects”: a house with a service wrench."
+  },
+  "home-battery-installer-seo": {
+    "url": "/assets/blog/queue/home-battery-installer-seo.webp",
+    "thumbnail": "/assets/blog/queue/home-battery-installer-seo-640.webp",
+    "alt": "Cover for “Home Battery Installer SEO: Explain, Then Rank”: a house with a service wrench."
+  },
+  "home-inspector-local-seo": {
+    "url": "/assets/blog/queue/home-inspector-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/home-inspector-local-seo-640.webp",
+    "alt": "Cover for “Home Inspector SEO: Win Buyers and Agent Referrals”: a house with a service wrench."
+  },
+  "house-cleaning-business-seo": {
+    "url": "/assets/blog/queue/house-cleaning-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/house-cleaning-business-seo-640.webp",
+    "alt": "Cover for “House Cleaning Business SEO: Get Booked From Google”: a house with a service wrench."
+  },
+  "how-near-me-searches-work": {
+    "url": "/assets/blog/queue/how-near-me-searches-work.webp",
+    "thumbnail": "/assets/blog/queue/how-near-me-searches-work-640.webp",
+    "alt": "Cover for “How 'Near Me' Searches Work and How to Show Up in Them”: a business listing card with a map pin."
+  },
+  "hvac-company-website-seo": {
+    "url": "/assets/blog/queue/hvac-company-website-seo.webp",
+    "thumbnail": "/assets/blog/queue/hvac-company-website-seo-640.webp",
+    "alt": "Cover for “HVAC Website SEO: Pages Every Heating and Cooling Company Needs”: a house with a service wrench."
+  },
+  "image-seo-local-business": {
+    "url": "/assets/blog/queue/image-seo-local-business.webp",
+    "thumbnail": "/assets/blog/queue/image-seo-local-business-640.webp",
+    "alt": "Cover for “Image SEO for Local Businesses: File Names, Alt Text and Speed”: a browser window with code brackets."
+  },
+  "immigration-lawyer-multilingual-seo": {
+    "url": "/assets/blog/queue/immigration-lawyer-multilingual-seo.webp",
+    "thumbnail": "/assets/blog/queue/immigration-lawyer-multilingual-seo-640.webp",
+    "alt": "Cover for “Immigration Lawyer SEO: Multilingual Local Visibility”: a local shopfront with an open sign."
+  },
+  "independent-hotel-local-seo": {
+    "url": "/assets/blog/queue/independent-hotel-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/independent-hotel-local-seo-640.webp",
+    "alt": "Cover for “Independent Hotel SEO: Win Direct Bookings From Search”: a local shopfront with an open sign."
+  },
+  "insulation-contractor-seo": {
+    "url": "/assets/blog/queue/insulation-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/insulation-contractor-seo-640.webp",
+    "alt": "Cover for “Insulation Contractor SEO: Energy-Saving Searches That Convert”: a house with a service wrench."
+  },
+  "insurance-agency-local-seo": {
+    "url": "/assets/blog/queue/insurance-agency-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/insurance-agency-local-seo-640.webp",
+    "alt": "Cover for “Insurance Agency SEO: Local Trust in a National Market”: a local shopfront with an open sign."
+  },
+  "interior-designer-seo": {
+    "url": "/assets/blog/queue/interior-designer-seo.webp",
+    "thumbnail": "/assets/blog/queue/interior-designer-seo-640.webp",
+    "alt": "Cover for “Interior Designer SEO: Portfolios That Rank”: a house with a service wrench."
+  },
+  "internal-linking-local-websites": {
+    "url": "/assets/blog/queue/internal-linking-local-websites.webp",
+    "thumbnail": "/assets/blog/queue/internal-linking-local-websites-640.webp",
+    "alt": "Cover for “Internal Linking for Local Business Websites”: two linked chain rings."
+  },
+  "irrigation-contractor-seo": {
+    "url": "/assets/blog/queue/irrigation-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/irrigation-contractor-seo-640.webp",
+    "alt": "Cover for “Irrigation Contractor SEO: Install, Repair and Winterize”: a house with a service wrench."
+  },
+  "janitorial-service-seo": {
+    "url": "/assets/blog/queue/janitorial-service-seo.webp",
+    "thumbnail": "/assets/blog/queue/janitorial-service-seo-640.webp",
+    "alt": "Cover for “Janitorial Service SEO: Reach Facility Managers”: a house with a service wrench."
+  },
+  "junk-removal-business-seo": {
+    "url": "/assets/blog/queue/junk-removal-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/junk-removal-business-seo-640.webp",
+    "alt": "Cover for “Junk Removal SEO: Win the Same-Day Search”: a house with a service wrench."
+  },
+  "kitchen-remodeler-seo": {
+    "url": "/assets/blog/queue/kitchen-remodeler-seo.webp",
+    "thumbnail": "/assets/blog/queue/kitchen-remodeler-seo-640.webp",
+    "alt": "Cover for “Kitchen Remodeling SEO: Show the Work, Win the Project”: a house with a service wrench."
+  },
+  "landing-pages-ads-vs-seo": {
+    "url": "/assets/blog/queue/landing-pages-ads-vs-seo.webp",
+    "thumbnail": "/assets/blog/queue/landing-pages-ads-vs-seo-640.webp",
+    "alt": "Cover for “Landing Pages for Google Ads vs SEO Pages: Key Differences”: a checklist with a lime tick."
+  },
+  "landscaping-company-seo-guide": {
+    "url": "/assets/blog/queue/landscaping-company-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/landscaping-company-seo-guide-640.webp",
+    "alt": "Cover for “Landscaping SEO: Turn Spring Searches Into Year-Round Work”: a house with a service wrench."
+  },
+  "lawn-care-business-seo": {
+    "url": "/assets/blog/queue/lawn-care-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/lawn-care-business-seo-640.webp",
+    "alt": "Cover for “Lawn Care SEO: Build Routes Through Local Search”: a house with a service wrench."
+  },
+  "llms-txt-for-small-business": {
+    "url": "/assets/blog/queue/llms-txt-for-small-business.webp",
+    "thumbnail": "/assets/blog/queue/llms-txt-for-small-business-640.webp",
+    "alt": "Cover for “llms.txt for Small Business Websites: Is It Worth It?”: an AI answer bubble with a spark."
+  },
+  "local-business-website-must-haves": {
+    "url": "/assets/blog/queue/local-business-website-must-haves.webp",
+    "thumbnail": "/assets/blog/queue/local-business-website-must-haves-640.webp",
+    "alt": "Cover for “Local Business Website Must-Haves: A Checklist”: a checklist with a lime tick."
+  },
+  "local-citation-sites-that-matter": {
+    "url": "/assets/blog/queue/local-citation-sites-that-matter.webp",
+    "thumbnail": "/assets/blog/queue/local-citation-sites-that-matter-640.webp",
+    "alt": "Cover for “Local Citations in 2027: Which Directories Still Matter”: two linked chain rings."
+  },
+  "local-keyword-research": {
+    "url": "/assets/blog/queue/local-keyword-research.webp",
+    "thumbnail": "/assets/blog/queue/local-keyword-research-640.webp",
+    "alt": "Cover for “Local Keyword Research: Find What Customers Actually Type”: a checklist with a lime tick."
+  },
+  "local-seo-amsterdam": {
+    "url": "/assets/blog/queue/local-seo-amsterdam.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-amsterdam-640.webp",
+    "alt": "Cover for “Local SEO in Amsterdam: Dutch and English Search”: a map pin over a city grid."
+  },
+  "local-seo-atlanta": {
+    "url": "/assets/blog/queue/local-seo-atlanta.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-atlanta-640.webp",
+    "alt": "Cover for “Local SEO in Atlanta: Intown, Suburbs and Map Pack Wins”: a map pin over a city grid."
+  },
+  "local-seo-austin": {
+    "url": "/assets/blog/queue/local-seo-austin.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-austin-640.webp",
+    "alt": "Cover for “Local SEO in Austin: Competing in a Fast-Growing City”: a map pin over a city grid."
+  },
+  "local-seo-austria-guide": {
+    "url": "/assets/blog/queue/local-seo-austria-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-austria-guide-640.webp",
+    "alt": "Cover for “Local SEO in Austria: What Differs From Germany”: a map pin over a city grid."
+  },
+  "local-seo-bahrain-guide": {
+    "url": "/assets/blog/queue/local-seo-bahrain-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-bahrain-guide-640.webp",
+    "alt": "Cover for “Local SEO in Bahrain: Small Market, Real Competition”: a map pin over a city grid."
+  },
+  "local-seo-barcelona": {
+    "url": "/assets/blog/queue/local-seo-barcelona.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-barcelona-640.webp",
+    "alt": "Cover for “Local SEO in Barcelona: Catalan, Spanish and Tourists”: a map pin over a city grid."
+  },
+  "local-seo-belgium-dutch-french": {
+    "url": "/assets/blog/queue/local-seo-belgium-dutch-french.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-belgium-dutch-french-640.webp",
+    "alt": "Cover for “Local SEO in Belgium: Dutch, French and Regional Search”: a map pin over a city grid."
+  },
+  "local-seo-berlin": {
+    "url": "/assets/blog/queue/local-seo-berlin.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-berlin-640.webp",
+    "alt": "Cover for “Local SEO in Berlin: Bezirke, Kieze and German Search”: a map pin over a city grid."
+  },
+  "local-seo-birmingham": {
+    "url": "/assets/blog/queue/local-seo-birmingham.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-birmingham-640.webp",
+    "alt": "Cover for “Local SEO in Birmingham: Districts, Diversity and Demand”: a map pin over a city grid."
+  },
+  "local-seo-boston": {
+    "url": "/assets/blog/queue/local-seo-boston.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-boston-640.webp",
+    "alt": "Cover for “Local SEO in Boston: Old Housing Stock, New Competition”: a map pin over a city grid."
+  },
+  "local-seo-calgary": {
+    "url": "/assets/blog/queue/local-seo-calgary.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-calgary-640.webp",
+    "alt": "Cover for “Local SEO in Calgary: Quadrants, Chinooks and Local Trust”: a map pin over a city grid."
+  },
+  "local-seo-canada-bilingual": {
+    "url": "/assets/blog/queue/local-seo-canada-bilingual.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-canada-bilingual-640.webp",
+    "alt": "Cover for “Local SEO in Canada: English, French and Google Maps”: a map pin over a city grid."
+  },
+  "local-seo-chicago": {
+    "url": "/assets/blog/queue/local-seo-chicago.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-chicago-640.webp",
+    "alt": "Cover for “Local SEO in Chicago: Neighborhoods, Suburbs and Winter Demand”: a map pin over a city grid."
+  },
+  "local-seo-dallas": {
+    "url": "/assets/blog/queue/local-seo-dallas.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-dallas-640.webp",
+    "alt": "Cover for “Local SEO in Dallas: Compete Across a Growing Metroplex”: a map pin over a city grid."
+  },
+  "local-seo-denmark-guide": {
+    "url": "/assets/blog/queue/local-seo-denmark-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-denmark-guide-640.webp",
+    "alt": "Cover for “Local SEO in Denmark: Trustpilot, Google and Danish Search”: a map pin over a city grid."
+  },
+  "local-seo-denver": {
+    "url": "/assets/blog/queue/local-seo-denver.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-denver-640.webp",
+    "alt": "Cover for “Local SEO in Denver: Front Range Search and Seasonal Swings”: a map pin over a city grid."
+  },
+  "local-seo-dublin": {
+    "url": "/assets/blog/queue/local-seo-dublin.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-dublin-640.webp",
+    "alt": "Cover for “Local SEO in Dublin: Postcodes, Suburbs and Eircodes”: a map pin over a city grid."
+  },
+  "local-seo-finland-guide": {
+    "url": "/assets/blog/queue/local-seo-finland-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-finland-guide-640.webp",
+    "alt": "Cover for “Local SEO in Finland: Finnish, Swedish and Google Maps”: a map pin over a city grid."
+  },
+  "local-seo-france-guide": {
+    "url": "/assets/blog/queue/local-seo-france-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-france-guide-640.webp",
+    "alt": "Cover for “Local SEO in France: Google, Reviews and French Content”: a map pin over a city grid."
+  },
+  "local-seo-germany-guide": {
+    "url": "/assets/blog/queue/local-seo-germany-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-germany-guide-640.webp",
+    "alt": "Cover for “Local SEO in Germany: Impressum, Reviews and Google Maps”: a map pin over a city grid."
+  },
+  "local-seo-glasgow": {
+    "url": "/assets/blog/queue/local-seo-glasgow.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-glasgow-640.webp",
+    "alt": "Cover for “Local SEO in Glasgow: Scottish Search and Local Trust”: a map pin over a city grid."
+  },
+  "local-seo-houston": {
+    "url": "/assets/blog/queue/local-seo-houston.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-houston-640.webp",
+    "alt": "Cover for “Local SEO in Houston: Storms, Sprawl and Bilingual Search”: a map pin over a city grid."
+  },
+  "local-seo-ireland-guide": {
+    "url": "/assets/blog/queue/local-seo-ireland-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-ireland-guide-640.webp",
+    "alt": "Cover for “Local SEO in Ireland: Winning Searches in a Small Market”: a map pin over a city grid."
+  },
+  "local-seo-italy-guide": {
+    "url": "/assets/blog/queue/local-seo-italy-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-italy-guide-640.webp",
+    "alt": "Cover for “Local SEO in Italy: Win Local Searches City by City”: a map pin over a city grid."
+  },
+  "local-seo-kuwait-guide": {
+    "url": "/assets/blog/queue/local-seo-kuwait-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-kuwait-guide-640.webp",
+    "alt": "Cover for “Local SEO in Kuwait: Arabic, English and Map Visibility”: a map pin over a city grid."
+  },
+  "local-seo-london": {
+    "url": "/assets/blog/queue/local-seo-london.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-london-640.webp",
+    "alt": "Cover for “Local SEO in London: Boroughs, Postcodes and Map Pack Wins”: a map pin over a city grid."
+  },
+  "local-seo-los-angeles": {
+    "url": "/assets/blog/queue/local-seo-los-angeles.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-los-angeles-640.webp",
+    "alt": "Cover for “Local SEO in Los Angeles: Neighborhoods, Spanish and Sprawl”: a map pin over a city grid."
+  },
+  "local-seo-luxembourg-multilingual": {
+    "url": "/assets/blog/queue/local-seo-luxembourg-multilingual.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-luxembourg-multilingual-640.webp",
+    "alt": "Cover for “Local SEO in Luxembourg: Multilingual Search in a Tiny Market”: a map pin over a city grid."
+  },
+  "local-seo-madrid": {
+    "url": "/assets/blog/queue/local-seo-madrid.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-madrid-640.webp",
+    "alt": "Cover for “Local SEO in Madrid: Barrios, Spanish Search and Maps”: a map pin over a city grid."
+  },
+  "local-seo-malta-guide": {
+    "url": "/assets/blog/queue/local-seo-malta-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-malta-guide-640.webp",
+    "alt": "Cover for “Local SEO in Malta: English, Maltese and Tourist Search”: a map pin over a city grid."
+  },
+  "local-seo-manchester": {
+    "url": "/assets/blog/queue/local-seo-manchester.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-manchester-640.webp",
+    "alt": "Cover for “Local SEO in Manchester: Compete Across Greater Manchester”: a map pin over a city grid."
+  },
+  "local-seo-miami": {
+    "url": "/assets/blog/queue/local-seo-miami.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-miami-640.webp",
+    "alt": "Cover for “Local SEO in Miami: Spanish-First Search and Hurricane Season”: a map pin over a city grid."
+  },
+  "local-seo-milan": {
+    "url": "/assets/blog/queue/local-seo-milan.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-milan-640.webp",
+    "alt": "Cover for “Local SEO in Milan: Business Capital, Local Search”: a map pin over a city grid."
+  },
+  "local-seo-montreal": {
+    "url": "/assets/blog/queue/local-seo-montreal.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-montreal-640.webp",
+    "alt": "Cover for “Local SEO in Montreal: French-First Search Done Right”: a map pin over a city grid."
+  },
+  "local-seo-munich": {
+    "url": "/assets/blog/queue/local-seo-munich.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-munich-640.webp",
+    "alt": "Cover for “Local SEO in Munich: Premium Market, Precise Search”: a map pin over a city grid."
+  },
+  "local-seo-netherlands-guide": {
+    "url": "/assets/blog/queue/local-seo-netherlands-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-netherlands-guide-640.webp",
+    "alt": "Cover for “Local SEO in the Netherlands: Dutch Search Habits Explained”: a map pin over a city grid."
+  },
+  "local-seo-new-york-city": {
+    "url": "/assets/blog/queue/local-seo-new-york-city.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-new-york-city-640.webp",
+    "alt": "Cover for “Local SEO in New York City: Win Neighborhood by Neighborhood”: a map pin over a city grid."
+  },
+  "local-seo-norway-guide": {
+    "url": "/assets/blog/queue/local-seo-norway-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-norway-guide-640.webp",
+    "alt": "Cover for “Local SEO in Norway: Small Market, High Standards”: a map pin over a city grid."
+  },
+  "local-seo-paris": {
+    "url": "/assets/blog/queue/local-seo-paris.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-paris-640.webp",
+    "alt": "Cover for “Local SEO in Paris: Arrondissements and French Search”: a map pin over a city grid."
+  },
+  "local-seo-phoenix": {
+    "url": "/assets/blog/queue/local-seo-phoenix.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-phoenix-640.webp",
+    "alt": "Cover for “Local SEO in Phoenix: Heat-Driven Demand and Valley Suburbs”: a map pin over a city grid."
+  },
+  "local-seo-portugal-guide": {
+    "url": "/assets/blog/queue/local-seo-portugal-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-portugal-guide-640.webp",
+    "alt": "Cover for “Local SEO in Portugal: Locals, Expats and Tourists”: a map pin over a city grid."
+  },
+  "local-seo-qatar-guide": {
+    "url": "/assets/blog/queue/local-seo-qatar-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-qatar-guide-640.webp",
+    "alt": "Cover for “Local SEO in Qatar: Reaching Residents and Visitors”: a map pin over a city grid."
+  },
+  "local-seo-rome": {
+    "url": "/assets/blog/queue/local-seo-rome.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-rome-640.webp",
+    "alt": "Cover for “Local SEO in Rome: Quartieri, Tourists and Residents”: a map pin over a city grid."
+  },
+  "local-seo-saudi-arabia-guide": {
+    "url": "/assets/blog/queue/local-seo-saudi-arabia-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-saudi-arabia-guide-640.webp",
+    "alt": "Cover for “Local SEO in Saudi Arabia: Arabic-First Search Strategy”: a map pin over a city grid."
+  },
+  "local-seo-seattle": {
+    "url": "/assets/blog/queue/local-seo-seattle.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-seattle-640.webp",
+    "alt": "Cover for “Local SEO in Seattle: Neighborhoods and Rain-Season Demand”: a map pin over a city grid."
+  },
+  "local-seo-spain-guide": {
+    "url": "/assets/blog/queue/local-seo-spain-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-spain-guide-640.webp",
+    "alt": "Cover for “Local SEO in Spain: Regions, Languages and Reviews”: a map pin over a city grid."
+  },
+  "local-seo-sweden-guide": {
+    "url": "/assets/blog/queue/local-seo-sweden-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-sweden-guide-640.webp",
+    "alt": "Cover for “Local SEO in Sweden: Practical Steps for Swedish Businesses”: a map pin over a city grid."
+  },
+  "local-seo-switzerland-multilingual": {
+    "url": "/assets/blog/queue/local-seo-switzerland-multilingual.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-switzerland-multilingual-640.webp",
+    "alt": "Cover for “Local SEO in Switzerland: Four Languages, One Strategy”: a map pin over a city grid."
+  },
+  "local-seo-toronto": {
+    "url": "/assets/blog/queue/local-seo-toronto.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-toronto-640.webp",
+    "alt": "Cover for “Local SEO in Toronto: GTA Neighborhoods and Multilingual Search”: a map pin over a city grid."
+  },
+  "local-seo-uae-guide": {
+    "url": "/assets/blog/queue/local-seo-uae-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-uae-guide-640.webp",
+    "alt": "Cover for “Local SEO in the UAE: Arabic, English and Google Maps”: a map pin over a city grid."
+  },
+  "local-seo-uk-guide": {
+    "url": "/assets/blog/queue/local-seo-uk-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-uk-guide-640.webp",
+    "alt": "Cover for “Local SEO in the UK: Google, Reviews and Trust Signals”: a map pin over a city grid."
+  },
+  "local-seo-united-states-guide": {
+    "url": "/assets/blog/queue/local-seo-united-states-guide.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-united-states-guide-640.webp",
+    "alt": "Cover for “Local SEO in the United States: A Practical Small Business Guide”: a map pin over a city grid."
+  },
+  "local-seo-vancouver": {
+    "url": "/assets/blog/queue/local-seo-vancouver.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-vancouver-640.webp",
+    "alt": "Cover for “Local SEO in Vancouver: Metro Cities and Multilingual Search”: a map pin over a city grid."
+  },
+  "local-seo-virtual-office-risks": {
+    "url": "/assets/blog/queue/local-seo-virtual-office-risks.webp",
+    "thumbnail": "/assets/blog/queue/local-seo-virtual-office-risks-640.webp",
+    "alt": "Cover for “Virtual Offices and Coworking Addresses: Local SEO Risks”: a checklist with a lime tick."
+  },
+  "local-sponsorship-links": {
+    "url": "/assets/blog/queue/local-sponsorship-links.webp",
+    "thumbnail": "/assets/blog/queue/local-sponsorship-links-640.webp",
+    "alt": "Cover for “Local Sponsorships as Link Building: What Works”: two linked chain rings."
+  },
+  "location-pages-without-duplicate-content": {
+    "url": "/assets/blog/queue/location-pages-without-duplicate-content.webp",
+    "thumbnail": "/assets/blog/queue/location-pages-without-duplicate-content-640.webp",
+    "alt": "Cover for “Location Pages Without Duplicate Content: A Practical Template”: a checklist with a lime tick."
+  },
+  "locksmith-seo-guide": {
+    "url": "/assets/blog/queue/locksmith-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/locksmith-seo-guide-640.webp",
+    "alt": "Cover for “Locksmith SEO: Compete Against Fake Listings and Win”: a house with a service wrench."
+  },
+  "masonry-contractor-seo": {
+    "url": "/assets/blog/queue/masonry-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/masonry-contractor-seo-640.webp",
+    "alt": "Cover for “Masonry Contractor SEO: Craft Work That Ranks”: a house with a service wrench."
+  },
+  "massage-therapist-local-seo": {
+    "url": "/assets/blog/queue/massage-therapist-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/massage-therapist-local-seo-640.webp",
+    "alt": "Cover for “Massage Therapist SEO: Get Booked Without Discount Apps”: a local shopfront with an open sign."
+  },
+  "measure-local-seo-roi": {
+    "url": "/assets/blog/queue/measure-local-seo-roi.webp",
+    "thumbnail": "/assets/blog/queue/measure-local-seo-roi-640.webp",
+    "alt": "Cover for “How to Measure Local SEO ROI Without Fancy Tools”: a rising bar chart."
+  },
+  "med-spa-seo-guide": {
+    "url": "/assets/blog/queue/med-spa-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/med-spa-seo-guide-640.webp",
+    "alt": "Cover for “Med Spa SEO: Treatment Pages, Reviews and Compliance”: a review card with a star rating."
+  },
+  "meta-descriptions-that-get-clicks": {
+    "url": "/assets/blog/queue/meta-descriptions-that-get-clicks.webp",
+    "thumbnail": "/assets/blog/queue/meta-descriptions-that-get-clicks-640.webp",
+    "alt": "Cover for “Meta Descriptions That Get Clicks (Even When Google Rewrites Them)”: a checklist with a lime tick."
+  },
+  "mold-remediation-seo-guide": {
+    "url": "/assets/blog/queue/mold-remediation-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/mold-remediation-seo-guide-640.webp",
+    "alt": "Cover for “Mold Remediation SEO: Credibility in a Trust-Heavy Niche”: a house with a service wrench."
+  },
+  "moving-company-local-seo": {
+    "url": "/assets/blog/queue/moving-company-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/moving-company-local-seo-640.webp",
+    "alt": "Cover for “Moving Company SEO: Trust Signals That Win Bookings”: a house with a service wrench."
+  },
+  "multi-location-local-seo": {
+    "url": "/assets/blog/queue/multi-location-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/multi-location-local-seo-640.webp",
+    "alt": "Cover for “Local SEO for Multi-Location Businesses: One System, Many Pins”: a business listing card with a map pin."
+  },
+  "nap-consistency-local-citations": {
+    "url": "/assets/blog/queue/nap-consistency-local-citations.webp",
+    "thumbnail": "/assets/blog/queue/nap-consistency-local-citations-640.webp",
+    "alt": "Cover for “NAP Consistency: Why Your Name, Address and Phone Still Matter”: a checklist with a lime tick."
+  },
+  "optometrist-local-seo": {
+    "url": "/assets/blog/queue/optometrist-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/optometrist-local-seo-640.webp",
+    "alt": "Cover for “Optometrist SEO: Eye Exams, Eyewear and Local Search”: a local shopfront with an open sign."
+  },
+  "orthodontist-local-seo": {
+    "url": "/assets/blog/queue/orthodontist-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/orthodontist-local-seo-640.webp",
+    "alt": "Cover for “Orthodontist SEO: Reach Parents and Adult Patients”: a local shopfront with an open sign."
+  },
+  "painting-contractor-local-seo": {
+    "url": "/assets/blog/queue/painting-contractor-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/painting-contractor-local-seo-640.webp",
+    "alt": "Cover for “Painting Contractor SEO: Interior, Exterior and Commercial”: a house with a service wrench."
+  },
+  "paving-contractor-seo": {
+    "url": "/assets/blog/queue/paving-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/paving-contractor-seo-640.webp",
+    "alt": "Cover for “Paving Contractor SEO: Residential and Commercial Leads”: a house with a service wrench."
+  },
+  "perplexity-local-recommendations": {
+    "url": "/assets/blog/queue/perplexity-local-recommendations.webp",
+    "thumbnail": "/assets/blog/queue/perplexity-local-recommendations-640.webp",
+    "alt": "Cover for “How Perplexity Picks Local Businesses to Recommend”: an AI answer bubble with a spark."
+  },
+  "personal-injury-lawyer-local-seo": {
+    "url": "/assets/blog/queue/personal-injury-lawyer-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/personal-injury-lawyer-local-seo-640.webp",
+    "alt": "Cover for “Personal Injury Lawyer SEO: Winning Local Search Ethically”: a local shopfront with an open sign."
+  },
+  "pest-control-seasonal-seo": {
+    "url": "/assets/blog/queue/pest-control-seasonal-seo.webp",
+    "thumbnail": "/assets/blog/queue/pest-control-seasonal-seo-640.webp",
+    "alt": "Cover for “Pest Control SEO: Ride the Seasons Instead of Fighting Them”: a house with a service wrench."
+  },
+  "pet-daycare-boarding-seo": {
+    "url": "/assets/blog/queue/pet-daycare-boarding-seo.webp",
+    "thumbnail": "/assets/blog/queue/pet-daycare-boarding-seo-640.webp",
+    "alt": "Cover for “Pet Daycare and Boarding SEO: Earn Owners' Trust Online”: a local shopfront with an open sign."
+  },
+  "physical-therapy-clinic-seo": {
+    "url": "/assets/blog/queue/physical-therapy-clinic-seo.webp",
+    "thumbnail": "/assets/blog/queue/physical-therapy-clinic-seo-640.webp",
+    "alt": "Cover for “Physical Therapy Clinic SEO: Conditions Pages That Convert”: a local shopfront with an open sign."
+  },
+  "plumber-google-business-profile-tips": {
+    "url": "/assets/blog/queue/plumber-google-business-profile-tips.webp",
+    "thumbnail": "/assets/blog/queue/plumber-google-business-profile-tips-640.webp",
+    "alt": "Cover for “Google Business Profile Tips for Plumbers”: a business listing card with a map pin."
+  },
+  "pool-builder-seo-guide": {
+    "url": "/assets/blog/queue/pool-builder-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/pool-builder-seo-guide-640.webp",
+    "alt": "Cover for “Pool Builder SEO: Long Sales Cycles, Strong Content”: a house with a service wrench."
+  },
+  "pool-service-local-seo": {
+    "url": "/assets/blog/queue/pool-service-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/pool-service-local-seo-640.webp",
+    "alt": "Cover for “Pool Service SEO: Recurring Customers From Local Search”: a house with a service wrench."
+  },
+  "portable-toilet-rental-seo": {
+    "url": "/assets/blog/queue/portable-toilet-rental-seo.webp",
+    "thumbnail": "/assets/blog/queue/portable-toilet-rental-seo-640.webp",
+    "alt": "Cover for “Portable Toilet Rental SEO: Events and Construction Leads”: a house with a service wrench."
+  },
+  "pressure-washing-business-seo": {
+    "url": "/assets/blog/queue/pressure-washing-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/pressure-washing-business-seo-640.webp",
+    "alt": "Cover for “Pressure Washing SEO: Grow Beyond Word of Mouth”: a house with a service wrench."
+  },
+  "real-estate-agent-local-seo": {
+    "url": "/assets/blog/queue/real-estate-agent-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/real-estate-agent-local-seo-640.webp",
+    "alt": "Cover for “Real Estate Agent SEO: Own Your Neighborhood in Search”: a local shopfront with an open sign."
+  },
+  "reddit-forums-ai-visibility": {
+    "url": "/assets/blog/queue/reddit-forums-ai-visibility.webp",
+    "thumbnail": "/assets/blog/queue/reddit-forums-ai-visibility-640.webp",
+    "alt": "Cover for “Reddit, Forums and AI Visibility for Local Businesses”: an AI answer bubble with a spark."
+  },
+  "report-fake-google-reviews": {
+    "url": "/assets/blog/queue/report-fake-google-reviews.webp",
+    "thumbnail": "/assets/blog/queue/report-fake-google-reviews-640.webp",
+    "alt": "Cover for “Fake Google Reviews: How to Report Them and What to Expect”: a review card with a star rating."
+  },
+  "restaurant-google-maps-ranking": {
+    "url": "/assets/blog/queue/restaurant-google-maps-ranking.webp",
+    "thumbnail": "/assets/blog/queue/restaurant-google-maps-ranking-640.webp",
+    "alt": "Cover for “How Restaurants Rank Higher on Google Maps”: a business listing card with a map pin."
+  },
+  "review-incentives-and-gating-rules": {
+    "url": "/assets/blog/queue/review-incentives-and-gating-rules.webp",
+    "thumbnail": "/assets/blog/queue/review-incentives-and-gating-rules-640.webp",
+    "alt": "Cover for “Review Incentives and Review Gating: What Google and Regulators Allow”: a review card with a star rating."
+  },
+  "reviews-in-ai-answers": {
+    "url": "/assets/blog/queue/reviews-in-ai-answers.webp",
+    "thumbnail": "/assets/blog/queue/reviews-in-ai-answers-640.webp",
+    "alt": "Cover for “How Your Reviews Shape What AI Says About Your Business”: an AI answer bubble with a spark."
+  },
+  "roofing-company-reviews-strategy": {
+    "url": "/assets/blog/queue/roofing-company-reviews-strategy.webp",
+    "thumbnail": "/assets/blog/queue/roofing-company-reviews-strategy-640.webp",
+    "alt": "Cover for “Roofing Reviews Strategy: Earn Trust Before the First Call”: a review card with a star rating."
+  },
+  "schema-markup-for-service-pages": {
+    "url": "/assets/blog/queue/schema-markup-for-service-pages.webp",
+    "thumbnail": "/assets/blog/queue/schema-markup-for-service-pages-640.webp",
+    "alt": "Cover for “Service Schema Markup: Mark Up What You Actually Offer”: a browser window with code brackets."
+  },
+  "security-system-installer-seo": {
+    "url": "/assets/blog/queue/security-system-installer-seo.webp",
+    "thumbnail": "/assets/blog/queue/security-system-installer-seo-640.webp",
+    "alt": "Cover for “Security System Installer SEO: Local Beats National”: a house with a service wrench."
+  },
+  "seo-agency-red-flags": {
+    "url": "/assets/blog/queue/seo-agency-red-flags.webp",
+    "thumbnail": "/assets/blog/queue/seo-agency-red-flags-640.webp",
+    "alt": "Cover for “SEO Agency Red Flags: How to Choose a Provider You Can Trust”: a checklist with a lime tick."
+  },
+  "septic-system-installation-seo": {
+    "url": "/assets/blog/queue/septic-system-installation-seo.webp",
+    "thumbnail": "/assets/blog/queue/septic-system-installation-seo-640.webp",
+    "alt": "Cover for “Septic Installation and Repair SEO: Beyond Pumping”: a house with a service wrench."
+  },
+  "service-area-business-google-profile": {
+    "url": "/assets/blog/queue/service-area-business-google-profile.webp",
+    "thumbnail": "/assets/blog/queue/service-area-business-google-profile-640.webp",
+    "alt": "Cover for “Service-Area Businesses on Google: Hiding Your Address the Right Way”: a checklist with a lime tick."
+  },
+  "siding-contractor-seo": {
+    "url": "/assets/blog/queue/siding-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/siding-contractor-seo-640.webp",
+    "alt": "Cover for “Siding Contractor SEO: Storm, Upgrade and Insurance Leads”: a house with a service wrench."
+  },
+  "smart-home-av-installer-seo": {
+    "url": "/assets/blog/queue/smart-home-av-installer-seo.webp",
+    "thumbnail": "/assets/blog/queue/smart-home-av-installer-seo-640.webp",
+    "alt": "Cover for “Smart Home and AV Installer SEO: Niche Pages That Win”: a house with a service wrench."
+  },
+  "snow-removal-business-seo": {
+    "url": "/assets/blog/queue/snow-removal-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/snow-removal-business-seo-640.webp",
+    "alt": "Cover for “Snow Removal SEO: Win Contracts Before the First Storm”: a house with a service wrench."
+  },
+  "solar-installer-seo-guide": {
+    "url": "/assets/blog/queue/solar-installer-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/solar-installer-seo-guide-640.webp",
+    "alt": "Cover for “Solar Installer SEO: Earn Trust in a Skeptical Market”: a house with a service wrench."
+  },
+  "speed-up-wordpress-local-business": {
+    "url": "/assets/blog/queue/speed-up-wordpress-local-business.webp",
+    "thumbnail": "/assets/blog/queue/speed-up-wordpress-local-business-640.webp",
+    "alt": "Cover for “How to Speed Up a WordPress Site for a Local Business”: a browser window with code brackets."
+  },
+  "structured-data-for-ai-search": {
+    "url": "/assets/blog/queue/structured-data-for-ai-search.webp",
+    "thumbnail": "/assets/blog/queue/structured-data-for-ai-search-640.webp",
+    "alt": "Cover for “Structured Data for AI Search: What Helps and What Doesn't”: an AI answer bubble with a spark."
+  },
+  "tile-contractor-seo": {
+    "url": "/assets/blog/queue/tile-contractor-seo.webp",
+    "thumbnail": "/assets/blog/queue/tile-contractor-seo-640.webp",
+    "alt": "Cover for “Tile Contractor SEO: Show Detail, Win Bigger Jobs”: a house with a service wrench."
+  },
+  "title-tags-local-business": {
+    "url": "/assets/blog/queue/title-tags-local-business.webp",
+    "thumbnail": "/assets/blog/queue/title-tags-local-business-640.webp",
+    "alt": "Cover for “Title Tags for Local Businesses: Formulas That Earn Clicks”: a checklist with a lime tick."
+  },
+  "towing-company-local-seo": {
+    "url": "/assets/blog/queue/towing-company-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/towing-company-local-seo-640.webp",
+    "alt": "Cover for “Towing Company SEO: Be Found When Someone Is Stranded”: a local shopfront with an open sign."
+  },
+  "track-ai-referral-traffic-ga4": {
+    "url": "/assets/blog/queue/track-ai-referral-traffic-ga4.webp",
+    "thumbnail": "/assets/blog/queue/track-ai-referral-traffic-ga4-640.webp",
+    "alt": "Cover for “How to Track ChatGPT and AI Referral Traffic in GA4”: an AI answer bubble with a spark."
+  },
+  "tree-service-company-seo": {
+    "url": "/assets/blog/queue/tree-service-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/tree-service-company-seo-640.webp",
+    "alt": "Cover for “Tree Service SEO: Storm Season, Safety and Local Trust”: a house with a service wrench."
+  },
+  "unlinked-brand-mentions": {
+    "url": "/assets/blog/queue/unlinked-brand-mentions.webp",
+    "thumbnail": "/assets/blog/queue/unlinked-brand-mentions-640.webp",
+    "alt": "Cover for “Turning Unlinked Brand Mentions Into Links”: two linked chain rings."
+  },
+  "urgent-care-local-seo": {
+    "url": "/assets/blog/queue/urgent-care-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/urgent-care-local-seo-640.webp",
+    "alt": "Cover for “Urgent Care SEO: Wait Times, Hours and Map Visibility”: a local shopfront with an open sign."
+  },
+  "utm-tracking-google-business-profile": {
+    "url": "/assets/blog/queue/utm-tracking-google-business-profile.webp",
+    "thumbnail": "/assets/blog/queue/utm-tracking-google-business-profile-640.webp",
+    "alt": "Cover for “UTM Tags for Google Business Profile: Measure Real Leads”: a business listing card with a map pin."
+  },
+  "veterinary-clinic-local-seo": {
+    "url": "/assets/blog/queue/veterinary-clinic-local-seo.webp",
+    "thumbnail": "/assets/blog/queue/veterinary-clinic-local-seo-640.webp",
+    "alt": "Cover for “Veterinary Clinic SEO: Be the Vet Nearby Pet Owners Trust”: a local shopfront with an open sign."
+  },
+  "water-damage-restoration-seo-guide": {
+    "url": "/assets/blog/queue/water-damage-restoration-seo-guide.webp",
+    "thumbnail": "/assets/blog/queue/water-damage-restoration-seo-guide-640.webp",
+    "alt": "Cover for “Water Damage Restoration SEO: Be There at 2 a.m.”: a house with a service wrench."
+  },
+  "water-heater-company-seo": {
+    "url": "/assets/blog/queue/water-heater-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/water-heater-company-seo-640.webp",
+    "alt": "Cover for “Water Heater SEO: Capture Emergency and Upgrade Searches”: a house with a service wrench."
+  },
+  "water-treatment-company-seo": {
+    "url": "/assets/blog/queue/water-treatment-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/water-treatment-company-seo-640.webp",
+    "alt": "Cover for “Water Treatment Company SEO: Test, Explain, Convert”: a house with a service wrench."
+  },
+  "website-migration-seo-checklist": {
+    "url": "/assets/blog/queue/website-migration-seo-checklist.webp",
+    "thumbnail": "/assets/blog/queue/website-migration-seo-checklist-640.webp",
+    "alt": "Cover for “Website Migration SEO Checklist: Move Without Losing Rankings”: a checklist with a lime tick."
+  },
+  "wedding-venue-seo": {
+    "url": "/assets/blog/queue/wedding-venue-seo.webp",
+    "thumbnail": "/assets/blog/queue/wedding-venue-seo-640.webp",
+    "alt": "Cover for “Wedding Venue SEO: Get on the Shortlist Earlier”: a local shopfront with an open sign."
+  },
+  "well-pump-service-seo": {
+    "url": "/assets/blog/queue/well-pump-service-seo.webp",
+    "thumbnail": "/assets/blog/queue/well-pump-service-seo-640.webp",
+    "alt": "Cover for “Well Pump Service SEO: Rural Search, Urgent Calls”: a house with a service wrench."
+  },
+  "window-and-door-company-seo": {
+    "url": "/assets/blog/queue/window-and-door-company-seo.webp",
+    "thumbnail": "/assets/blog/queue/window-and-door-company-seo-640.webp",
+    "alt": "Cover for “Window and Door Company SEO: Compete With Big Brands”: a house with a service wrench."
+  },
+  "window-cleaning-business-seo": {
+    "url": "/assets/blog/queue/window-cleaning-business-seo.webp",
+    "thumbnail": "/assets/blog/queue/window-cleaning-business-seo-640.webp",
+    "alt": "Cover for “Window Cleaning SEO: Residential and Commercial Routes”: a house with a service wrench."
+  },
+  "wordpress-vs-website-builders-seo": {
+    "url": "/assets/blog/queue/wordpress-vs-website-builders-seo.webp",
+    "thumbnail": "/assets/blog/queue/wordpress-vs-website-builders-seo-640.webp",
+    "alt": "Cover for “WordPress vs Website Builders for SEO: An Honest Comparison”: a house with a service wrench."
+  },
+  "xml-sitemaps-guide": {
+    "url": "/assets/blog/queue/xml-sitemaps-guide.webp",
+    "thumbnail": "/assets/blog/queue/xml-sitemaps-guide-640.webp",
+    "alt": "Cover for “XML Sitemaps for Small Business Websites: A Plain Guide”: a checklist with a lime tick."
+  }
+}

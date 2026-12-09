@@ -35,6 +35,8 @@ npm run typecheck
 - `lib/index-policy.ts` — which city, industry and case-study pages search engines may index.
   Others render with `noindex, follow` and stay out of the sitemaps; add a city to
   `INDEXED_CITY_PAGES` only once you have a real client or case study there
+- `scripts/blog-covers.mjs` — draws cover images for the dashboard blog queue into
+  `public/assets/blog/queue` and `lib/blog-covers.json`; run `node scripts/blog-covers.mjs` after adding posts
 - `lib/services.ts` — the Services menu and service pages list
 - `lib/posts.ts` — blog article list (each article lives in `app/blog/<slug>/page.tsx`)
 - `public/` — images and favicon

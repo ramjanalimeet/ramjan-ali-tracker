@@ -4,6 +4,7 @@ import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { ALL_INDUSTRIES } from "@/lib/industries";
 import { POSTS, TOPICS, formatDate, topicOf } from "@/lib/posts";
+import { DEFAULT_BLOG_COVER, blogCover } from "@/lib/blog-covers";
 import { publishedBlogs } from "@/lib/published-blogs";
 import { SITE_URL, pageMeta } from "@/lib/site";
 
@@ -114,14 +115,35 @@ export default async function BlogPage() {
         <section className="sec tight">
           <div className="wrap">
             <h2>Latest articles</h2>
-            <ul>
-              {published.map((post) => (
-                <li key={post.slug}>
-                  <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                  {post.excerpt && <p>{post.excerpt}</p>}
-                </li>
-              ))}
-            </ul>
+            <div className="grid g3" style={{ marginTop: 24 }}>
+              {published.map((post) => {
+                const cover = blogCover(post.slug) ?? DEFAULT_BLOG_COVER;
+                const date = post.publish_at ? new Date(post.publish_at).toISOString().slice(0, 10) : null;
+                return (
+                  <Link className="card post-card" href={`/blog/${post.slug}`} key={post.slug}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className="post-cover"
+                      src={cover.thumbnail}
+                      width={640}
+                      height={360}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className="tag">Guide</span>
+                    <h3>{post.title}</h3>
+                    {post.excerpt && <p>{post.excerpt}</p>}
+                    <span className="post-foot">
+                      {date && <time dateTime={date}>{formatDate(date)}</time>}
+                      <span className="go">
+                        Read article <span>→</span>
+                      </span>
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
           </div>
         </section>
       )}

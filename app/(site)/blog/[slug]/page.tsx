@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { MainCta } from "@/components/MainCta";
 import { PostCards } from "@/components/PostCards";
 import { RETIRED_QUEUE_SLUGS } from "@/lib/editorial-queue";
+import { blogCover } from "@/lib/blog-covers";
 import { publishedBlog } from "@/lib/published-blogs";
 import { AVATAR, PROFILE_IMAGE, SITE_NAME, SITE_URL, pageMeta } from "@/lib/site";
 
@@ -49,11 +50,13 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const post = await publishedBlog(slug);
   if (!post) missing(slug);
+  const cover = blogCover(post.slug);
   return pageMeta({
     title: post.title,
     description: post.excerpt || describe(post.body),
     path: `/blog/${post.slug}`,
     type: "article",
+    ...(cover ? { image: { url: cover.url, width: 1600, height: 900, alt: cover.alt } } : {}),
   });
 }
 
@@ -65,6 +68,7 @@ export default async function DashboardBlogPage({ params }: Props) {
   const url = `${SITE_URL}/blog/${post.slug}`;
   const minutes = Math.max(1, Math.round(words(post.body) / 230));
   const service = relatedService(post.body);
+  const cover = blogCover(post.slug);
 
   const schema = {
     "@context": "https://schema.org",
@@ -80,7 +84,17 @@ export default async function DashboardBlogPage({ params }: Props) {
         wordCount: words(post.body),
         datePublished: date?.toISOString(),
         dateModified: date?.toISOString(),
-        image: `${SITE_URL}/opengraph-image`,
+        image: cover
+          ? {
+              "@type": "ImageObject",
+              url: `${SITE_URL}${cover.url}`,
+              contentUrl: `${SITE_URL}${cover.url}`,
+              width: 1600,
+              height: 900,
+              caption: cover.alt,
+            }
+          : `${SITE_URL}/opengraph-image`,
+        ...(cover ? { thumbnailUrl: `${SITE_URL}${cover.thumbnail}` } : {}),
         author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/about` },
         publisher: { "@id": `${SITE_URL}/#business` },
         isPartOf: { "@id": `${SITE_URL}/#website` },
@@ -135,6 +149,21 @@ export default async function DashboardBlogPage({ params }: Props) {
       <section className="sec tight" style={{ paddingTop: 20 }}>
         <div className="wrap art-grid">
           <article className="prose">
+            {cover && (
+              <figure className="article-cover">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={cover.url}
+                  srcSet={`${cover.thumbnail} 640w, ${cover.url} 1600w`}
+                  sizes="(max-width: 760px) 100vw, 760px"
+                  width={1600}
+                  height={900}
+                  alt={cover.alt}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </figure>
+            )}
             <Markdown
               skipHtml
               remarkPlugins={[remarkGfm]}
