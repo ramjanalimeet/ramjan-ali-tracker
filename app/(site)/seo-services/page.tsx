@@ -207,7 +207,7 @@ export default function SeoServicesPage() {
       </section>
       <HowItWorks />
       <Faq items={FAQ} />
-      <RelatedLinks page="/seo-services" topics={["technical", "content", "strategy"]} />
+      <RelatedLinks page="/seo-services" topics={["website", "local-seo"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>
   );

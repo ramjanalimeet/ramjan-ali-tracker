@@ -20,16 +20,16 @@ const RULES: [TopicId, (title: string, lead: string) => boolean][] = [
     (t) => /(google business profile|google maps|map pack|\bgbp\b|near me|google reviews|\breviews?\b|service-area businesses)/i.test(t),
   ],
   [
-    "technical",
+    "website",
     (t) =>
       /\b(schema|structured data|redirects?|crawl|indexed|indexing|sitemaps?|speed|wordpress|migration|https|core web vitals|image seo|robots\.txt)\b/i.test(t),
   ],
   [
-    "strategy",
+    "local-seo",
     (t) => /\b(roi|measure|track|tracking|agency|algorithm|budget|cost|kpis?|report)\b/i.test(t),
   ],
   [
-    "content",
+    "website",
     (t) =>
       /\b(title tags?|meta descriptions?|faq pages?|about page|blog topics|landing pages?|location pages|internal linking|keyword research|service pages?|website must-haves|e-e-a-t|entity seo|copy)\b/i.test(t),
   ],

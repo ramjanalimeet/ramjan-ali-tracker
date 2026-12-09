@@ -246,7 +246,7 @@ export default function OnPageSeoPage() {
       <HowItWorks />
       <Faq items={FAQ} />
       <ServiceChips exclude="/seo-services/on-page-seo" />
-      <RelatedLinks page="/seo-services/on-page-seo" topics={["content"]} />
+      <RelatedLinks page="/seo-services/on-page-seo" topics={["website"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>
   );
