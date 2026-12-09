@@ -9,6 +9,7 @@ import { AiMock, MapMock } from "@/components/Mocks";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
 import { GLOBAL_COUNTRIES, getGlobalCity, slugifyPlace } from "@/lib/global-locations";
 import { getCityGuide } from "@/lib/global-cities";
+import { isIndexedCity } from "@/lib/index-policy";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -48,6 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titleFor(city, country.name),
     description: fallbackDescription(city, country.name),
     path: `/locations/countries/${country.slug}/${citySlug}`,
+    noindex: !isIndexedCity(country.slug, citySlug),
   });
 }
 

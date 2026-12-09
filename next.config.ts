@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
-import { RETIRED_CITY_SLUGS } from "./lib/cities";
+import { RETIRED_CITIES } from "./lib/cities";
+import { GLOBAL_COUNTRIES, slugifyPlace } from "./lib/global-locations";
 import { ALSO_SERVED } from "./lib/industries";
 
 const SECURITY_HEADERS = [
@@ -9,6 +10,11 @@ const SECURITY_HEADERS = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
+
+const countryHub = (country: string) => {
+  const slug = slugifyPlace(country);
+  return GLOBAL_COUNTRIES.some((c) => c.slug === slug) ? `/locations/countries/${slug}` : "/locations";
+};
 
 const PRIVATE_ROBOTS_HEADER = { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" };
 
@@ -42,8 +48,13 @@ const nextConfig: NextConfig = {
       { source: "/locations/georgia", destination: "/locations", permanent: true },
       { source: "/locations/arizona", destination: "/locations", permanent: true },
       { source: "/locations/north-carolina", destination: "/locations", permanent: true },
-      // City pages outside ACTIVE_GROUPS (lib/cities) are retired and listed on /locations.
-      ...RETIRED_CITY_SLUGS.map((slug) => ({ source: `/locations/${slug}`, destination: "/locations", permanent: true })),
+      // City pages outside ACTIVE_GROUPS (lib/cities) are retired. Each old URL goes to its
+      // country hub, the closest live page, and only falls back to /locations without one.
+      ...RETIRED_CITIES.map(({ slug, country }) => ({
+        source: `/locations/${slug}`,
+        destination: countryHub(country),
+        permanent: true,
+      })),
       { source: "/blog/local-seo", destination: "/blog", permanent: true },
       { source: "/blog/google-maps", destination: "/blog", permanent: true },
       { source: "/blog/technical-seo", destination: "/blog", permanent: true },

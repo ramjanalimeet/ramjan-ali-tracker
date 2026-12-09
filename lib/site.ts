@@ -30,6 +30,8 @@ type MetaInput = {
   path: string;
   type?: "website" | "article";
   image?: typeof OG_IMAGE;
+  /** Render the page for visitors but keep it out of search results (links are still followed). */
+  noindex?: boolean;
 };
 
 const BRAND_SUFFIX = " | Ramjan Ali Akash";
@@ -39,13 +41,21 @@ export const fitTitle = (title: string) =>
   title.length > 60 && title.endsWith(BRAND_SUFFIX) ? title.slice(0, -BRAND_SUFFIX.length) : title;
 
 /** Title, description, canonical, Open Graph and Twitter tags for one page. */
-export function pageMeta({ title: rawTitle, description, path, type = "website", image = OG_IMAGE }: MetaInput): Metadata {
+export function pageMeta({
+  title: rawTitle,
+  description,
+  path,
+  type = "website",
+  image = OG_IMAGE,
+  noindex = false,
+}: MetaInput): Metadata {
   const title = fitTitle(rawTitle);
   const url = path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`;
   return {
     title: { absolute: title },
     description,
     alternates: { canonical: url },
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
     openGraph: { type, siteName: SITE_NAME, title, description, url, locale: "en_US", images: [image] },
     twitter: { card: "summary_large_image", title, description, images: [image] },
   };

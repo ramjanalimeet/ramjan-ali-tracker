@@ -1,10 +1,16 @@
 import { CaseStudyHero, CaseStudySections } from "@/components/CaseStudySections";
+import { INDEX_WOLFPIXEL_OVERVIEW } from "@/lib/index-policy";
 import { pageMeta } from "@/lib/site";
 
 const title = "Wolfpixel Design Agency Overview";
 const description = "An overview of Wolfpixel’s public portfolio for SaaS companies and startups.";
 
-export const metadata = pageMeta({ title, description, path: "/case-studies/wolfpixel" });
+export const metadata = pageMeta({
+  title,
+  description,
+  path: "/case-studies/wolfpixel",
+  noindex: !INDEX_WOLFPIXEL_OVERVIEW,
+});
 
 export default function WolfpixelOverview() {
   return (

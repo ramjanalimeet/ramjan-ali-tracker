@@ -4,6 +4,7 @@ import { ELITE_SEPTIC_PATH } from "./elite-septic";
 import { CITIES } from "./cities";
 import { GLOBAL_COUNTRIES, slugifyPlace } from "./global-locations";
 import { ALL_INDUSTRIES } from "./industries";
+import { INDEX_CASE_OVERVIEWS, INDEX_WOLFPIXEL_OVERVIEW, isIndexedCity, isIndexedIndustryCategory } from "./index-policy";
 import { POSTS } from "./posts";
 import { ALL_SERVICES } from "./services";
 import { PROFILE_IMAGE, SITE_URL } from "./site";
@@ -41,15 +42,18 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
     { path: "/seo-services", lastmod: SITE_UPDATED },
     ...ALL_SERVICES.map((s) => ({ path: s.href, lastmod: SITE_UPDATED })),
   ],
-  industry: () => ALL_INDUSTRIES.map((i) => ({ path: `/industries/${i.slug}`, lastmod: INDUSTRY_UPDATED })),
+  industry: () =>
+    ALL_INDUSTRIES.filter((i) => isIndexedIndustryCategory(i.category)).map((i) => ({ path: `/industries/${i.slug}`, lastmod: INDUSTRY_UPDATED })),
   location: () => [
     ...CITIES.map((c) => ({ path: `/locations/${c.slug}`, lastmod: LOCATION_UPDATED })),
     ...GLOBAL_COUNTRIES.flatMap((country) => [
       { path: `/locations/countries/${country.slug}`, lastmod: LOCATION_UPDATED },
-      ...country.cities.map((city) => ({
-        path: `/locations/countries/${country.slug}/${slugifyPlace(city)}`,
-        lastmod: LOCATION_UPDATED,
-      })),
+      ...country.cities
+        .filter((city) => isIndexedCity(country.slug, slugifyPlace(city)))
+        .map((city) => ({
+          path: `/locations/countries/${country.slug}/${slugifyPlace(city)}`,
+          lastmod: LOCATION_UPDATED,
+        })),
     ]),
   ],
   post: () =>
@@ -65,8 +69,10 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       images: [`${SITE_URL}${c.image}`],
     })),
     { path: ELITE_SEPTIC_PATH, lastmod: "2026-11-24" },
-    { path: "/case-studies/wolfpixel", lastmod: "2026-11-24", images: [`${SITE_URL}/assets/case-studies/wolfpixel-card.webp`] },
-    ...CASE_OVERVIEWS.map(({ slug }) => ({
+    ...(INDEX_WOLFPIXEL_OVERVIEW
+      ? [{ path: "/case-studies/wolfpixel", lastmod: "2026-11-24", images: [`${SITE_URL}/assets/case-studies/wolfpixel-card.webp`] }]
+      : []),
+    ...(INDEX_CASE_OVERVIEWS ? CASE_OVERVIEWS : []).map(({ slug }) => ({
       path: caseOverviewPath(slug),
       lastmod: "2026-11-24",
       images: [SITE_URL + caseOverviewCover(slug)],
