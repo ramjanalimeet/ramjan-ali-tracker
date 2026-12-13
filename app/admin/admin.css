@@ -3943,23 +3943,26 @@ html:has(.adm-modal[open]) {
 .adm .adm-compact-stats .adm-project-stat small { color: var(--a-mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- Goals ---------- */
-.adm-goals { max-width: 860px; }
-.adm-goals-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-.adm-goals-nav { display: flex; align-items: center; gap: 6px; }
-.adm-goals-nav > b { min-width: 128px; text-align: center; font-size: 14.5px; }
-.adm .adm-goals-score { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px 16px; padding: 18px 20px; }
-.adm .adm-goals-score h2 { margin: 4px 0 2px; font-size: 20px; letter-spacing: -.01em; }
+.adm .adm-goals { max-width: 880px; }
+.adm-goals-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.adm-goals-seg { display: inline-flex; padding: 3px; border-radius: 10px; background: #f1f1ef; }
+.adm .adm-goals-seg button { padding: 6px 14px; border: 0; border-radius: 8px; background: none; color: var(--a-ink-2); font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.adm .adm-goals-seg button.on { background: #fff; color: var(--a-ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.adm-goals-nav { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--a-line); border-radius: 10px; background: #fff; }
+.adm-goals-nav > b { min-width: 130px; text-align: center; font-size: 14px; }
+.adm .adm-goals-nav button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--a-ink-2); cursor: pointer; }
+.adm .adm-goals-nav button:hover { background: var(--a-hover); }
+.adm-goals-saving { margin-left: auto; color: var(--a-mute); font-size: 12px; }
+.adm .adm-goals-score { display: flex; align-items: center; gap: 18px; padding: 18px 20px; }
+.adm-goals-ring { flex: none; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; transition: background .3s; }
+.adm-goals-ring span { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #fff; font-size: 17px; font-weight: 700; color: var(--a-active-ink); }
+.adm .adm-goals-score h2 { margin: 3px 0 2px; font-size: 19px; letter-spacing: -.01em; }
 .adm .adm-goals-score p { margin: 0; }
-.adm-goals-score > strong { font-size: 30px; line-height: 1; color: var(--a-active-ink); letter-spacing: -.02em; }
-.adm-goals-score .adm-goal-bar { grid-column: 1 / -1; }
-.adm-goal-bar { height: 6px; border-radius: 99px; background: #eef0ec; overflow: hidden; }
-.adm-goal-bar.big { height: 9px; }
-.adm-goal-bar i { display: block; height: 100%; border-radius: inherit; background: var(--a-green); transition: width .25s ease; }
-.adm .adm-goals-add { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; color: var(--a-mute); }
-.adm .adm-goals-add:focus-within { border-color: var(--a-line-2); box-shadow: 0 0 0 3px rgba(47, 143, 47, .12); }
-.adm .adm-goals-add input:not([type="checkbox"]), .adm .adm-goals-add input:focus { border: 0; background: transparent; box-shadow: none; padding: 8px 4px; font-size: 14.5px; color: var(--a-ink); min-width: 0; }
-.adm .adm-goals-add input:first-of-type { flex: 1 1 auto; }
-.adm .adm-goals-add input.adm-goals-target { flex: 0 0 86px; width: 86px; border-left: 1px solid var(--a-line); padding-left: 12px; border-radius: 0; }
+.adm .adm-goals-add { display: flex; gap: 8px; }
+.adm .adm-goals-add input:not([type="checkbox"]) { height: 40px; font-size: 14.5px; }
+.adm .adm-goals-add input:first-child { flex: 1 1 auto; }
+.adm .adm-goals-add input.adm-goals-target { flex: 0 0 150px; width: 150px; }
+.adm .adm-goals-add .adm-btn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 40px; padding-inline: 16px; }
 .adm-goals-carry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 14px; border-radius: 10px; background: #fff8ec; border: 1px solid #f6e2bf; color: #7a4a06; font-size: 13.5px; }
 .adm .adm-goals-list { padding: 6px 0; }
@@ -3967,33 +3970,39 @@ html:has(.adm-modal[open]) {
   letter-spacing: .06em; text-transform: uppercase; color: var(--a-mute); }
 .adm-goals-list h3 small { font-size: 11px; padding: 1px 7px; border-radius: 99px; background: #f1f1ef; color: var(--a-ink-2); letter-spacing: 0; }
 .adm-goals-list ul { list-style: none; margin: 0; padding: 0; }
-.adm-goal { display: flex; align-items: center; gap: 12px; padding: 11px 12px 11px 18px; border-top: 1px solid var(--a-line); }
+.adm-goal { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-top: 1px solid var(--a-line); }
 .adm-goals-list li:first-child { border-top: 0; }
-.adm .adm-goal-check { flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border-radius: 50%;
-  border: 2px solid #c9ccc5; background: #fff; color: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
-.adm .adm-goal-check:hover:not(:disabled) { border-color: var(--a-green); background: var(--a-active); }
+.adm .adm-goal-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border-radius: 50%;
+  border: 2px solid #c9ccc5; background: #fff; color: transparent; cursor: pointer; transition: border-color .15s, background .15s, color .15s; }
+.adm .adm-goal-check:hover { border-color: var(--a-green); color: #9cc59c; }
 .adm .adm-goal.done .adm-goal-check { border-color: var(--a-green); background: var(--a-green); color: #fff; }
-.adm .adm-goal-check:disabled { cursor: default; }
-.adm-goal-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; }
+.adm button.adm-goal-main { flex: 1 1 auto; min-width: 0; display: grid; gap: 4px; padding: 2px 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .adm-goal-main b { font-size: 14.5px; font-weight: 600; overflow-wrap: anywhere; }
-.adm .adm-goal-main p { margin: 0; color: var(--a-mute); font-size: 12.5px; white-space: pre-line; }
-.adm-goal-main .adm-goal-bar { max-width: 320px; margin-top: 2px; }
+.adm-goal-main:hover b { text-decoration: underline; text-decoration-color: #c9ccc5; text-underline-offset: 3px; }
+.adm-goal-notes { color: var(--a-mute); font-size: 12.5px; white-space: pre-line; }
+.adm-goal-bar { display: block; height: 6px; border-radius: 99px; background: #eef0ec; overflow: hidden; }
+.adm-goal-main .adm-goal-bar { max-width: 340px; margin-top: 2px; }
+.adm-goal-bar i { display: block; height: 100%; border-radius: inherit; background: var(--a-green); transition: width .25s ease; }
 .adm-goal.done .adm-goal-main b { color: var(--a-mute); text-decoration: line-through; text-decoration-color: #c2c4bf; }
 .adm-goal-step { flex: none; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 99px; background: #f5f5f3; font-size: 13px; color: var(--a-ink-2); }
-.adm .adm-goal-step .adm-goal-count { padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
-.adm .adm-goal-step .adm-goal-count:hover { text-decoration: underline; }
-.adm-goal-count b { color: var(--a-ink); }
-.adm .adm-goal-step button:not(.adm-goal-count) { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--a-ink);
-  font-size: 15px; line-height: 1; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.adm-goal-step span { min-width: 64px; padding: 0 6px; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.adm-goal-step span b { color: var(--a-ink); }
+.adm-goal-step small { color: var(--a-mute); font-size: 12px; }
+.adm .adm-goal-step button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: #fff; color: var(--a-ink);
+  font-size: 16px; line-height: 1; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.1); }
+.adm .adm-goal-step button:hover:not(:disabled) { background: var(--a-active); color: var(--a-active-ink); }
 .adm .adm-goal-step button:disabled { opacity: .35; cursor: default; }
 .adm-goals-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 @media (max-width: 640px) {
-  .adm-goals-bar { flex-direction: column; align-items: stretch; }
-  .adm-goals-nav { justify-content: space-between; }
-  .adm-goal { flex-wrap: wrap; padding-left: 14px; }
-  .adm-goal-main { flex-basis: calc(100% - 80px); }
-  .adm-goal-step { margin-left: 34px; }
-  .adm .adm-goals-add .adm-goals-target { flex-basis: 64px; width: 64px; }
+  .adm-goals-bar { justify-content: space-between; }
+  .adm-goals-saving { display: none; }
+  .adm-goals-nav > b { min-width: 0; flex: 1; }
+  .adm .adm-goals-add { flex-wrap: wrap; }
+  .adm .adm-goals-add input:first-child { flex-basis: 100%; }
+  .adm .adm-goals-add input.adm-goals-target { flex: 1 1 auto; width: auto; }
+  .adm-goal { flex-wrap: wrap; padding-left: 14px; row-gap: 8px; }
+  .adm button.adm-goal-main { flex-basis: calc(100% - 80px); }
+  .adm-goal-step { margin-left: 36px; }
 }
 
 /* Shared "couldn't load" box with a retry button */

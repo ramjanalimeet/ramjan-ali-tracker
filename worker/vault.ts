@@ -87,16 +87,18 @@ export async function vaultRoute(sql: SqlStorage, req: Request, url: URL, seg: s
   if (kind === "goals" && m === "POST" && !action) {
     const b = await body<Partial<GoalEntry> & { revision?: number }>();
     const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e12;
+    const unit = b.unit ?? "", notes = b.notes ?? "";
     const keyOk = b.period === "month" ? /^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.periodKey)) : b.period === "year" && /^\d{4}$/.test(String(b.periodKey));
     if (!text(b.title, 160) || !b.title.trim() || !keyOk || !num(b.target) || !num(b.current)
-      || !text(b.unit, 20) || typeof b.done !== "boolean" || !text(b.notes, 4000)) {
+      || !text(unit, 20) || typeof b.done !== "boolean" || !text(notes, 4000)) {
       return err("Check the goal name, period and numbers", 400);
     }
-    // A goal with a target is done exactly when the target is reached.
-    const done = b.target > 0 ? b.current >= b.target : b.done;
+    // Keep the creation time so goals stay in the order they were added.
+    const existing = id ? item(id) : undefined;
+    const createdAt = existing ? Number(JSON.parse(existing.content).createdAt) || existing.updated_at : now();
     return save({
       title: b.title.trim(), period: b.period!, periodKey: b.periodKey!, target: b.target, current: b.current,
-      unit: b.unit.trim(), done, notes: b.notes,
+      unit: unit.trim(), done: b.done, notes, createdAt,
     } satisfies GoalEntry, b.revision);
   }
 
