@@ -1,7 +1,9 @@
 // Personal vault: bank/account cards and stored documents (Personal Information pages).
 
-export const BANK_TYPES = ["Bank account", "Mobile banking", "Credit / debit card", "Savings / DPS", "Other"] as const;
-export type BankType = (typeof BANK_TYPES)[number];
+/** What kind of institution a bank card is (shown as the pill on the card). */
+export const BANK_TYPES = ["Bank", "Mobile banking", "Card issuer", "Investment", "Other"] as const;
+/** Kinds of account inside one bank. */
+export const ACCOUNT_TYPES = ["Savings", "Current", "Salary", "Credit card", "Debit card", "Mobile wallet", "DPS / FDR", "Loan", "Other"] as const;
 
 /** Preset card covers; `cover` holds the id, or "image" when `coverImage` is set. */
 export const BANK_COVERS = [
@@ -15,8 +17,9 @@ export const BANK_COVERS = [
   { id: "sand", css: "linear-gradient(135deg, #8c6a3a 0%, #d6b37a 100%)" },
 ] as const;
 
-export type BankEntry = {
-  name: string;
+export type BankAccount = {
+  id: string;
+  label: string;
   type: string;
   holder: string;
   number: string;
@@ -25,15 +28,30 @@ export type BankEntry = {
   swift: string;
   phone: string;
   notes: string;
+};
+export const ACCOUNT_FIELDS = ["label", "type", "holder", "number", "branch", "routing", "swift", "phone"] as const;
+export const MAX_ACCOUNTS = 30;
+
+export type BankEntry = {
+  name: string;
+  type: string;
+  notes: string;
   cover: string;
   coverImage: string;
+  accounts: BankAccount[];
 };
 export type BankRecord = BankEntry & { id: string; revision: number; updatedAt: number };
 
 export const DOC_CATEGORIES = ["Identity", "Bank & finance", "Property", "Education", "Medical", "Work", "Other"] as const;
 
+export type FolderEntry = { name: string; parentId: string; color: string };
+export type FolderRecord = FolderEntry & { id: string; revision: number; updatedAt: number };
+export const FOLDER_COLORS = ["#2f8f2f", "#2563eb", "#d97706", "#8b3fb5", "#e5484d", "#0d9488", "#55554f"] as const;
+
 export type DocumentEntry = {
   name: string;
+  /** "" means the top level. */
+  folderId: string;
   category: string;
   notes: string;
   fileName: string;
@@ -46,3 +64,16 @@ export type DocumentRecord = DocumentEntry & { id: string; revision: number; upd
 export const DOC_CHUNK_BYTES = 1_500_000;
 export const DOC_MAX_BYTES = 25_000_000;
 export const COVER_IMAGE_MAX = 400_000;
+
+/** Older bank cards stored one account's fields on the card itself. */
+export function normalizeBank<T extends Partial<BankEntry> & Record<string, unknown>>(raw: T): T & BankEntry {
+  if (Array.isArray(raw.accounts)) return raw as T & BankEntry;
+  const legacy = ["holder", "number", "branch", "routing", "swift", "phone"].some((key) => raw[key]);
+  const account: BankAccount = {
+    id: "legacy", label: "", type: raw.type === "Mobile banking" ? "Mobile wallet" : String(raw.type ?? "").includes("card") ? "Credit card" : "Savings",
+    holder: String(raw.holder ?? ""), number: String(raw.number ?? ""), branch: String(raw.branch ?? ""), routing: String(raw.routing ?? ""),
+    swift: String(raw.swift ?? ""), phone: String(raw.phone ?? ""), notes: "",
+  };
+  const type = raw.type === "Mobile banking" ? "Mobile banking" : String(raw.type ?? "").includes("card") ? "Card issuer" : "Bank";
+  return { ...raw, type, accounts: legacy ? [account] : [] } as T & BankEntry;
+}
