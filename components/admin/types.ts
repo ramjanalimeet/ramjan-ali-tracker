@@ -119,4 +119,4 @@ export interface Settings {
   unsubscribeLine: string;
 }
 
-export type View = "goals" | "loans" | "banks" | "documents" | "overview" | "inbox" | "blogs" | "contacts" | "projects" | "earnings" | "meetings" | import("@/lib/workspace-records").WorkspacePage;
+export type View = "loans" | "banks" | "documents" | "overview" | "inbox" | "blogs" | "contacts" | "projects" | "earnings" | "meetings" | import("@/lib/workspace-records").WorkspacePage;
