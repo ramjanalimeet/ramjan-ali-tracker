@@ -93,12 +93,19 @@ export async function vaultRoute(sql: SqlStorage, req: Request, url: URL, seg: s
       || !text(unit, 20) || typeof b.done !== "boolean" || !text(notes, 4000)) {
       return err("Check the goal name, period and numbers", 400);
     }
+    // A monthly goal can count towards a yearly goal of the same year.
+    const parentId = b.period === "month" && typeof b.parentId === "string" ? b.parentId : "";
+    if (parentId) {
+      const parent = item(parentId);
+      const p = parent && JSON.parse(parent.content) as GoalEntry;
+      if (!p || p.period !== "year" || p.periodKey !== String(b.periodKey).slice(0, 4)) return err("Pick a yearly goal from the same year", 400);
+    }
     // Keep the creation time so goals stay in the order they were added.
     const existing = id ? item(id) : undefined;
     const createdAt = existing ? Number(JSON.parse(existing.content).createdAt) || existing.updated_at : now();
     return save({
       title: b.title.trim(), period: b.period!, periodKey: b.periodKey!, target: b.target, current: b.current,
-      unit: unit.trim(), done: b.done, notes, createdAt,
+      unit: unit.trim(), done: b.done, notes, createdAt, parentId,
     } satisfies GoalEntry, b.revision);
   }
 

@@ -9,7 +9,7 @@ import { RowMenu } from "./LoansView";
 
 const INFO = {
   "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New video", icon: "video" },
-  sponsorship: { title: "Sponsorship", name: "Sponsor or brand", date: "Deal date", create: "New deal", icon: "sparkle" },
+  sponsorship: { title: "Sponsorship", name: "Sponsor or brand", date: "Deal date", create: "Add sponsorship", icon: "form" },
   "money-paid": { title: "Money I lent", name: "Borrower", date: "Date lent", create: "Add money lent", icon: "form" },
   "money-owed": { title: "My loans", name: "Lender", date: "Due date", create: "Add my loan", icon: "clock" },
 } as const;
@@ -85,14 +85,18 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
       return (b.date || "").localeCompare(a.date || "");
     });
 
+  const prev = new Date(thisMonth + "-01T00:00:00Z");
+  prev.setUTCMonth(prev.getUTCMonth() - 1);
+  const prevMonth = prev.toISOString().slice(0, 7);
   const sums = records?.reduce((t, row) => {
     if (row.date.slice(0, 7) === thisMonth) t.month++;
+    if (row.date.slice(0, 7) === prevMonth) t.prevMonth++;
     if (row.status === "Published" && row.date.slice(0, 7) === thisMonth) t.publishedMonth++;
     t.received += row.received;
     if (row.status !== "Closed") t.pipeline += row.amount;
     if (row.status === "Confirmed" || row.status === "Delivered") t.due += Math.max(0, row.amount - row.received);
     return t;
-  }, { month: 0, publishedMonth: 0, received: 0, pipeline: 0, due: 0 });
+  }, { month: 0, prevMonth: 0, publishedMonth: 0, received: 0, pipeline: 0, due: 0 });
   const month = monthName.format(new Date(today));
   const cards = isContent ? [
     { label: "Ideas", value: count("Ideas"), detail: "Waiting to be made", icon: "sparkle", tone: "amber" },
@@ -100,10 +104,10 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
     { label: "Published", value: count("Published"), detail: "All time", icon: "video", tone: "green" },
     { label: `Published in ${month}`, value: sums?.publishedMonth, detail: "This month", icon: "calendar", tone: "neutral" },
   ] : [
-    { label: `${month} deals`, value: sums?.month, detail: "Deals dated this month", icon: "calendar", tone: "neutral" },
-    { label: "Open pipeline", value: sums && money(sums.pipeline), detail: "Deals not closed yet", icon: "sparkle", tone: "blue" },
-    { label: "Waiting for payment", value: sums && money(sums.due), detail: "Confirmed or delivered", icon: "clock", tone: "amber" },
-    { label: "Received", value: sums && money(sums.received), detail: "All time", icon: "check", tone: "green" },
+    { label: `${month} sponsorships`, value: sums?.month, detail: "This month", icon: "calendar", tone: "green" },
+    { label: `${monthName.format(prev)} sponsorships`, value: sums?.prevMonth, detail: "Last month", icon: "clock", tone: "neutral" },
+    { label: "Total sponsorships", value: records?.length, detail: sums ? `${money(sums.due)} still to receive` : "", icon: "form", tone: "blue" },
+    { label: "Earnings received", value: sums && money(sums.received), detail: "All time", icon: "sparkle", tone: "green" },
   ];
 
   function put(record: WorkspaceRecord) {
@@ -129,7 +133,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   return (
     <div className="adm-stack adm-project-page adm-yt">
       <header className="adm-head">
-        <div><h1>{info.title}</h1><p className="adm-hint">{isContent ? "Plan, make and publish your YouTube videos" : "Brand deals, deliverables and payments"}</p></div>
+        <div><h1>{info.title}</h1><p className="adm-hint">{isContent ? "Plan, make and publish your YouTube videos" : "Brand deals and their payments"}</p></div>
         <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}><Icon name="plus" size={15} /> {info.create}</button>
       </header>
 
@@ -163,6 +167,35 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
           : !visible.length ? <Empty icon={info.icon} title={records?.length ? (term ? "Nothing matches your search" : `Nothing in ${status || "this view"}`) : isContent ? "No videos yet" : "No sponsorships yet"}>
             {!records?.length && (isContent ? "Add your first video idea to start planning." : "Add a brand deal to track its stage and payments.")}
           </Empty>
+          : isSponsor ? <div className="adm-project-table adm-sponsor-table" tabIndex={0} role="region" aria-label="Sponsorships">
+            <table>
+              <thead><tr>
+                <th scope="col">{info.name}</th><th scope="col">Stage</th><th scope="col">{info.date}</th>
+                <th scope="col" className="adm-num-cell">Deal value</th><th scope="col">Received</th><th scope="col"><span className="sr-only">Actions</span></th>
+              </tr></thead>
+              <tbody>{visible.map((record) => {
+                const paid = record.amount ? Math.min(1, record.received / record.amount) : 0;
+                return <tr key={record.id}>
+                  <th scope="row"><button type="button" onClick={() => setEditor(record)}>
+                    <span className={`adm-sponsor-logo tone-${STAGE_TONE[record.status] ?? "idea"}`}>{record.title.trim().charAt(0).toUpperCase() || "?"}</span>
+                    <span className="adm-sponsor-name"><b>{record.title}</b>{record.notes && <small>{record.notes}</small>}</span>
+                  </button></th>
+                  <td><button type="button" className={`adm-yt-stage tone-${STAGE_TONE[record.status] ?? "idea"}`} onClick={() => setEditor(record)}
+                    aria-label={`Change stage for ${record.title}`}>{record.status}</button></td>
+                  <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
+                  <td className="adm-num-cell"><b>{money(record.amount)}</b></td>
+                  <td><div className="adm-sponsor-paid">
+                    <span>{record.amount && record.received >= record.amount ? "Paid in full" : money(record.received)}</span>
+                    <i className="adm-yt-paid" aria-hidden><i style={{ width: `${paid * 100}%` }} /></i>
+                  </div></td>
+                  <td className="adm-content-row-actions">
+                    <button type="button" className="adm-btn sm" onClick={() => setEditor(record)}>Edit</button>
+                    <button type="button" className="adm-btn sm danger" onClick={() => setDeleting(record)}>Delete</button>
+                  </td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
           : <ul className="adm-yt-list">
             {visible.map((record) => {
               const when = whenLabel(record.date, today);

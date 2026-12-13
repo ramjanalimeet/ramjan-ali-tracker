@@ -4001,7 +4001,6 @@ html:has(.adm-modal[open]) {
   .adm .adm-goals-add input:first-child { flex-basis: 100%; }
   .adm .adm-goals-add input.adm-goals-target { flex: 1 1 auto; width: auto; }
   .adm-goal { flex-wrap: wrap; padding-left: 14px; row-gap: 8px; }
-  .adm button.adm-goal-main { flex-basis: calc(100% - 80px); }
   .adm-goal-step { margin-left: 36px; }
 }
 
@@ -4077,3 +4076,58 @@ html:has(.adm-modal[open]) {
   .adm-yt-note { flex-basis: 100%; max-width: 100%; }
 }
 
+
+/* Sponsorship table */
+.adm .adm-sponsor-table table { min-width: 720px; font-size: 13.5px; }
+.adm .adm-sponsor-table :is(th, td) { padding: 12px 14px; vertical-align: middle; }
+.adm .adm-sponsor-table tbody tr { cursor: default; }
+.adm .adm-sponsor-table .adm-num-cell { text-align: right; }
+.adm .adm-sponsor-table tbody th button { gap: 11px; font-weight: 600; max-width: 340px; }
+.adm-sponsor-logo { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-size: 14px; font-weight: 700; }
+.adm-sponsor-logo.tone-idea { background: #fff4dd; color: #8a5a06; }
+.adm-sponsor-logo.tone-working { background: #e7efff; color: #1e4fb8; }
+.adm-sponsor-logo.tone-blue { background: #f0e9ff; color: #5b34b0; }
+.adm-sponsor-logo.tone-done { background: var(--a-active); color: var(--a-active-ink); }
+.adm-sponsor-name { display: grid; gap: 2px; min-width: 0; }
+.adm-sponsor-name small { color: var(--a-mute); font-size: 12px; font-weight: 400; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.adm .adm-sponsor-table button.adm-yt-stage { border: 0; cursor: pointer; }
+.adm .adm-sponsor-table button.adm-yt-stage:hover { filter: brightness(.96); }
+.adm-sponsor-paid { display: grid; gap: 4px; font-variant-numeric: tabular-nums; }
+.adm-sponsor-paid .adm-yt-paid { width: 96px; }
+
+/* Goals: monthly ↔ yearly sync */
+.adm-goal-body { flex: 1 1 auto; min-width: 0; display: grid; gap: 6px; }
+.adm .adm-goal-body button.adm-goal-main { width: 100%; }
+.adm button.adm-goal-link { justify-self: start; display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 2px 8px; border: 0; border-radius: 99px;
+  background: #f0f5ee; color: #3d5c33; font: inherit; font-size: 12px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.adm button.adm-goal-link:hover { background: var(--a-active); }
+.adm-goal-link b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.adm-goal-months { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.adm-goal-months .adm-hint { font-size: 12px; }
+.adm-goal-months .adm-link { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; }
+.adm-goal-months-strip { display: inline-flex; gap: 3px; }
+.adm .adm-goal-months-strip button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 5px; background: #f1f1ef; color: #a3a59f;
+  font-size: 10px; font-weight: 600; cursor: pointer; }
+.adm .adm-goal-months-strip button.open { background: #e7efff; color: #1e4fb8; }
+.adm .adm-goal-months-strip button.done { background: var(--a-green); color: #fff; }
+.adm .adm-goal-months-strip button:hover { outline: 2px solid #d9dcd5; }
+.adm-goal-step.auto { padding: 6px 10px; background: #f0f5ee; color: #3d5c33; }
+.adm .adm-goal-check:disabled { cursor: default; }
+.adm .adm-goals-yearly { padding: 12px 18px 8px; }
+.adm-goals-yearly-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.adm .adm-goals-yearly-head h3 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--a-mute); }
+.adm-goals-yearly ul { list-style: none; margin: 0; padding: 0; }
+.adm-goals-yearly li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--a-line); }
+.adm-goals-yearly li:first-child { border-top: 0; }
+.adm .adm-goals-yearly li > button:first-child { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 160px; align-items: center; gap: 14px;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.adm-goals-yearly-title { display: grid; gap: 1px; min-width: 0; }
+.adm-goals-yearly-title b { font-size: 13.5px; font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.adm-goals-yearly-title small { color: var(--a-mute); font-size: 12px; }
+.adm-goal-parent-note { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 0; padding: 8px 12px; border-radius: 9px; background: #f0f5ee; color: #3d5c33; font-size: 13px; }
+@media (max-width: 640px) {
+  .adm .adm-goals-yearly li > button:first-child { grid-template-columns: 1fr; gap: 6px; }
+  .adm-goal-body { flex-basis: calc(100% - 80px); }
+}
+.adm .adm-sponsor-table tbody tr { background: #fff; }
+.adm .adm-sponsor-table tbody tr:hover { background: #fafaf9; }
