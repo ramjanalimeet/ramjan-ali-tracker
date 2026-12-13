@@ -7,6 +7,8 @@ import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
 import { LoansView } from "./LoansView";
+import { BanksView } from "./BanksView";
+import { DocumentsView } from "./DocumentsView";
 import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
 import { MeetingsView } from "./MeetingsView";
 import { InboxView } from "./InboxView";
@@ -33,7 +35,9 @@ const NAV_GROUPS = [
     { id: "sponsorship", label: "Sponsorship", icon: "sparkle" },
   ] },
   { title: "Personal Information", items: [
-    { id: "loans", label: "Loans", icon: "form" },
+    { id: "loans", label: "Lend & Borrow", icon: "swap" },
+    { id: "banks", label: "Banks & Accounts", icon: "bank" },
+    { id: "documents", label: "Documents", icon: "file" },
   ] },
 ] as const;
 const NAV: { id: View; label: string; icon: string }[] = [...MAIN_NAV, ...NAV_GROUPS.flatMap(({ items }) => [...items])];
@@ -257,7 +261,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
-  const widePage = view === "loans" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
+  const widePage = view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -329,6 +333,8 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
             {view === "loans" && <LoansView />}
+            {view === "banks" && <BanksView />}
+            {view === "documents" && <DocumentsView />}
             {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
             {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
             {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}

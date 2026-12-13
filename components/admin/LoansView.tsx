@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { dhakaDay } from "@/lib/projects";
 import { LOAN_STATES, loanRepaid, loanState, type LoanState, type WorkspaceRecord } from "@/lib/workspace-records";
 import { api, Empty, Field, Icon, Modal } from "./ui";
+import { ConfirmDelete } from "./ConfirmDelete";
 
 type LoanKind = "money-owed" | "money-paid";
 type Rows = WorkspaceRecord[] | null;
@@ -59,8 +60,8 @@ export function LoansView() {
   const cards = [
     { label: "I owe", value: money(mine.remaining), hint: `${money(mine.repaid)} repaid so far`, icon: "clock", tone: "tone-amber" },
     { label: "Owed to me", value: money(theirs.remaining), hint: `${money(theirs.repaid)} received back`, icon: "form", tone: "tone-blue" },
-    { label: "Net balance", value: `${net < 0 ? "−" : net > 0 ? "+" : ""}${money(Math.abs(net))}`,
-      hint: net < 0 ? "You owe more than you're owed" : net > 0 ? "You're owed more than you owe" : "All square", icon: "sparkle",
+    { label: "Net balance", value: money(Math.abs(net)), badge: net < 0 ? "You owe" : net > 0 ? "You're owed" : "Even",
+      hint: net < 0 ? "More borrowed than lent" : net > 0 ? "More lent than borrowed" : "All square", icon: "swap",
       tone: net < 0 ? "tone-red" : "tone-green" },
     { label: "Settled", value: `${mine.done + theirs.done} of ${loans}`, hint: "Loans fully paid back", icon: "check", tone: "tone-green" },
   ];
@@ -68,9 +69,12 @@ export function LoansView() {
   return (
     <div className="adm-stack adm-project-page adm-loans">
       <div className="adm-project-summary adm-loans-summary" aria-label="Loan summary">
-        {cards.map(({ label, value, hint, icon, tone }) => <div className="adm-project-stat" key={label}>
+        {cards.map(({ label, value, hint, icon, tone, badge }: { label: string; value: string; hint: string; icon: string; tone: string; badge?: string }) =>
+          <div className="adm-project-stat" key={label}>
           <span className={`adm-project-stat-icon ${tone}`}><Icon name={icon} size={16} /></span>
-          <span>{label}</span><strong>{ready ? value : "—"}</strong>
+          <span>{label}</span>
+          <strong className={badge ? `adm-loan-net ${tone}` : undefined}>{ready ? value : "—"}
+            {ready && badge && <em className={`adm-loan-net-badge ${tone}`}>{badge}</em>}</strong>
           <small>{ready ? hint : "Loading…"}</small>
         </div>)}
       </div>
@@ -101,7 +105,8 @@ function LoanTable({ kind, rows, setRows, error, retry }: {
 
   const term = query.trim().toLowerCase();
   const visible = rows?.filter((row) => (filter === "All" || loanState(row) === filter)
-    && (!term || [row.title, row.notes].some((value) => value.toLowerCase().includes(term))));
+    && (!term || [row.title, row.notes].some((value) => value.toLowerCase().includes(term))))
+    .sort((a, b) => Number(loanState(a) === "Done") - Number(loanState(b) === "Done"));
   const count = (state: LoanState | "All") => rows?.filter((row) => state === "All" || loanState(row) === state).length ?? 0;
 
   function saved(record: WorkspaceRecord) {
@@ -130,7 +135,7 @@ function LoanTable({ kind, rows, setRows, error, retry }: {
       <section className="adm-card flush" aria-label={`${info.title} records`}>
         <div className="adm-project-tools adm-loan-tools">
           <div className="adm-chips" role="group" aria-label={`Filter ${info.title.toLowerCase()}`}>
-            {(["All", ...LOAN_STATES] as const).map((state) => <button type="button" key={state}
+            {([...LOAN_STATES, "All"] as const).map((state) => <button type="button" key={state}
               className={`adm-chip${filter === state ? " on" : ""}`} aria-pressed={filter === state}
               onClick={() => setFilter(state)}>{state} <span className="adm-sponsor-stage-count">{count(state)}</span></button>)}
           </div>
@@ -189,8 +194,11 @@ function LoanTable({ kind, rows, setRows, error, retry }: {
       </section>
       {editor && <LoanEditor kind={kind} record={editor === "new" ? undefined : editor} save={saved} close={() => setEditor(null)} />}
       {repaying && <RepaymentModal kind={kind} record={repaying} save={saved} close={() => setRepaying(null)} />}
-      {deleting && <DeleteModal kind={kind} record={deleting} close={() => setDeleting(null)}
-        removed={() => { setRows((current) => current?.filter((item) => item.id !== deleting.id) ?? null); setDeleting(null); }} />}
+      {deleting && <ConfirmDelete close={() => setDeleting(null)} onConfirm={async () => {
+        await api(`workspace/${kind}/${deleting.id}`, { method: "DELETE", body: { revision: deleting.revision } });
+        setRows((current) => current?.filter((item) => item.id !== deleting.id) ?? null);
+        setDeleting(null);
+      }}>This permanently removes <b>{deleting.title}</b> ({money(deleting.amount)}).</ConfirmDelete>}
     </div>
   );
 }
@@ -202,9 +210,9 @@ function saveLoan(kind: LoanKind, record: WorkspaceRecord, received: number) {
   });
 }
 
-type MenuItem = { label: string; icon: string; danger?: boolean; run: () => void };
+export type MenuItem = { label: string; icon: string; danger?: boolean; run: () => void };
 
-function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
+export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
   const [at, setAt] = useState<{ top: number; right: number } | null>(null);
   const button = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -245,41 +253,6 @@ function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
         onClick={() => { setAt(null); item.run(); }}><Icon name={item.icon} size={15} />{item.label}</button>)}
     </div>}
   </>;
-}
-
-function DeleteModal({ kind, record, close, removed }: { kind: LoanKind; record: WorkspaceRecord; close: () => void; removed: () => void }) {
-  const [typed, setTyped] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const confirmed = typed.trim().toLowerCase() === "confirm";
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!confirmed || busy) return;
-    setBusy(true);
-    setError("");
-    try {
-      await api(`workspace/${kind}/${record.id}`, { method: "DELETE", body: { revision: record.revision } });
-      removed();
-    } catch (e) {
-      setError((e as Error).message);
-      setBusy(false);
-    }
-  }
-
-  return <Modal title="Delete this entry?" onClose={close}>
-    <form className="adm-stack" onSubmit={submit}>
-      <p>This permanently removes <b>{record.title}</b> ({money(record.amount)}). It can&apos;t be undone.</p>
-      <Field label="Type Confirm to delete">
-        <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Confirm" autoComplete="off" autoFocus />
-      </Field>
-      {error && <p className="adm-error" role="alert">{error}</p>}
-      <div className="adm-task-nav">
-        <button type="button" className="adm-btn" onClick={close}>Cancel</button>
-        <button type="submit" className="adm-btn danger" disabled={!confirmed || busy}>{busy ? "Deleting…" : "Delete"}</button>
-      </div>
-    </form>
-  </Modal>;
 }
 
 function RepaymentModal({ kind, record, save, close }: { kind: LoanKind; record: WorkspaceRecord; save: (r: WorkspaceRecord) => void; close: () => void }) {

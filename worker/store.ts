@@ -6,6 +6,7 @@ import { editorialSlots } from "../lib/editorial-slots";
 import { CLOUDFLARE_FROM, sendCloudflareMail } from "./cloudflare-mail";
 import { POSTS } from "../lib/posts";
 import { BOOKING_URL } from "../lib/site";
+import { VAULT_SCHEMA, vaultRoute } from "./vault";
 // The dashboard's backend: one Durable Object with a SQLite database holding
 // accounts, contacts, outreach campaigns, the inbox, bookings
 // and settings. Every /api/admin request, the public lead/booking webhooks and
@@ -160,6 +161,7 @@ export class AdminStore extends DurableObject<Env> {
     this.sql = ctx.storage.sql;
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(SCHEMA);
+      this.sql.exec(VAULT_SCHEMA);
       if (!this.q<{ name: string }>("PRAGMA table_info(weekly_tasks)").some(({ name }) => name === "daily")) {
         this.sql.exec("ALTER TABLE weekly_tasks ADD COLUMN daily INTEGER NOT NULL DEFAULT 0");
       }
@@ -357,6 +359,11 @@ export class AdminStore extends DurableObject<Env> {
         this.sql.exec("DELETE FROM accounts WHERE id=? AND kind='email'", id);
         return json({ ok: true });
       }
+    }
+
+    if (res === "vault") {
+      const handled = await vaultRoute(this.sql, req, url, seg);
+      if (handled) return handled;
     }
 
     if (res === "workspace" && id && WORKSPACE_PAGES.some((kind) => kind === id)) {
