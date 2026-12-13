@@ -167,7 +167,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
           : !visible.length ? <Empty icon={info.icon} title={records?.length ? (term ? "Nothing matches your search" : `Nothing in ${status || "this view"}`) : isContent ? "No videos yet" : "No sponsorships yet"}>
             {!records?.length && (isContent ? "Add your first video idea to start planning." : "Add a brand deal to track its stage and payments.")}
           </Empty>
-          : isSponsor ? <div className="adm-project-table adm-sponsor-table" tabIndex={0} role="region" aria-label="Sponsorships">
+          : isSponsor ? <div className="adm-project-table adm-sponsor-table adm-stack-table" tabIndex={0} role="region" aria-label="Sponsorships">
             <table>
               <thead><tr>
                 <th scope="col">{info.name}</th><th scope="col">Stage</th><th scope="col">{info.date}</th>
@@ -180,15 +180,15 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
                     <span className={`adm-sponsor-logo tone-${STAGE_TONE[record.status] ?? "idea"}`}>{record.title.trim().charAt(0).toUpperCase() || "?"}</span>
                     <span className="adm-sponsor-name"><b>{record.title}</b>{record.notes && <small>{record.notes}</small>}</span>
                   </button></th>
-                  <td><button type="button" className={`adm-yt-stage tone-${STAGE_TONE[record.status] ?? "idea"}`} onClick={() => setEditor(record)}
+                  <td data-label="Stage"><button type="button" className={`adm-yt-stage tone-${STAGE_TONE[record.status] ?? "idea"}`} onClick={() => setEditor(record)}
                     aria-label={`Change stage for ${record.title}`}>{record.status}</button></td>
-                  <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
-                  <td className="adm-num-cell"><b>{money(record.amount)}</b></td>
-                  <td><div className="adm-sponsor-paid">
+                  <td data-label={info.date}>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
+                  <td data-label="Deal value" className="adm-num-cell"><b>{money(record.amount)}</b></td>
+                  <td data-label="Received"><div className="adm-sponsor-paid">
                     <span>{record.amount && record.received >= record.amount ? "Paid in full" : money(record.received)}</span>
                     <i className="adm-yt-paid" aria-hidden><i style={{ width: `${paid * 100}%` }} /></i>
                   </div></td>
-                  <td className="adm-content-row-actions">
+                  <td className="adm-content-row-actions adm-stack-full">
                     <button type="button" className="adm-btn sm" onClick={() => setEditor(record)}>Edit</button>
                     <button type="button" className="adm-btn sm danger" onClick={() => setDeleting(record)}>Delete</button>
                   </td>

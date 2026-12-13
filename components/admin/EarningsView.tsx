@@ -98,18 +98,18 @@ export function EarningsView({ initial }: { initial?: { earnings: Promise<Earnin
         </div>
         {error ? <p className="adm-project-empty adm-error" role="alert">{error}</p> : rows ? (
           rows.length ? (
-            <div className="adm-project-table adm-earnings-table" role="region" aria-label="Payment history table" tabIndex={0}>
+            <div className="adm-project-table adm-earnings-table adm-stack-table" role="region" aria-label="Payment history table" tabIndex={0}>
               <table>
                 <thead><tr>
                   <th scope="col">Date received</th><th scope="col">Project</th><th scope="col">Client</th>
                   <th scope="col">Type</th><th scope="col">Note</th><th scope="col">Amount</th>
                 </tr></thead>
                 <tbody>{rows.map((entry) => <tr key={entry.id}>
-                  <td>{entry.paidOn ? shortDate.format(new Date(entry.paidOn)) : "Undated"}</td>
+                  <td data-label="Date received">{entry.paidOn ? shortDate.format(new Date(entry.paidOn)) : "Undated"}</td>
                   <th scope="row">{entry.project}</th>
-                  <td>{entry.client || "—"}</td>
-                  <td>{entry.projectType || "—"}</td><td>{entry.note || "—"}</td>
-                  <td>{usd.format(entry.amountCents / 100)}</td>
+                  <td data-label="Client">{entry.client || "—"}</td>
+                  <td data-label="Type">{entry.projectType || "—"}</td><td data-label="Note">{entry.note || "—"}</td>
+                  <td data-label="Amount" className="adm-stack-strong">{usd.format(entry.amountCents / 100)}</td>
                 </tr>)}</tbody>
               </table>
             </div>

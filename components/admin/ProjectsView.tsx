@@ -110,7 +110,7 @@ export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
           </div>
           {loading ? <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading projects" /></div>
             : visible.length ? (
-              <div className="adm-project-table" role="region" aria-label="Projects table" tabIndex={0}>
+              <div className="adm-project-table adm-stack-table" role="region" aria-label="Projects table" tabIndex={0}>
                 <table>
                   <thead><tr>
                     <th scope="col">Project</th><th scope="col">Client</th><th scope="col">Status</th>
@@ -122,12 +122,12 @@ export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
                         event.stopPropagation();
                         setEditing(project);
                       }}><Icon name="form" size={16} /><span>{project.title}</span></button></th>
-                      <td>{project.client || "—"}</td>
-                      <td><span className={`adm-project-status status-${project.status.toLowerCase()}`}>{project.status}</span></td>
-                      <td>{project.projectType}</td>
-                      <td>{project.startDate ? dueDateFormat.format(new Date(project.startDate)) : "—"}</td>
-                      <td>{project.dueDate ? dueDateFormat.format(new Date(project.dueDate)) : "—"}</td>
-                      <td>{money(project.valueCents)}</td><td>{money(project.receivedCents)}</td>
+                      <td data-label="Client">{project.client || "—"}</td>
+                      <td data-label="Status"><span className={`adm-project-status status-${project.status.toLowerCase()}`}>{project.status}</span></td>
+                      <td data-label="Type">{project.projectType}</td>
+                      <td data-label="Start date">{project.startDate ? dueDateFormat.format(new Date(project.startDate)) : "—"}</td>
+                      <td data-label="End date">{project.dueDate ? dueDateFormat.format(new Date(project.dueDate)) : "—"}</td>
+                      <td data-label="Monthly recurring">{money(project.valueCents)}</td><td data-label="Received">{money(project.receivedCents)}</td>
                     </tr>)}
                   </tbody>
                 </table>

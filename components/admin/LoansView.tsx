@@ -150,7 +150,7 @@ function LoanTable({ kind, rows, setRows, error, retry }: {
           <p className="adm-error" role="alert">{error}</p>
           <button type="button" className="adm-btn sm" onClick={retry}>Retry</button>
         </div> : visible ? (
-          visible.length ? <div className="adm-project-table adm-workspace-table adm-loan-table" tabIndex={0} role="region" aria-label="Scrollable records">
+          visible.length ? <div className="adm-project-table adm-workspace-table adm-loan-table adm-stack-table" tabIndex={0} role="region" aria-label="Scrollable records">
             <table>
               <thead><tr>
                 <th scope="col">{info.name}</th>
@@ -167,16 +167,16 @@ function LoanTable({ kind, rows, setRows, error, retry }: {
                   <th scope="row"><button type="button" onClick={() => setEditor(record)}>
                     <Icon name={info.icon} size={16} /><span>{record.title}</span>
                   </button>{record.notes && <small className="adm-loan-note">{record.notes}</small>}</th>
-                  <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}
+                  <td data-label={info.date}>{record.date ? shortDate.format(new Date(record.date)) : "—"}
                     {overdue && <small className="adm-loan-overdue">Overdue</small>}</td>
-                  <td className="adm-loan-amount">
+                  <td className="adm-loan-amount adm-stack-full">
                     <b>{money(record.amount)}</b>
                     <span className="adm-loan-bar" aria-hidden="true"><i style={{ width: `${Math.round((repaid / record.amount) * 100)}%` }} /></span>
                     <small>{state === "Done" ? `Fully ${info.repaidVerb}` : state === "Partial"
                       ? `${money(repaid)} ${info.repaidVerb} · ${money(record.amount - repaid)} left` : `Nothing ${info.repaidVerb} yet`}</small>
                   </td>
-                  <td><span className={`adm-project-status ${STATE_CLASS[state]}`}>{state}</span></td>
-                  <td className="adm-loan-actions">
+                  <td data-label="Status"><span className={`adm-project-status ${STATE_CLASS[state]}`}>{state}</span></td>
+                  <td className="adm-loan-actions adm-stack-corner">
                     <RowMenu label={record.title} items={[
                       { label: "Edit", icon: "form", run: () => setEditor(record) },
                       ...(state !== "Done" ? [

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { Component, useEffect, useRef, type ReactNode } from "react";
 
 // ---------- API ----------
 
@@ -311,3 +311,21 @@ export function CopyField({ value }: { value: string }) {
 }
 
 export type Toast = (msg: string, kind?: "ok" | "error") => void;
+
+/** Keeps a crash inside one page from blanking the whole dashboard. */
+export class PageBoundary extends Component<{ children: ReactNode; page: string }, { error: Error | null }> {
+  state: { error: Error | null } = { error: null };
+  static getDerivedStateFromError(error: Error) { return { error }; }
+  componentDidUpdate(previous: { page: string }) {
+    if (previous.page !== this.props.page && this.state.error) this.setState({ error: null });
+  }
+  render() {
+    if (!this.state.error) return this.props.children;
+    return (
+      <div className="adm-load-error" role="alert">
+        <p>This page ran into a problem: {this.state.error.message}</p>
+        <button type="button" className="adm-btn sm" onClick={() => this.setState({ error: null })}>Try again</button>
+      </div>
+    );
+  }
+}
