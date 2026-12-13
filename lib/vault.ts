@@ -91,6 +91,8 @@ export type GoalEntry = {
   unit: string;
   done: boolean;
   notes: string;
+  /** Set by the server when the goal is first saved. */
+  createdAt?: number;
 };
 export type GoalRecord = GoalEntry & { id: string; revision: number; updatedAt: number };
 
