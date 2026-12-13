@@ -163,7 +163,6 @@ export function GoalsView() {
     const step = stepOf(goal.target);
     const auto = goal.linked.length > 0;
     const parent = goal.period === "month" ? parentOf(goal) : undefined;
-    const doneChildren = goal.linked.filter((g) => g.done).length;
     return <li key={goal.id} id={`goal-${goal.id}`} className={`adm-goal${goal.done ? " done" : ""}${flash === goal.id ? " flash" : ""}`}>
       <button type="button" className="adm-goal-check" aria-pressed={goal.done} disabled={auto && goal.target > 0}
         title={auto && goal.target > 0 ? "Done automatically when the monthly goals reach the target" : undefined}
@@ -179,19 +178,15 @@ export function GoalsView() {
         </button>
         {parent && <button type="button" className="adm-goal-link" onClick={() => jumpTo("year", parent.periodKey, parent.id)}>
           <Icon name="target" size={12} /> Counts towards <b>{parent.title}</b></button>}
-        {goal.period === "year" && <div className="adm-goal-months">
-          <span className="adm-goal-months-strip" aria-label="Monthly goals for each month">
-            {MONTHS.map((m, i) => {
-              const monthKey = `${goal.periodKey}-${String(i + 1).padStart(2, "0")}`;
-              const kids = goal.linked.filter((g) => g.periodKey === monthKey);
-              const state = !kids.length ? "" : kids.every((g) => g.done) ? "done" : "open";
-              return <button type="button" key={monthKey} className={`${state}${keys.month === monthKey ? " now" : ""}`} title={`${monthLabel(monthKey)}: ${kids.length ? kids.map((g) => g.title).join(", ") : "no monthly goal"}`}
-                onClick={() => jumpTo("month", monthKey, kids[0]?.id)}>{m}</button>;
-            })}
-          </span>
-          <span className="adm-hint">{auto ? (goal.target > 0 ? `From ${goal.linked.length} monthly ${goal.linked.length === 1 ? "goal" : "goals"}` : `${doneChildren} of ${goal.linked.length} monthly done`) : "No monthly goals linked"}</span>
-          <button type="button" className="adm-link" onClick={() => setEditor({ parent: goal })}><Icon name="plus" size={13} /> Monthly goal</button>
-        </div>}
+        {auto && <span className="adm-goal-months-strip" aria-label="Monthly goals for each month">
+          {MONTHS.map((m, i) => {
+            const monthKey = `${goal.periodKey}-${String(i + 1).padStart(2, "0")}`;
+            const kids = goal.linked.filter((g) => g.periodKey === monthKey);
+            const state = !kids.length ? "" : kids.every((g) => g.done) ? "done" : "open";
+            return <button type="button" key={monthKey} className={state} title={`${monthLabel(monthKey)}: ${kids.length ? kids.map((g) => g.title).join(", ") : "no monthly goal"}`}
+              onClick={() => jumpTo("month", monthKey, kids[0]?.id)}>{m}</button>;
+          })}
+        </span>}
       </div>
       {goal.target > 0 && (auto
         ? <div className="adm-goal-step auto" title="Adds up the linked monthly goals"><span><b>{fmt(goal.current)}</b>/{fmt(goal.target)}{goal.unit && <small> {goal.unit}</small>}</span></div>
@@ -213,30 +208,21 @@ export function GoalsView() {
   const column = (p: GoalPeriod) => {
     const v = viewOf(p);
     const name = p === "month" ? "Monthly" : "Yearly";
-    const here = p === "month" ? "this month" : "this year";
     const label = periodName(p, v.key);
     return <section key={p} className={`adm-card adm-goals-col ${p}${period === p ? " on" : ""}`} aria-label={`${name} goals`}>
       <header className="adm-goals-col-head">
-        <span className="adm-goals-col-icon" aria-hidden><Icon name={p === "month" ? "calendar" : "target"} size={17} /></span>
         <div className="adm-goals-col-title">
-          <h2>{name} goals</h2>
-          {v.key === v.current ? <small>{p === "month" ? "This month" : "This year"}</small>
-            : <button type="button" className="adm-link" onClick={() => setKeys((k) => ({ ...k, [p]: v.current }))}>Back to {here}</button>}
+          <h2>{name}</h2>
+          <small>{v.list.length ? `${v.done.length} of ${v.list.length} done` : "No goals yet"}</small>
         </div>
+        {v.key !== v.current && <button type="button" className="adm-link" onClick={() => setKeys((k) => ({ ...k, [p]: v.current }))}>{p === "month" ? "This month" : "This year"}</button>}
         <div className="adm-goals-nav">
           <button type="button" aria-label={`Previous ${p}`} onClick={() => setKeys((k) => ({ ...k, [p]: shiftKey(p, v.key, -1) }))}><Icon name="left" size={16} /></button>
           <b>{periodName(p, v.key, "short")}</b>
           <button type="button" aria-label={`Next ${p}`} onClick={() => setKeys((k) => ({ ...k, [p]: shiftKey(p, v.key, 1) }))}><Icon name="right" size={16} /></button>
         </div>
       </header>
-
-      <div className="adm-goals-col-score">
-        <div className="adm-goals-ring" style={{ background: `conic-gradient(var(--goal-accent) ${v.pct * 3.6}deg, #eef0ec 0)` }} aria-hidden><span>{v.pct}%</span></div>
-        <div>
-          <b>{v.list.length ? `${v.done.length} of ${v.list.length} done` : "No goals yet"}</b>
-          <p className="adm-hint">{!v.list.length ? `Add a goal for ${label} below.` : v.open.length ? `${v.open.length} left to do. Keep going.` : "Everything is done. Great work!"}</p>
-        </div>
-      </div>
+      {v.list.length > 0 && <span className="adm-goal-bar adm-goals-col-bar" aria-label={`${v.pct}% done`}><i style={{ width: `${v.pct}%` }} /></span>}
 
       <form className="adm-goals-add" onSubmit={(e) => void quickAdd(e, p)}>
         <input aria-label={`New ${name.toLowerCase()} goal`} placeholder={`New goal for ${label}`} maxLength={160} value={drafts[p].title}
@@ -253,7 +239,7 @@ export function GoalsView() {
           <button type="button" className="adm-btn sm" disabled={copying === p} onClick={() => void bringForward(p, v.leftover)}>{copying === p ? "Adding…" : `Move to ${periodName(p, v.key, "short")}`}</button>
         </div>}
         {v.list.length === 0
-          ? <Empty icon={p === "month" ? "calendar" : "target"} title={`No ${name.toLowerCase()} goals`}>{p === "month" ? "Type a goal above. Link it to a yearly goal to count towards it." : "Big goals for the year. Monthly goals linked to them add up here."}</Empty>
+          ? <p className="adm-goals-col-empty">No goals for {label} yet.</p>
           : <div className="adm-goals-list">
             {v.open.length > 0 && <><h3>To do <small>{v.open.length}</small></h3><ul>{v.open.map(row)}</ul></>}
             {v.done.length > 0 && <><h3>Done <small>{v.done.length}</small></h3><ul>{v.done.map(row)}</ul></>}
