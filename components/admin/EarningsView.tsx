@@ -80,7 +80,7 @@ export function EarningsView({ initial }: { initial?: { earnings: Promise<Earnin
           </label>
         </div>
       </header>
-      <div className="adm-project-summary adm-earnings-summary adm-earnings-summary-five" aria-label="Earnings summary">
+      <div className="adm-project-summary adm-earnings-summary adm-earnings-summary-five adm-compact-stats" aria-label="Earnings summary">
         {stats.map(({ label, value, icon, tone, hint }) => (
           <div className="adm-project-stat" key={label}>
             <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>

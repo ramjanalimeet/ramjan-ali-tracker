@@ -77,33 +77,3 @@ export function normalizeBank<T extends Partial<BankEntry> & Record<string, unkn
   const type = raw.type === "Mobile banking" ? "Mobile banking" : String(raw.type ?? "").includes("card") ? "Card issuer" : "Bank";
   return { ...raw, type, accounts: legacy ? [account] : [] } as T & BankEntry;
 }
-
-// ---------- Goals ----------
-export const GOAL_CATEGORIES = [
-  { id: "Money", color: "#2f8f2f", icon: "sparkle" },
-  { id: "YouTube", color: "#e5484d", icon: "video" },
-  { id: "Business", color: "#2563eb", icon: "folder" },
-  { id: "Health", color: "#0d9488", icon: "check" },
-  { id: "Learning", color: "#8b3fb5", icon: "book" },
-  { id: "Personal", color: "#d97706", icon: "users" },
-] as const;
-export type GoalPeriod = "month" | "year";
-export type GoalEntry = {
-  title: string;
-  period: GoalPeriod;
-  /** "2026-12" for a month, "2026" for a year. */
-  periodKey: string;
-  category: string;
-  /** 0 means a yes/no goal that is simply done or not. */
-  target: number;
-  current: number;
-  unit: string;
-  done: boolean;
-  notes: string;
-};
-export type GoalRecord = GoalEntry & { id: string; revision: number; updatedAt: number };
-
-export function goalProgress(goal: Pick<GoalEntry, "target" | "current" | "done">) {
-  if (goal.done) return 1;
-  return goal.target > 0 ? Math.min(goal.current / goal.target, 1) : 0;
-}
