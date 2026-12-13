@@ -1,6 +1,6 @@
 import {
-  ACCOUNT_FIELDS, BANK_COVERS, COVER_IMAGE_MAX, DOC_CATEGORIES, DOC_CHUNK_BYTES, DOC_MAX_BYTES, FOLDER_COLORS, MAX_ACCOUNTS, normalizeBank,
-  type BankAccount, type BankEntry, type DocumentEntry, type FolderEntry,
+  ACCOUNT_FIELDS, BANK_COVERS, COVER_IMAGE_MAX, DOC_CATEGORIES, DOC_CHUNK_BYTES, DOC_MAX_BYTES, FOLDER_COLORS, GOAL_CATEGORIES, MAX_ACCOUNTS, normalizeBank,
+  type BankAccount, type BankEntry, type DocumentEntry, type FolderEntry, type GoalEntry,
 } from "../lib/vault";
 import { err, fromB64, json, now, uid } from "./util";
 
@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS vault_chunks (
   doc_id TEXT NOT NULL, idx INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY(doc_id, idx));`;
 
 type Row = { id: string; content: string; revision: number; updated_at: number; complete: number };
-const KINDS = ["banks", "documents", "folders"] as const;
+const KINDS = ["banks", "documents", "folders", "goals"] as const;
 type Kind = (typeof KINDS)[number];
 
 const text = (value: unknown, max: number): value is string => typeof value === "string" && value.length <= max;
@@ -62,6 +62,20 @@ export async function vaultRoute(sql: SqlStorage, req: Request, url: URL, seg: s
     }
     sql.exec("DELETE FROM vault_items WHERE kind='folders' AND id=?", id);
     return json({ ok: true });
+  }
+
+  if (kind === "goals" && m === "POST" && !action) {
+    const b = await body<Partial<GoalEntry> & { revision?: number }>();
+    const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 1e12;
+    const keyOk = b.period === "month" ? /^\d{4}-(0[1-9]|1[0-2])$/.test(String(b.periodKey)) : b.period === "year" && /^\d{4}$/.test(String(b.periodKey));
+    if (!text(b.title, 160) || !b.title.trim() || !keyOk || !GOAL_CATEGORIES.some((c) => c.id === b.category) || !num(b.target) || !num(b.current)
+      || !text(b.unit, 20) || typeof b.done !== "boolean" || !text(b.notes, 4000)) {
+      return err("Check the goal name, period and numbers", 400);
+    }
+    return save({
+      title: b.title.trim(), period: b.period!, periodKey: b.periodKey!, category: b.category!, target: b.target, current: b.current,
+      unit: b.unit.trim(), done: b.done, notes: b.notes,
+    } satisfies GoalEntry, b.revision);
   }
 
   if (kind === "folders" && m === "POST" && !action) {
