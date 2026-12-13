@@ -93,6 +93,8 @@ export type GoalEntry = {
   notes: string;
   /** Set by the server when the goal is first saved. */
   createdAt?: number;
+  /** For a monthly goal: the yearly goal (same year) it counts towards. */
+  parentId?: string;
 };
 export type GoalRecord = GoalEntry & { id: string; revision: number; updatedAt: number };
 

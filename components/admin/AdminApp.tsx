@@ -17,7 +17,7 @@ import { OverviewView } from "./OverviewView";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import type { EarningsEntry, Project } from "@/lib/projects";
 import type { Account, Overview, View } from "./types";
-import { api, Icon } from "./ui";
+import { api, Icon, PageBoundary } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
@@ -43,6 +43,8 @@ const NAV_GROUPS = [
   ] },
 ] as const;
 const NAV: { id: View; label: string; icon: string }[] = [...MAIN_NAV, ...NAV_GROUPS.flatMap(({ items }) => [...items])];
+/** Pages that get their own tab on phones; everything else sits under More. */
+const TABS: View[] = ["overview", "inbox", "projects", "goals"];
 
 export interface AppCtx {
   accounts: Account[];
@@ -172,6 +174,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const [toasts, setToasts] = useState<{ id: number; msg: string; kind: string }[]>([]);
   const [navOpen, setNavOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [more, setMore] = useState(false);
   const unreadRef = useRef<number | null>(null);
   const badgeRequest = useRef(0);
 
@@ -252,10 +255,18 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [view]);
 
+  useEffect(() => {
+    if (!more) return;
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMore(false); };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [more]);
+
   const go = (v: View) => {
     if (v !== view) clearInitial();
     setView(v);
     setNavOpen(false);
+    setMore(false);
     if (v !== view) history.pushState({ ...history.state, adminBoundary: false, adminView: v }, "", `#${v}`);
     if (v === "inbox" && "Notification" in window && Notification.permission === "default") void Notification.requestPermission();
   };
@@ -317,6 +328,39 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
       </aside>
       <div className="adm-scrim" onClick={() => setNavOpen(false)} />
 
+      <nav className="adm-tabbar" aria-label="Main" inert={!ready}>
+        {TABS.map((id) => {
+          const item = NAV.find((n) => n.id === id)!;
+          return <button key={id} type="button" className={view === id && !more ? "active" : ""} aria-current={view === id ? "page" : undefined} onClick={() => go(id)}>
+            <Icon name={item.icon} /><span>{item.label}</span>
+            {id === "inbox" && unread > 0 && <b className="adm-badge">{unread > 99 ? "99+" : unread}</b>}
+          </button>;
+        })}
+        <button type="button" className={more || (view && !TABS.includes(view)) ? "active" : ""} aria-expanded={more} onClick={() => setMore((m) => !m)}>
+          <Icon name="menu" /><span>{view && !TABS.includes(view) && !more ? current?.label ?? "More" : "More"}</span>
+        </button>
+      </nav>
+      {more && <div className="adm-sheet-backdrop" onClick={() => setMore(false)}>
+        <div className="adm-sheet" role="dialog" aria-modal="true" aria-label="All pages" onClick={(e) => e.stopPropagation()}>
+          <span className="adm-sheet-grip" aria-hidden />
+          <div className="adm-sheet-group">
+            <p>Main</p>
+            <div className="adm-sheet-grid">{MAIN_NAV.map((n) => <button key={n.id} type="button" className={view === n.id ? "active" : ""} onClick={() => go(n.id)}>
+              <Icon name={n.icon} /><span>{n.label}</span>{n.id === "inbox" && unread > 0 && <b className="adm-badge">{unread}</b>}</button>)}</div>
+          </div>
+          {NAV_GROUPS.map(({ title, items }) => <div className="adm-sheet-group" key={title}>
+            <p>{title}</p>
+            <div className="adm-sheet-grid">{items.map((n) => <button key={n.id} type="button" className={view === n.id ? "active" : ""} onClick={() => go(n.id)}>
+              <Icon name={n.icon} /><span>{n.label}</span></button>)}</div>
+          </div>)}
+          <div className="adm-sheet-foot">
+            <button type="button" onClick={() => { setMore(false); setSettings("email"); }}><Icon name="settings" size={17} /> Settings</button>
+            <a href="/" target="_blank" rel="noopener"><Icon name="globe" size={17} /> Website</a>
+            <button type="button" onClick={async () => { await api("logout", { body: {} }).catch(() => {}); location.reload(); }}><Icon name="logout" size={17} /> Sign out</button>
+          </div>
+        </div>
+      </div>}
+
       <div className="adm-main">
         <div className="adm-topbar">
           <button className="adm-icon-btn adm-burger" disabled={!ready} onClick={() => setNavOpen(true)} aria-label="Menu">
@@ -328,7 +372,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
         </div>
         <div className={`adm-page${widePage ? " adm-project-page-wrap" : ""}`}>
           {!ready && <span className="adm-boot-label" role="status">Loading workspace…</span>}
-          {ready && <>
+          {ready && <PageBoundary page={view ?? ""}>
             {view === "overview" && <OverviewView ctx={ctx} initial={initial?.view === "overview" ? initial.overview : undefined} />}
             {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
             {view === "meetings" && <MeetingsView />}
@@ -341,7 +385,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
             {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
             {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
-          </>}
+          </PageBoundary>}
         </div>
       </div>
 
