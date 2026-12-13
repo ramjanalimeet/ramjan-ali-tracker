@@ -89,7 +89,8 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
           <button
             className="adm-link"
             onClick={async () => {
-              await api("inbox/read-all", { body: {} });
+              try { await api("inbox/read-all", { body: {} }); }
+              catch (error) { ctx.toast((error as Error).message, "error"); return; }
               ++inboxRequest.current;
               setItems((l) => l?.map((x) => ({ ...x, read: 1 })) ?? null);
               ctx.refreshBadge();
@@ -110,7 +111,8 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
         ) : shown.length ? (
           <ul className="adm-mlist">
             {shown.map((m) => (
-              <li key={m.id} className={`${m.read ? "" : "unread"}${sel === (m.contact_id || m.id) ? " sel" : ""}`} onClick={() => open(m)} aria-current={sel === (m.contact_id || m.id) ? "true" : undefined}>
+              <li key={m.id} className={`${m.read ? "" : "unread"}${sel === (m.contact_id || m.id) ? " sel" : ""}`} onClick={() => open(m)} aria-current={sel === (m.contact_id || m.id) ? "true" : undefined}
+                tabIndex={0} role="button" onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); void open(m); } }}>
                 <Brand platform={m.channel} size={28} />
                 <div className="adm-mlist-main">
                   <div className="adm-mlist-top">
@@ -187,6 +189,7 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
   const [attachments, setAttachments] = useState<ReplyAttachment[]>([]);
   const [actionsOpen, setActionsOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<"delete" | "spam" | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const hasThread = Boolean(m.contact_id);
   const canReply = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m.from_addr);
@@ -280,7 +283,11 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
             <Icon name="more" size={19} />
           </button>
           {actionsOpen && <div className="adm-action-menu">
-            {inSpam ? <button onClick={async () => { await api(`inbox/${m.id}/not-spam`, { body: {} }); setActionsOpen(false); onBack(); onChanged(); ctx.refreshBadge(); ctx.toast("Moved to Inbox"); }}><Icon name="inbox" size={16} /> Not spam</button>
+            {inSpam ? <button onClick={async () => {
+              try { await api(`inbox/${m.id}/not-spam`, { body: {} }); }
+              catch (error) { ctx.toast((error as Error).message, "error"); return; }
+              setActionsOpen(false); onBack(); onChanged(); ctx.refreshBadge(); ctx.toast("Moved to Inbox");
+            }}><Icon name="inbox" size={16} /> Not spam</button>
               : <button onClick={() => { setActionsOpen(false); setConfirmation(""); setConfirmAction("spam"); }}><Icon name="mail" size={16} /> Mark as spam</button>}
             <button className="danger" onClick={() => { setActionsOpen(false); setConfirmation(""); setConfirmAction("delete"); }}><Icon name="trash" size={16} /> Delete conversation</button>
           </div>}
@@ -289,16 +296,20 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
 
       {confirmAction && <Modal title={confirmAction === "spam" ? "Mark as spam?" : "Delete conversation?"} onClose={() => setConfirmAction(null)} footer={<>
         <button className="adm-btn" onClick={() => setConfirmAction(null)}>Cancel</button>
-        <button className="adm-btn danger" disabled={confirmAction === "spam" ? confirmation.trim().toLowerCase() !== "spam" : confirmation.trim().toLowerCase() !== m.from_addr.toLowerCase()} onClick={async () => {
-          if (confirmAction === "spam") {
-            await api(`inbox/${m.id}/spam`, { body: { confirm: confirmation } });
-            ctx.toast("Conversation moved to Spam");
-          } else {
-            await api(`inbox/${m.id}/delete-conversation`, { body: { confirmEmail: confirmation } });
-            ctx.toast("Conversation deleted");
-          }
-          setConfirmAction(null); onDelete(); ctx.refreshBadge();
-        }}>{confirmAction === "spam" ? "Move to Spam" : "Delete permanently"}</button>
+        <button className="adm-btn danger" disabled={confirmBusy || (confirmAction === "spam" ? confirmation.trim().toLowerCase() !== "spam" : confirmation.trim().toLowerCase() !== m.from_addr.toLowerCase())} onClick={async () => {
+          setConfirmBusy(true);
+          try {
+            if (confirmAction === "spam") {
+              await api(`inbox/${m.id}/spam`, { body: { confirm: confirmation } });
+              ctx.toast("Conversation moved to Spam");
+            } else {
+              await api(`inbox/${m.id}/delete-conversation`, { body: { confirmEmail: confirmation } });
+              ctx.toast("Conversation deleted");
+            }
+            setConfirmAction(null); onDelete(); ctx.refreshBadge();
+          } catch (error) { ctx.toast((error as Error).message, "error"); }
+          finally { setConfirmBusy(false); }
+        }}>{confirmBusy ? "Working…" : confirmAction === "spam" ? "Move to Spam" : "Delete permanently"}</button>
       </>}>
         <p>{confirmAction === "spam" ? <>Type <b>spam</b> to move this conversation to the Spam box.</> : <>This permanently deletes the complete conversation. Type <b>{m.from_addr}</b> to confirm.</>}</p>
         <input autoFocus value={confirmation} onChange={(event) => setConfirmation(event.target.value)} placeholder={confirmAction === "spam" ? "Type spam" : m.from_addr} />

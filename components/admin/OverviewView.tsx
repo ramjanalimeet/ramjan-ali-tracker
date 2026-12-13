@@ -17,14 +17,19 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   const [selectedMonth, setSelectedMonth] = useState(() => todayDhaka());
   const [yearMode, setYearMode] = useState(false);
   const [selectedYear, setSelectedYear] = useState(() => Number(todayDhaka().slice(0, 4)));
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
-    (initial ?? api<Overview>("overview")).then((data) => { if (active) setOverview(data); })
-      .catch((error: Error) => { if (active) ctx.toast(error.message, "error"); });
+    setError("");
+    (attempt === 0 && initial ? initial : api<Overview>("overview")).then((data) => { if (active) setOverview(data); })
+      .catch((e: Error) => { if (active) setError(e.message); });
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  if (!overview) return <div className="adm-skel tall" />;
+  }, [attempt]);
+  if (!overview) return error
+    ? <div className="adm-load-error" role="alert"><p>{error}</p><button className="adm-btn sm" onClick={() => setAttempt((n) => n + 1)}>Try again</button></div>
+    : <div className="adm-skel tall" />;
 
   const g = overview.growth;
   const year = yearMode ? selectedYear : Number(selectedMonth.slice(0, 4));

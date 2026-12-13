@@ -7,6 +7,7 @@ import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
 import { LoansView } from "./LoansView";
+import { GoalsView } from "./GoalsView";
 import { BanksView } from "./BanksView";
 import { DocumentsView } from "./DocumentsView";
 import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
@@ -35,6 +36,7 @@ const NAV_GROUPS = [
     { id: "sponsorship", label: "Sponsorship", icon: "sparkle" },
   ] },
   { title: "Personal Information", items: [
+    { id: "goals", label: "Goals", icon: "target" },
     { id: "loans", label: "Lend & Borrow", icon: "swap" },
     { id: "banks", label: "Banks & Accounts", icon: "bank" },
     { id: "documents", label: "Documents", icon: "file" },
@@ -261,7 +263,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
-  const widePage = view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
+  const widePage = view === "blogs" || view === "contacts" || view === "goals" || view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>
@@ -332,6 +334,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "meetings" && <MeetingsView />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
+            {view === "goals" && <GoalsView />}
             {view === "loans" && <LoansView />}
             {view === "banks" && <BanksView />}
             {view === "documents" && <DocumentsView />}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { POSTS } from "@/lib/posts";
 import type { DashboardBlog } from "@/lib/dashboard-blogs";
 import type { AppCtx } from "./AdminApp";
-import { api, Empty, Field, Modal, Status } from "./ui";
+import { api, Empty, Field, Icon, Modal, Status } from "./ui";
 
 const filters = [
   { id: "all", label: "All" },
@@ -112,17 +112,15 @@ export function BlogsView({ ctx }: { ctx: AppCtx }) {
   return (
     <div className="adm-stack lg">
       <header className="adm-head">
-        <h1>Blogs</h1>
+        <div><h1>Blogs</h1><p className="adm-hint">Write, schedule and publish articles · Dhaka time</p></div>
         <button type="button" className="adm-btn primary" onClick={() => setEditor("new")}>New article</button>
       </header>
-      <div className="adm-blog-summary">
-        <div><span>Scheduled</span><b>{counts.scheduled}</b></div>
-        <div><span>Published</span><b>{counts.published}</b></div>
-        <div>
-          <span>Next to publish</span>
-          <b title={next?.title}>{next ? `${dayLabel.format(next.at!)}, ${timeLabel.format(next.at!)}` : "Nothing scheduled"}</b>
-        </div>
-        <div><span>Queue runs until</span><b>{lastScheduled ? dayLabel.format(lastScheduled) : "–"}</b></div>
+      <div className="adm-project-summary adm-compact-stats adm-blog-stats" aria-label="Blog summary">
+        <div className="adm-project-stat"><span className="adm-project-stat-icon tone-blue"><Icon name="clock" size={16} /></span><span>Scheduled</span><strong>{counts.scheduled}</strong><small>Waiting to go live</small></div>
+        <div className="adm-project-stat"><span className="adm-project-stat-icon tone-green"><Icon name="globe" size={16} /></span><span>Published</span><strong>{counts.published}</strong><small>Live on the website</small></div>
+        <div className="adm-project-stat"><span className="adm-project-stat-icon tone-neutral"><Icon name="send" size={16} /></span><span>Next to publish</span>
+          <strong title={next?.title}>{next ? `${dayLabel.format(next.at!)}, ${timeLabel.format(next.at!)}` : "Nothing scheduled"}</strong><small title={next?.title}>{next?.title ?? "Schedule an article"}</small></div>
+        <div className="adm-project-stat"><span className="adm-project-stat-icon tone-amber"><Icon name="calendar" size={16} /></span><span>Queue runs until</span><strong>{lastScheduled ? dayLabel.format(lastScheduled) : "–"}</strong><small>{counts.draft} {counts.draft === 1 ? "draft" : "drafts"} waiting</small></div>
       </div>
       <div className="adm-blog-tools">
         <div className="adm-chips" aria-label="Blog status">
@@ -202,11 +200,16 @@ function BlogEditor({ ctx, entry, close, saved }: { ctx: AppCtx; entry?: Dashboa
         <Field label="Summary"><textarea rows={2} maxLength={500} value={excerpt} onChange={(e) => setExcerpt(e.target.value)} /></Field>
         <Field label="Article (Markdown supported)"><textarea rows={10} maxLength={100000} value={body} onChange={(e) => setBody(e.target.value)} required={status !== "draft"} /></Field>
         <Field label="Status">
-          <select value={status} onChange={(e) => setStatus(e.target.value as DashboardBlog["current_status"])}>
+          <select value={status} onChange={(e) => {
+            const next = e.target.value as DashboardBlog["current_status"];
+            // A time left over from an earlier publish is in the past; make the user pick a new one.
+            if (next === "scheduled" && time && Date.parse(time + "+06:00") <= Date.now()) setTime("");
+            setStatus(next);
+          }}>
             <option value="draft">Draft</option><option value="scheduled">Scheduled</option><option value="published">Published</option>
           </select>
         </Field>
-        {status === "scheduled" && <Field label="Publish time (Dhaka)"><input type="datetime-local" required value={time} onChange={(e) => setTime(e.target.value)} /></Field>}
+        {status === "scheduled" && <Field label="Publish time (Dhaka)"><input type="datetime-local" required min={new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 16)} value={time} onChange={(e) => setTime(e.target.value)} /></Field>}
         <button className="adm-btn primary" disabled={busy}>{busy ? "Saving…" : "Save article"}</button>
       </form>
     </Modal>

@@ -25,12 +25,17 @@ function MeetingRows({ meetings }: { meetings: Booking[] }) {
     {meetings.map((meeting) => {
       const href = joinLink(meeting.meeting_url);
       const cancelled = meeting.status.toLowerCase().includes("cancel");
+      const now = Date.now();
+      // A call stays joinable until it ends, not just until it starts.
+      const ends = meeting.end_at || meeting.start_at;
+      const live = !cancelled && meeting.start_at <= now && ends >= now;
+      const upcoming = !cancelled && ends >= now;
       return <li key={meeting.id}>
         <span className="adm-meeting-row-icon"><Icon name="calendar" size={17} /></span>
         <div className="adm-meeting-row-main"><b>{meeting.title || "Meeting"}</b><span>{meeting.name || meeting.email || "Guest"}</span></div>
         <time>{meetingTime.format(meeting.start_at)}</time>
-        <span className={`adm-project-status ${cancelled ? "" : meeting.start_at >= Date.now() ? "status-active" : ""}`}>{cancelled ? "Cancelled" : meeting.start_at >= Date.now() ? "Upcoming" : "Completed"}</span>
-        {href && !cancelled && meeting.start_at >= Date.now() && <a className="adm-btn sm" href={href} target="_blank" rel="noreferrer">Join</a>}
+        <span className={`adm-project-status ${cancelled ? "status-cancelled" : upcoming ? "status-active" : ""}${live ? " status-live" : ""}`}>{cancelled ? "Cancelled" : live ? "Live now" : upcoming ? "Upcoming" : "Completed"}</span>
+        {href && upcoming && <a className="adm-btn sm" href={href} target="_blank" rel="noreferrer">Join</a>}
       </li>;
     })}
   </ul>;
@@ -53,19 +58,21 @@ export function MeetingsView() {
     try { setResult({ data: await api<Meetings>("meetings") }); }
     catch (error) { setResult({ error: (error as Error).message }); }
   }, []);
-  const sync = useCallback(async () => {
+  const sync = useCallback(async (quiet = false) => {
     setSyncing(true);
     try {
-      const response = await api<{ imported: number; complete: boolean }>("meetings/sync", { body: {} });
-      setSyncNote(response.complete ? `Synced ${response.imported} Cal.com meetings` : `Synced ${response.imported} meetings. Refresh again to continue.`);
+      const response = await api<{ imported?: number; complete?: boolean }>("meetings/sync", { body: {} });
+      const count = response.imported ?? 0;
+      // The automatic sync on page load stays quiet unless there is more to fetch.
+      if (!quiet || !response.complete) setSyncNote(response.complete ? `Synced ${count} Cal.com ${count === 1 ? "meeting" : "meetings"}` : `Synced ${count} meetings. Sync again to continue.`);
       await load();
     } catch (error) { setSyncNote((error as Error).message); }
     finally { setSyncing(false); }
   }, [load]);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { if (result?.data?.calReady) void sync(); }, [result?.data?.calReady, sync]);
+  useEffect(() => { if (result?.data?.calReady) void sync(true); }, [result?.data?.calReady, sync]);
   useEffect(() => {
-    if (!bookingOpen || !form.date || !result?.data?.calReady) { setSlots([]); return; }
+    if (!bookingOpen || !form.date || !result?.data?.calReady) { setSlots([]); setSlotError(""); return; }
     let active = true;
     setSlots([]); setSlotError("");
     api<{ data?: Record<string, { start: string }[]> }>(`meetings/slots?date=${encodeURIComponent(form.date)}`)
@@ -89,10 +96,10 @@ export function MeetingsView() {
   const data = result?.data;
   const all = data?.all.filter((meeting) => `${meeting.title} ${meeting.name} ${meeting.email}`.toLowerCase().includes(search.toLowerCase())) || [];
   const labels = [
-    { label: "Upcoming", value: data?.counts.upcoming, icon: "calendar", tone: "green" },
-    { label: `Current month · ${monthFormat.format(Date.now())}`, value: data?.counts.month, icon: "calendar", tone: "neutral" },
-    { label: "Cancelled", value: data?.counts.cancelled, icon: "x", tone: "amber" },
-    { label: "Total meetings", value: data ? data.counts.upcoming + data.counts.past + data.counts.cancelled : undefined, icon: "users", tone: "neutral" },
+    { label: "Upcoming", value: data?.counts.upcoming, icon: "calendar", tone: "green", detail: "Booked and not over yet" },
+    { label: "This month", value: data?.counts.month, icon: "clock", tone: "neutral", detail: monthFormat.format(Date.now()) },
+    { label: "Cancelled", value: data?.counts.cancelled, icon: "x", tone: "amber", detail: "All time" },
+    { label: "Total meetings", value: data ? data.counts.upcoming + data.counts.past + data.counts.cancelled : undefined, icon: "users", tone: "neutral", detail: "All time" },
   ];
   return <div className="adm-stack adm-project-page adm-meetings-page">
     <header className="adm-head"><div><h1>Meetings</h1><p className="adm-hint">Bookings and client calls in one place · Dhaka time</p></div>
@@ -111,7 +118,7 @@ export function MeetingsView() {
         </form>}
       {slotError && <p className="adm-error" role="alert">{slotError}</p>}{booked && <p className="adm-meeting-message" role="status">{booked}</p>}
     </Modal>}
-    <div className="adm-project-summary adm-meeting-summary" aria-label="Meeting summary">{labels.map(({ label, value, icon, tone }) => <div className="adm-project-stat" key={label}><span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span><span>{label}</span><strong>{value ?? "—"}</strong></div>)}</div>
+    <div className="adm-project-summary adm-meeting-summary adm-compact-stats" aria-label="Meeting summary">{labels.map(({ label, value, icon, tone, detail }) => <div className="adm-project-stat" key={label}><span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span><span>{label}</span><strong>{value ?? "—"}</strong><small>{detail}</small></div>)}</div>
     {result?.error && <p className="adm-error" role="alert">{result.error}</p>}{syncNote && <p className="adm-hint" role="status">{syncNote}</p>}
     <section className="adm-card" aria-label="Meeting schedule"><div className="adm-project-toolbar"><h2>Meeting schedule</h2><span className="adm-hint">Next client calls</span></div>{data ? data.upcoming.length ? <MeetingRows meetings={data.upcoming} /> : <Empty icon="calendar" title="No upcoming meetings" /> : !result?.error && <div className="adm-skel" />}</section>
     <section className="adm-card" aria-label="All Meetings"><div className="adm-project-toolbar"><div><h2>All Meetings</h2><p className="adm-hint">Past, upcoming and cancelled bookings</p></div><input className="adm-meeting-search" aria-label="Search meetings" placeholder="Search meetings" value={search} onChange={(e) => { setSearch(e.target.value); setShowAll(25); }} /></div>{data ? all.length ? <><MeetingRows meetings={all.slice(0, showAll)} />{all.length > showAll && <button className="adm-btn adm-meeting-more" onClick={() => setShowAll(showAll + 25)}>Show more meetings</button>}</> : <Empty icon="calendar" title="No meetings found" /> : !result?.error && <div className="adm-skel" />}</section>
