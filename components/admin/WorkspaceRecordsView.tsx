@@ -193,9 +193,10 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   );
 }
 
-function RecordEditor({ page, record, save, close }: {
+export function RecordEditor({ page, record, initialStage, save, close }: {
   page: WorkspacePage;
   record?: WorkspaceRecord;
+  initialStage?: string;
   save: (record: WorkspaceRecord) => void;
   close: () => void;
 }) {
@@ -239,7 +240,7 @@ function RecordEditor({ page, record, save, close }: {
           </select>
         </Field>}
         {(isContent || isSponsor) && <Field label="Stage">
-          <select name="status" aria-label="Stage" defaultValue={isContent ? contentStage(record?.status ?? "Ideas") : record?.status}>
+          <select name="status" aria-label="Stage" defaultValue={isContent ? contentStage(record?.status ?? initialStage ?? "Ideas") : record?.status ?? initialStage}>
             {(isContent ? CONTENT_STAGES : SPONSOR_STAGES).map((stage) => <option key={stage}>{stage}</option>)}
           </select>
         </Field>}

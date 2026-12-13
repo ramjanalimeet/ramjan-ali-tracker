@@ -3929,3 +3929,130 @@ html:has(.adm-modal[open]) {
 @media (max-width: 760px) {
   .adm-doc-crumbs { flex-basis: 100%; }
 }
+
+/* Goals */
+.adm-seg { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--a-hover); }
+.adm .adm-seg button { height: 28px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--a-ink-2); font-size: 13px; font-weight: 600; cursor: pointer; }
+.adm .adm-seg button.on { background: #fff; color: var(--a-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.adm-seg.wide { display: flex; }
+.adm-seg.wide button { flex: 1; }
+.adm-period-nav { display: flex; flex: 1 1 auto; align-items: center; gap: 4px; }
+.adm-period-nav strong { min-width: 130px; text-align: center; font-size: 15px; }
+.adm-goal-overall .adm-goal-ring { position: relative; grid-row: span 3; display: grid; place-items: center; }
+.adm-goal-overall .adm-goal-ring b { position: absolute; font-size: 10px; font-weight: 700; color: var(--a-ink); }
+.adm-goal-months { padding: 14px; }
+.adm-goal-month-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; }
+.adm button.adm-goal-month {
+  display: grid; justify-items: center; gap: 5px; padding: 8px 4px; border: 1px solid transparent; border-radius: 9px;
+  background: none; color: var(--a-ink-2); font-size: 12px; cursor: pointer;
+}
+.adm button.adm-goal-month:hover { background: var(--a-side); border-color: var(--a-line); }
+.adm-goal-month.now { background: var(--a-active); }
+.adm-goal-month i { position: relative; display: block; width: 10px; height: 46px; border-radius: 999px; background: var(--a-hover); overflow: hidden; }
+.adm-goal-month i b { position: absolute; inset: auto 0 0; border-radius: inherit; background: var(--a-green); }
+.adm-goal-month small { color: var(--a-mute); font-size: 11px; font-variant-numeric: tabular-nums; }
+.adm-goal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.adm-goal-card {
+  position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 190px; padding: 14px 14px 12px;
+  border: 1px solid var(--a-line); border-radius: 14px; background: #fff; overflow: hidden;
+  transition: box-shadow .15s, transform .15s;
+}
+.adm-goal-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--goal, var(--a-green)); }
+.adm-goal-card:hover { box-shadow: 0 10px 26px -16px rgba(0,0,0,.35); transform: translateY(-1px); }
+.adm-goal-card.adm-skel { min-height: 190px; }
+.adm-goal-card > header { display: flex; align-items: center; gap: 8px; }
+.adm-goal-card > header .adm-project-status { margin-inline-start: auto; }
+.adm-goal-cat { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; background: color-mix(in srgb, var(--goal) 12%, #fff); color: color-mix(in srgb, var(--goal) 80%, #000); font-size: 11.5px; font-weight: 650; }
+.adm .adm-goal-card h3 { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
+.adm-goal-card.is-done h3 { color: var(--a-ink-2); }
+.adm-goal-progress { display: grid; gap: 6px; }
+.adm-goal-numbers { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.adm-goal-numbers strong { font-size: 24px; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; color: var(--goal, var(--a-ink)); }
+.adm-goal-numbers span { color: var(--a-ink-2); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.adm-goal-numbers em { font-style: normal; font-weight: 400; color: var(--a-mute); }
+.adm-goal-bar { display: block; height: 8px; border-radius: 999px; background: var(--a-hover); overflow: hidden; }
+.adm-goal-bar i { display: block; height: 100%; border-radius: inherit; background: var(--goal, var(--a-green)); transition: width .3s ease; }
+.adm-goal-yesno { margin: 0; font-size: 13px; font-weight: 600; color: var(--a-ink-2); }
+.adm-goal-notes { margin: 0; color: var(--a-mute); font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-goal-card > footer { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.adm-goal-win { display: inline-flex; align-items: center; gap: 5px; color: var(--a-active-ink); font-size: 12.5px; font-weight: 650; }
+.adm-project-status.status-missed { background: #fde8e8; color: #a5272c; }
+.adm-goal-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm .adm-goal-cats button {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 11px; border: 1px solid var(--a-line-2); border-radius: 999px;
+  background: #fff; color: var(--a-ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.adm .adm-goal-cats button.on { border-color: var(--goal); background: color-mix(in srgb, var(--goal) 12%, #fff); color: color-mix(in srgb, var(--goal) 80%, #000); }
+.adm-goal-form-row { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
+@media (max-width: 760px) {
+  .adm-goal-month-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .adm-goal-form-row { grid-template-columns: 1fr 1fr; }
+  .adm-period-nav { flex-basis: 100%; }
+}
+
+/* YouTube boards */
+.adm-board { display: grid; gap: 12px; align-items: start; }
+.adm-board.cols-3 { grid-template-columns: repeat(3, minmax(240px, 1fr)); }
+.adm-board.cols-4 { grid-template-columns: repeat(4, minmax(230px, 1fr)); }
+.adm-board-col {
+  --tone: var(--a-mute); --tone-bg: var(--a-hover);
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 220px; padding: 10px;
+  border: 1px solid var(--a-line); border-radius: 14px; background: var(--a-side); transition: background .15s, border-color .15s;
+}
+.adm-board-col.tone-amber { --tone: #b45309; --tone-bg: #fff3d9; }
+.adm-board-col.tone-blue { --tone: #244a80; --tone-bg: #e6eefb; }
+.adm-board-col.tone-green { --tone: var(--a-active-ink); --tone-bg: var(--a-active); }
+.adm-board-col.tone-purple { --tone: #6b2d8f; --tone-bg: #f1e6f8; }
+.adm-board-col.drop { border-color: var(--tone); background: color-mix(in srgb, var(--tone-bg) 55%, #fff); }
+.adm-board-col > header { display: flex; align-items: center; gap: 7px; padding: 2px 2px 4px; }
+.adm-board-col > header strong { font-size: 13.5px; }
+.adm-board-col > header .adm-icon-btn { margin-inline-start: auto; width: 26px; height: 26px; }
+.adm-board-dot { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--tone-bg); color: var(--tone); }
+.adm-board-count { padding: 0 7px; border-radius: 999px; background: #fff; border: 1px solid var(--a-line); color: var(--a-ink-2); font-size: 11.5px; font-weight: 650; line-height: 18px; }
+.adm-board-total { color: var(--a-mute); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.adm-board-list { display: grid; gap: 8px; }
+.adm-board-card {
+  display: grid; gap: 7px; padding: 10px 10px 10px 12px; border: 1px solid var(--a-line); border-radius: 11px; background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04); cursor: grab; transition: box-shadow .15s, transform .15s;
+}
+.adm-board-card:hover { box-shadow: 0 8px 20px -12px rgba(0,0,0,.3); }
+.adm-board-card:active { cursor: grabbing; }
+.adm-board-card.adm-skel { height: 92px; cursor: default; }
+.adm-board-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; }
+.adm button.adm-board-title { padding: 0; border: 0; background: none; color: var(--a-ink); text-align: left; font-size: 14px; font-weight: 650; line-height: 1.35; cursor: pointer; }
+.adm button.adm-board-title:hover { text-decoration: underline; text-underline-offset: 2px; }
+.adm-board-value { font-size: 16px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.adm-board-pay { display: grid; gap: 4px; }
+.adm-board-pay .adm-goal-bar { height: 6px; }
+.adm-board-pay small { color: var(--a-mute); font-size: 11.5px; }
+.adm-board-notes { margin: 0; color: var(--a-mute); font-size: 12.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-board-card > footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 7px; border-top: 1px dashed var(--a-line); font-size: 11.5px; color: var(--a-mute); }
+.adm-board-card > footer span { display: inline-flex; align-items: center; gap: 4px; }
+.adm-board-card > footer span.late { color: #a5272c; font-weight: 600; }
+.adm-board-card > footer a { display: inline-flex; align-items: center; gap: 4px; color: #c4302b; font-weight: 650; text-decoration: none; }
+.adm-format { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.adm-format.tone-red { background: #fde8e8; color: #b42318; }
+.adm-format.tone-purple { background: #f1e6f8; color: #6b2d8f; }
+.adm-format.tone-blue { background: #e6eefb; color: #244a80; }
+.adm button.adm-board-empty {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 70px; border: 1.5px dashed var(--a-line-2); border-radius: 11px;
+  background: transparent; color: var(--a-mute); font-size: 12.5px; cursor: pointer;
+}
+.adm button.adm-board-empty:hover { border-color: var(--tone); color: var(--tone); background: #fff; }
+.adm-project-stat-icon.tone-purple { background: #f1e6f8; color: #6b2d8f; }
+@media (max-width: 1100px) {
+  .adm-board { grid-auto-flow: column; grid-template-columns: none !important; grid-auto-columns: minmax(250px, 80%); overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .adm-board-col { scroll-snap-align: start; }
+}
+
+/* Compact stat cards everywhere (same look as Lend & Borrow / Goals) */
+.adm .adm-project-summary { gap: 8px; }
+.adm .adm-project-summary .adm-project-stat {
+  grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: center; align-content: center;
+  padding: 10px 12px; border-radius: 10px; transition: border-color .15s, box-shadow .15s;
+}
+.adm .adm-project-summary .adm-project-stat:hover { border-color: var(--a-line-2); box-shadow: 0 6px 16px -12px rgba(0,0,0,.25); }
+.adm .adm-project-summary .adm-project-stat-icon { grid-row: span 3; align-self: center; width: 32px; height: 32px; margin: 0; }
+.adm .adm-project-summary .adm-project-stat > span:not(.adm-project-stat-icon):not(.adm-goal-ring) { font-size: 11.5px; }
+.adm .adm-project-summary .adm-project-stat strong { font-size: 17px; line-height: 1.25; }
+.adm .adm-project-summary .adm-project-stat small { color: var(--a-mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
