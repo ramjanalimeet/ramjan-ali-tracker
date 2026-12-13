@@ -475,7 +475,9 @@ export class AdminStore extends DurableObject<Env> {
         }).map((message) => message.channel === "email" && typeof message.body === "string" ? { ...message, body: cleanReplyBody(message.body) } : message));
       }
       if (m === "POST" && action === "read") {
-        this.sql.exec("UPDATE messages SET read=1 WHERE id=?", id);
+        // The list shows one row per conversation, so opening it reads every message in it.
+        this.sql.exec(`UPDATE messages SET read=1 WHERE id=? OR (direction='in' AND contact_id IS NOT NULL AND contact_id<>''
+          AND contact_id=(SELECT contact_id FROM messages WHERE id=?))`, id, id);
         return json({ ok: true });
       }
       if (m === "POST" && id === "read-all") {
@@ -489,13 +491,13 @@ export class AdminStore extends DurableObject<Env> {
         const body = await this.body<{ confirm?: string }>(req);
         if (String(body.confirm ?? "").trim().toLowerCase() !== "spam") return err("Type spam to confirm", 400);
         this.sql.exec("INSERT OR REPLACE INTO spam_conversations(id,contact_id,email,created_at) VALUES(?,?,?,?)", message.contact_id || message.from_addr, message.contact_id || "", message.from_addr, now());
-        this.sql.exec("UPDATE messages SET read=1 WHERE contact_id=? OR from_addr=?", message.contact_id || "", message.from_addr);
+        this.sql.exec("UPDATE messages SET read=1 WHERE (contact_id<>'' AND contact_id=?) OR from_addr=?", message.contact_id || "", message.from_addr);
         return json({ ok: true });
       }
       if (m === "POST" && action === "not-spam") {
         const message = this.replyMessage(id);
         if (!message) return err("Conversation not found", 404);
-        this.sql.exec("DELETE FROM spam_conversations WHERE contact_id=? OR email=?", message.contact_id || "", message.from_addr);
+        this.sql.exec("DELETE FROM spam_conversations WHERE (contact_id<>'' AND contact_id=?) OR email=?", message.contact_id || "", message.from_addr);
         return json({ ok: true });
       }
       if (m === "POST" && action === "delete-conversation") {
@@ -505,7 +507,7 @@ export class AdminStore extends DurableObject<Env> {
         if (String(body.confirmEmail ?? "").trim().toLowerCase() !== message.from_addr.toLowerCase()) return err("Enter the client email to confirm", 400);
         if (message.contact_id) this.sql.exec("DELETE FROM messages WHERE contact_id=?", message.contact_id);
         else this.sql.exec("DELETE FROM messages WHERE from_addr=? OR to_addr=?", message.from_addr, message.from_addr);
-        this.sql.exec("DELETE FROM spam_conversations WHERE contact_id=? OR email=?", message.contact_id || "", message.from_addr);
+        this.sql.exec("DELETE FROM spam_conversations WHERE (contact_id<>'' AND contact_id=?) OR email=?", message.contact_id || "", message.from_addr);
         return json({ ok: true });
       }
       if (m === "DELETE" && id) {
@@ -529,12 +531,12 @@ export class AdminStore extends DurableObject<Env> {
       const timestamp = now();
       return json({
         counts: this.one(`${MEETING_ROWS} SELECT
-          COUNT(CASE WHEN status!='cancelled' AND start_at>=? THEN 1 END) AS upcoming,
+          COUNT(CASE WHEN status!='cancelled' AND COALESCE(end_at,start_at)>=? THEN 1 END) AS upcoming,
           COUNT(CASE WHEN status!='cancelled' AND start_at>=? AND start_at<? THEN 1 END) AS month,
-          COUNT(CASE WHEN status!='cancelled' AND start_at<? THEN 1 END) AS past,
+          COUNT(CASE WHEN status!='cancelled' AND COALESCE(end_at,start_at)<? THEN 1 END) AS past,
           COUNT(CASE WHEN status='cancelled' THEN 1 END) AS cancelled FROM meetings`, timestamp, from, to, timestamp),
-        upcoming: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status!='cancelled' AND start_at>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
-        recent: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status='cancelled' OR start_at<? ORDER BY start_at DESC LIMIT 20`, timestamp),
+        upcoming: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status!='cancelled' AND COALESCE(end_at,start_at)>=? ORDER BY start_at ASC LIMIT 20`, timestamp),
+        recent: this.q(`${MEETING_ROWS} SELECT * FROM meetings WHERE status='cancelled' OR COALESCE(end_at,start_at)<? ORDER BY start_at DESC LIMIT 20`, timestamp),
         all: this.q(`${MEETING_ROWS} SELECT * FROM meetings ORDER BY start_at DESC LIMIT 500`),
         calReady: Boolean(this.calApiKey()),
       });
@@ -912,7 +914,7 @@ export class AdminStore extends DurableObject<Env> {
     for (const row of this.q<{ date: string; status: string }>("SELECT json_extract(content,'$.date') AS date,json_extract(content,'$.status') AS status FROM workspace_records WHERE kind='youtube-content'")) {
       if (row.date && row.status === 'Published') period(row.date.slice(0, 7)).published++;
     }
-    for (const row of this.q<{ month: string; count: number }>("SELECT strftime('%Y-%m',start_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM bookings WHERE status!='cancelled' GROUP BY month")) {
+    for (const row of this.q<{ month: string; count: number }>(`${MEETING_ROWS} SELECT strftime('%Y-%m',start_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM meetings WHERE status NOT IN ('cancelled','rescheduled') GROUP BY month`)) {
       if (row.month) period(row.month).meetings += row.count;
     }
     for (const row of this.q<{ month: string; count: number }>("SELECT strftime('%Y-%m',created_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM messages WHERE direction='in' AND channel='form' GROUP BY month")) {
@@ -1232,6 +1234,7 @@ export class AdminStore extends DurableObject<Env> {
           company: r.company || r.business || r.organization,
           website: r.website || r.url || r.site,
           phone: r.phone,
+          notes: r.notes,
           source: b.source || "import",
         }),
       );

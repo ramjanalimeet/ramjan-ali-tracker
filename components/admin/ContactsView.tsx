@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ConfirmDelete } from "./ConfirmDelete";
 import type { AppCtx } from "./AdminApp";
 import type { Contact } from "./types";
 import { api, Empty, Field, Icon, initials, Modal, Status, timeAgo } from "./ui";
 
 const STATUSES = ["new", "contacted", "replied", "booked", "client", "unsubscribed", "bounced"];
-const SOURCE_LABEL: Record<string, string> = { website: "Website form", booking: "Booking", finder: "Found on website", import: "Import", manual: "Manual", "resend-inbound": "Email reply", "email-routing": "Email reply" };
+const SOURCE_LABEL: Record<string, string> = { website: "Website form", form: "Website form", booking: "Booking", finder: "Found on website", import: "Import", manual: "Manual", "resend-inbound": "Email reply", "email-routing": "Email reply" };
 
 export function ContactsView({ ctx }: { ctx: AppCtx }) {
   const [list, setList] = useState<Contact[] | null>(null);
@@ -14,11 +15,16 @@ export function ContactsView({ ctx }: { ctx: AppCtx }) {
   const [status, setStatus] = useState("");
   const [modal, setModal] = useState<"import" | "find" | "add" | null>(null);
   const [edit, setEdit] = useState<Contact | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const request = useRef(0);
 
-  const load = () =>
-    api<Contact[]>(`contacts?q=${encodeURIComponent(q)}${status ? `&status=${status}` : ""}`)
-      .then(setList)
-      .catch((e) => ctx.toast(e.message, "error"));
+  const load = () => {
+    // Only the newest search may fill the table, even if an older one answers later.
+    const ticket = ++request.current;
+    return api<Contact[]>(`contacts?q=${encodeURIComponent(q)}${status ? `&status=${status}` : ""}`)
+      .then((rows) => { if (ticket === request.current) { setList(rows); setLoadError(""); } })
+      .catch((e: Error) => { if (ticket === request.current) setLoadError(e.message); });
+  };
   useEffect(() => {
     const t = setTimeout(load, 200);
     return () => clearTimeout(t);
@@ -29,36 +35,30 @@ export function ContactsView({ ctx }: { ctx: AppCtx }) {
 
   return (
     <div className="adm-contacts">
-      <header className="adm-contacts-head">
-        <div>
-          <span className="adm-section-kicker">CRM workspace</span>
-          <h1>Contacts</h1>
-          <p>Manage every lead, client and conversation in one organized place.</p>
-        </div>
+      <header className="adm-head">
+        <div><h1>Contacts</h1><p className="adm-hint">Every lead, client and conversation in one place</p></div>
         <div className="adm-head-actions">
-          <div className="adm-contact-search compact">
-            <Icon name="search" size={16} />
-            <input aria-label="Search contacts" placeholder="Search contacts…" value={q} onChange={(e) => setQ(e.target.value)} />
-            {q && <button type="button" className="adm-icon-btn" onClick={() => setQ("")} aria-label="Clear search"><Icon name="x" size={13} /></button>}
-          </div>
-          <button className="adm-btn" onClick={() => setModal("import")}>
-            Import CSV
-          </button>
-          <button className="adm-btn" onClick={() => setModal("add")}>
-            <Icon name="plus" size={16} /> Add
-          </button>
-          <button className="adm-btn primary" onClick={() => setModal("find")}>
-            <Icon name="search" size={15} /> Find emails
-          </button>
+          <button className="adm-btn" onClick={() => setModal("import")}>Import CSV</button>
+          <button className="adm-btn" onClick={() => setModal("find")}><Icon name="search" size={15} /> Find emails</button>
+          <button className="adm-btn primary" onClick={() => setModal("add")}><Icon name="plus" size={16} /> Add contact</button>
         </div>
       </header>
 
-      <div className="adm-contact-statuses">
-        {[{ value: "", label: "All" }, { value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "replied", label: "Replied" }, { value: "booked", label: "Booked" }, { value: "client", label: "Clients" }].map((item) => <button key={item.value} className={status === item.value ? "on" : ""} onClick={() => setStatus(item.value)}>{item.label}</button>)}
-        {(status || q) && <button className="clear" onClick={() => { setStatus(""); setQ(""); }}>Clear filters</button>}
+      <div className="adm-contact-toolbar">
+        <div className="adm-chips" role="group" aria-label="Filter by status">
+          {[{ value: "", label: "All" }, { value: "new", label: "New" }, { value: "contacted", label: "Contacted" }, { value: "replied", label: "Replied" }, { value: "booked", label: "Booked" }, { value: "client", label: "Clients" }].map((item) =>
+            <button key={item.value} type="button" className={`adm-chip${status === item.value ? " on" : ""}`} aria-pressed={status === item.value} onClick={() => setStatus(item.value)}>{item.label}</button>)}
+          {(status || q) && <button type="button" className="adm-link" onClick={() => { setStatus(""); setQ(""); }}>Clear filters</button>}
+        </div>
+        <label className="adm-project-search">
+          <Icon name="search" size={16} />
+          <input type="search" aria-label="Search contacts" placeholder="Search name, email or company" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
       </div>
 
-      {!list ? (
+      {loadError && !list ? (
+        <div className="adm-load-error" role="alert"><p>{loadError}</p><button className="adm-btn sm" onClick={() => void load()}>Try again</button></div>
+      ) : !list ? (
         <div className="adm-skel tall" />
       ) : shown.length === 0 ? (
         <Empty icon="users" title={q || status ? "No matching contacts" : "No contacts yet"}>
@@ -79,7 +79,8 @@ export function ContactsView({ ctx }: { ctx: AppCtx }) {
             </thead>
             <tbody>
               {shown.map((c) => (
-                <tr key={c.id} onClick={() => setEdit(c)}>
+                <tr key={c.id} onClick={() => setEdit(c)} tabIndex={0} aria-label={`Open ${c.name || c.email}`}
+                  onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setEdit(c); } }}>
                   <td>
                     <div className="adm-person">
                       <span className="adm-avatar">{initials(c.name || c.email)}</span>
@@ -194,16 +195,22 @@ function FindModal({ ctx, onClose, onDone }: { ctx: AppCtx; onClose: () => void;
           {found ? (
             <button
               className="adm-btn primary"
-              disabled={!picked.length}
+              disabled={!picked.length || busy}
               onClick={async () => {
-                const rows = all.filter((r) => picked.includes(r.email)).map((r) => ({ email: r.email, company: r.company, website: r.website }));
-                const res = await api<{ added: number }>("contacts/import", { body: { rows, source: "finder" } });
-                ctx.toast(`${res.added} contact${res.added === 1 ? "" : "s"} added`);
-                onDone();
-                onClose();
+                setBusy(true);
+                try {
+                  const rows = all.filter((r) => picked.includes(r.email)).map((r) => ({ email: r.email, company: r.company, website: r.website }));
+                  const res = await api<{ added: number }>("contacts/import", { body: { rows, source: "finder" } });
+                  ctx.toast(`${res.added} contact${res.added === 1 ? "" : "s"} added`);
+                  onDone();
+                  onClose();
+                } catch (e) {
+                  ctx.toast((e as Error).message, "error");
+                  setBusy(false);
+                }
               }}
             >
-              Add {picked.length} to contacts
+              {busy ? "Adding…" : `Add ${picked.length} to contacts`}
             </button>
           ) : (
             <button
@@ -268,6 +275,15 @@ function EditModal({ ctx, contact, onClose, onDone }: { ctx: AppCtx; contact?: C
     notes: contact?.notes ?? "",
   });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim());
+  if (deleting && contact) return <ConfirmDelete title="Delete this contact?" close={() => setDeleting(false)} onConfirm={async () => {
+    await api(`contacts/${contact.id}`, { method: "DELETE" });
+    ctx.toast("Contact deleted");
+    onDone();
+    onClose();
+  }}>This removes <b>{contact.name || contact.email}</b> from your contacts.</ConfirmDelete>;
   return (
     <Modal
       title={contact ? contact.name || contact.email : "Add contact"}
@@ -277,12 +293,7 @@ function EditModal({ ctx, contact, onClose, onDone }: { ctx: AppCtx; contact?: C
           {contact && (
             <button
               className="adm-btn danger"
-              onClick={async () => {
-                if (!confirm("Delete this contact?")) return;
-                await api(`contacts/${contact.id}`, { method: "DELETE" });
-                onDone();
-                onClose();
-              }}
+              onClick={() => setDeleting(true)}
             >
               Delete
             </button>
@@ -290,26 +301,32 @@ function EditModal({ ctx, contact, onClose, onDone }: { ctx: AppCtx; contact?: C
           <span className="adm-grow" />
           <button
             className="adm-btn primary"
+            disabled={saving || (!contact && !emailOk)}
             onClick={async () => {
+              setSaving(true);
               try {
                 if (contact) await api(`contacts/${contact.id}`, { body: f });
-                else await api("contacts/import", { body: { rows: [f], source: "manual" } });
-                ctx.toast("Saved");
+                else {
+                  const r = await api<{ added: number; updated: number }>("contacts/import", { body: { rows: [{ ...f, email: f.email.trim() }], source: "manual" } });
+                  if (!r.added && !r.updated) throw new Error("Enter a valid email address");
+                }
+                ctx.toast(contact ? "Saved" : "Contact added");
                 onDone();
                 onClose();
               } catch (e) {
                 ctx.toast((e as Error).message, "error");
+                setSaving(false);
               }
             }}
           >
-            Save
+            {saving ? "Saving…" : "Save"}
           </button>
         </>
       }
     >
       <div className="adm-stack">
         <Field label="Email">
-          <input type="email" value={f.email} onChange={set("email")} disabled={!!contact} />
+          <input type="email" required value={f.email} onChange={set("email")} disabled={!!contact} placeholder="name@company.com" autoFocus={!contact} />
         </Field>
         <div className="adm-grid2">
           <Field label="Name">
