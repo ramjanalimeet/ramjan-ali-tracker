@@ -3929,3 +3929,15 @@ html:has(.adm-modal[open]) {
 @media (max-width: 760px) {
   .adm-doc-crumbs { flex-basis: 100%; }
 }
+
+/* Compact stat cards (Projects, Earnings) */
+.adm .adm-compact-stats { gap: 8px; }
+.adm .adm-compact-stats .adm-project-stat {
+  grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 1px; align-items: center; align-content: center;
+  padding: 10px 12px; border-radius: 10px; transition: border-color .15s, box-shadow .15s;
+}
+.adm .adm-compact-stats .adm-project-stat:hover { border-color: var(--a-line-2); box-shadow: 0 6px 16px -12px rgba(0,0,0,.25); }
+.adm .adm-compact-stats .adm-project-stat-icon { grid-row: span 3; align-self: center; width: 32px; height: 32px; margin: 0; }
+.adm .adm-compact-stats .adm-project-stat > span:not(.adm-project-stat-icon) { font-size: 11.5px; }
+.adm .adm-compact-stats .adm-project-stat strong { font-size: 17px; line-height: 1.25; }
+.adm .adm-compact-stats .adm-project-stat small { color: var(--a-mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

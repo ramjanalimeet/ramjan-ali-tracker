@@ -83,7 +83,7 @@ export function ProjectsView({ initial }: { initial?: Promise<Project[]> }) {
           setRefresh((current) => current + 1);
         }}>Try again</button>
       </section> : <>
-        <div className="adm-project-summary" aria-label="Project summary">
+        <div className="adm-project-summary adm-compact-stats" aria-label="Project summary">
           {stats.map(({ label, value, icon, tone, hint }) => (
             <div className="adm-project-stat" key={label}>
               <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
