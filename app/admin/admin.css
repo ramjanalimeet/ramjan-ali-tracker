@@ -3693,7 +3693,19 @@ html:has(.adm-modal[open]) {
 
 /* Loans page */
 .adm-loans-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.adm-loans-summary .adm-project-stat small { color: var(--a-mute); font-size: 11.5px; }
+.adm-loans-summary { gap: 8px; margin-bottom: 6px; }
+.adm-loans-summary .adm-project-stat {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.adm-loans-summary .adm-project-stat-icon { grid-row: span 3; align-self: center; width: 32px; height: 32px; margin: 0; }
+.adm-loans-summary .adm-project-stat > span:not(.adm-project-stat-icon) { font-size: 11.5px; }
+.adm-loans-summary .adm-project-stat strong { font-size: 17px; line-height: 1.25; }
+.adm-loans-summary .adm-project-stat small { color: var(--a-mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .adm-project-stat-icon.tone-blue { background: #e6eefb; color: #244a80; }
 .adm-project-stat-icon.tone-red { background: #fde8e8; color: #a5272c; }
 .adm-loan-panel { min-width: 0; gap: 10px; }
