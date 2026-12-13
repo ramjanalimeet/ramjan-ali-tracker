@@ -4,34 +4,62 @@ import { useEffect, useState, type FormEvent } from "react";
 import { dhakaDay } from "@/lib/projects";
 import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, contentStage, type WorkspacePage, type WorkspaceRecord } from "@/lib/workspace-records";
 import { api, Empty, Field, Icon, Modal } from "./ui";
+import { ConfirmDelete } from "./ConfirmDelete";
+import { RowMenu } from "./LoansView";
 
 const INFO = {
-  "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New content", icon: "book" },
-  sponsorship: { title: "Sponsorship", name: "Sponsor or brand", date: "Deal date", create: "Add sponsorship", icon: "form" },
+  "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New video", icon: "video" },
+  sponsorship: { title: "Sponsorship", name: "Sponsor or brand", date: "Deal date", create: "New deal", icon: "sparkle" },
   "money-paid": { title: "Money I lent", name: "Borrower", date: "Date lent", create: "Add money lent", icon: "form" },
   "money-owed": { title: "My loans", name: "Lender", date: "Due date", create: "Add my loan", icon: "clock" },
 } as const;
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const usdExact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const taka = new Intl.NumberFormat("en-BD", { maximumFractionDigits: 2 });
-const shortDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
+
+const STAGE_TONE: Record<string, string> = {
+  Ideas: "idea", Working: "working", Published: "done",
+  "In discussion": "idea", Confirmed: "working", Delivered: "blue", Closed: "done",
+};
+const FORMAT_ICON: Record<string, string> = { Video: "video", Short: "play", Live: "sparkle" };
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
+function whenLabel(date: string, today: string) {
+  if (!date) return "";
+  const days = daysBetween(today, date);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Yesterday";
+  if (days > 1 && days <= 14) return `In ${days} days`;
+  if (days < -1 && days >= -14) return `${-days} days ago`;
+  return "";
+}
+
+function saveRecord(page: WorkspacePage, record: WorkspaceRecord, patch: Partial<WorkspaceRecord>) {
+  const next = { ...record, ...patch };
+  return api<WorkspaceRecord>(`workspace/${page}/${record.id}`, {
+    body: { title: next.title, notes: next.notes, date: next.date, status: next.status, format: next.format || "Video",
+      link: next.link, amount: next.amount, received: next.received, revision: record.revision },
+  });
+}
 
 export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   const info = INFO[page];
   const isContent = page === "youtube-content";
   const isSponsor = page === "sponsorship";
-  const hasStatus = isContent || isSponsor;
+  const stages: readonly string[] = isContent ? CONTENT_STAGES : SPONSOR_STAGES;
   const [records, setRecords] = useState<WorkspaceRecord[] | null>(null);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [refresh, setRefresh] = useState(0);
   const [editor, setEditor] = useState<WorkspaceRecord | "new" | null>(null);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState(isContent ? "Ideas" : "");
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
-  const money = (amount: number) => isSponsor ? usd.format(amount / 100) : `৳${taka.format(amount / 100)}`;
+  const money = (amount: number) => isSponsor ? (amount % 100 ? usdExact : usd).format(amount / 100) : `৳${taka.format(amount / 100)}`;
 
   useEffect(() => {
     setStatus(page === "youtube-content" ? "Ideas" : "");
@@ -39,163 +67,150 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
     setRecords(null);
     let active = true;
     api<WorkspaceRecord[]>(`workspace/${page}`).then((rows) => {
-      if (active) { setRecords(rows); setError(""); }
+      if (active) { setRecords(rows.map((row) => isContent ? { ...row, status: contentStage(row.status) } : row)); setError(""); }
     }).catch((e: Error) => { if (active) setError(e.message); });
     return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, refresh]);
 
-  const term = query.trim().toLowerCase();
-  const visible = records?.filter((row) => (isContent ? contentStage(row.status) === status : !status || row.status === status)
-    && (!term || [row.title, row.notes, row.status, row.format].some((value) => String(value ?? "").toLowerCase().includes(term))));
   const today = dhakaDay();
-  const previous = new Date(today.slice(0, 7) + "-01T00:00:00Z");
-  previous.setUTCMonth(previous.getUTCMonth() - 1);
-  const totals = records?.reduce((sums, row) => {
-    if (row.date.slice(0, 7) === today.slice(0, 7)) sums.current++;
-    if (row.date.slice(0, 7) === previous.toISOString().slice(0, 7)) sums.previous++;
-    sums.paid += row.received;
-    if (row.status !== "Repaid") sums.amount += row.amount;
-    return sums;
-  }, { current: 0, previous: 0, paid: 0, amount: 0 });
-  const cards = [
-    { label: `${monthName.format(new Date(today))} sponsorships`, value: totals?.current, icon: "calendar" },
-    { label: `${monthName.format(previous)} sponsorships`, value: totals?.previous, icon: "clock" },
-    { label: "Total sponsorships", value: records?.length, icon: "form" },
-    { label: "Earnings received", value: totals && money(totals.paid), icon: "sparkle" },
+  const thisMonth = today.slice(0, 7);
+  const term = query.trim().toLowerCase();
+  const count = (stage: string) => records?.filter((row) => row.status === stage).length ?? 0;
+  const visible = records?.filter((row) => (!status || row.status === status)
+    && (!term || [row.title, row.notes, row.status, row.format].some((value) => String(value ?? "").toLowerCase().includes(term))))
+    .sort((a, b) => {
+      // Work in progress: soonest publish date first (undated last). Everything else: newest first.
+      if (isContent && a.status === "Working" && b.status === "Working") return (a.date || "9999").localeCompare(b.date || "9999");
+      return (b.date || "").localeCompare(a.date || "");
+    });
+
+  const sums = records?.reduce((t, row) => {
+    if (row.date.slice(0, 7) === thisMonth) t.month++;
+    if (row.status === "Published" && row.date.slice(0, 7) === thisMonth) t.publishedMonth++;
+    t.received += row.received;
+    if (row.status !== "Closed") t.pipeline += row.amount;
+    if (row.status === "Confirmed" || row.status === "Delivered") t.due += Math.max(0, row.amount - row.received);
+    return t;
+  }, { month: 0, publishedMonth: 0, received: 0, pipeline: 0, due: 0 });
+  const month = monthName.format(new Date(today));
+  const cards = isContent ? [
+    { label: "Ideas", value: count("Ideas"), detail: "Waiting to be made", icon: "sparkle", tone: "amber" },
+    { label: "In production", value: count("Working"), detail: "Scripting, filming, editing", icon: "clock", tone: "blue" },
+    { label: "Published", value: count("Published"), detail: "All time", icon: "video", tone: "green" },
+    { label: `Published in ${month}`, value: sums?.publishedMonth, detail: "This month", icon: "calendar", tone: "neutral" },
+  ] : [
+    { label: `${month} deals`, value: sums?.month, detail: "Deals dated this month", icon: "calendar", tone: "neutral" },
+    { label: "Open pipeline", value: sums && money(sums.pipeline), detail: "Deals not closed yet", icon: "sparkle", tone: "blue" },
+    { label: "Waiting for payment", value: sums && money(sums.due), detail: "Confirmed or delivered", icon: "clock", tone: "amber" },
+    { label: "Received", value: sums && money(sums.received), detail: "All time", icon: "check", tone: "green" },
   ];
 
-  async function remove() {
-    if (!deleting || deleteBusy) return;
-    setDeleteBusy(true);
-    setDeleteError("");
-    try {
-      await api(`workspace/${page}/${deleting.id}`, { method: "DELETE", body: { revision: deleting.revision } });
-      setRecords((current) => current?.filter((item) => item.id !== deleting.id) ?? null);
-      setDeleting(null);
-    } catch (error) {
-      setDeleteError((error as Error).message);
-    } finally { setDeleteBusy(false); }
+  function put(record: WorkspaceRecord) {
+    setRecords((current) => current?.some((item) => item.id === record.id)
+      ? current.map((item) => item.id === record.id ? record : item) : [record, ...(current ?? [])]);
+  }
+
+  async function quick(record: WorkspaceRecord, patch: Partial<WorkspaceRecord>) {
+    setActionError("");
+    try { put(await saveRecord(page, record, patch)); }
+    catch (e) { setActionError((e as Error).message); setRefresh((n) => n + 1); }
   }
 
   function saved(record: WorkspaceRecord) {
-    setRecords((current) => {
-      const others = (current ?? []).filter((item) => item.id !== record.id);
-      return [record, ...others];
-    });
-    if (isContent) setStatus(contentStage(record.status));
-    else if (status && status !== record.status) setStatus("");
+    put(record);
+    if (status && status !== record.status) setStatus(record.status);
     setQuery("");
     setEditor(null);
   }
 
+  const nextStage = (stage: string) => stages[stages.indexOf(stage) + 1];
+
   return (
-    <div className="adm-stack adm-project-page">
+    <div className="adm-stack adm-project-page adm-yt">
       <header className="adm-head">
-        <div>{hasStatus ? <h1>{info.title}</h1> : <h2>{info.title}</h2>}
-          {!hasStatus && totals && <p>{page === "money-paid" ? "Total lent" : "Outstanding"} · {money(totals.amount)}</p>}
-        </div>
-        <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}>{info.create}</button>
+        <div><h1>{info.title}</h1><p className="adm-hint">{isContent ? "Plan, make and publish your YouTube videos" : "Brand deals, deliverables and payments"}</p></div>
+        <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}><Icon name="plus" size={15} /> {info.create}</button>
       </header>
-      {isSponsor && <div className="adm-project-summary adm-earnings-summary" aria-label="Sponsorship summary">
-        {cards.map(({ label, value, icon }) => <div className="adm-project-stat" key={label}>
-          <span className="adm-project-stat-icon tone-green"><Icon name={icon} size={16} /></span>
-          <span>{label}</span><strong>{value ?? "—"}</strong>
+
+      <div className="adm-project-summary adm-compact-stats adm-yt-stats" aria-label={`${info.title} summary`}>
+        {cards.map(({ label, value, detail, icon, tone }) => <div className="adm-project-stat" key={label}>
+          <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span>
+          <span>{label}</span><strong>{value ?? "—"}</strong><small>{detail}</small>
         </div>)}
-      </div>}
-      {isContent && <div className="adm-content-filter-row">
-        <div className="adm-chips" role="group" aria-label="Filter content">
-          {(["Ideas", "Working", "Published"] as const).map((stage) => <button type="button" key={stage}
-            className={`adm-chip${status === stage ? " on" : ""}`} aria-pressed={status === stage}
-            onClick={() => setStatus(stage)}>{stage}</button>)}
-        </div>
-        <label className="adm-project-search"><Icon name="search" size={16} />
-          <input type="search" aria-label="Search content" placeholder="Search content" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
-        {visible && <span className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} contents</span>}
-      </div>}
-      {isSponsor && <div className="adm-content-filter-row adm-sponsor-filter-row">
-        <div className="adm-chips" role="group" aria-label="Filter sponsorships by stage">
-          {SPONSOR_STAGES.map((stage) => <button type="button" key={stage}
-            className={`adm-chip${status === stage ? " on" : ""}`} aria-pressed={status === stage}
-            onClick={() => setStatus(stage)}>{stage} <span className="adm-sponsor-stage-count">{records?.filter((row) => row.status === stage).length ?? 0}</span></button>)}
+      </div>
+
+      <div className="adm-yt-toolbar">
+        <div className="adm-chips" role="group" aria-label={`Filter ${info.title.toLowerCase()} by stage`}>
+          {stages.map((stage) => <button type="button" key={stage} className={`adm-chip${status === stage ? " on" : ""}`}
+            aria-pressed={status === stage} onClick={() => setStatus(stage)}>
+            <i className={`adm-yt-dot tone-${STAGE_TONE[stage]}`} />{stage} <span className="adm-sponsor-stage-count">{count(stage)}</span></button>)}
           <button type="button" className={`adm-chip${status === "" ? " on" : ""}`} aria-pressed={status === ""}
             onClick={() => setStatus("")}>All <span className="adm-sponsor-stage-count">{records?.length ?? 0}</span></button>
         </div>
         <label className="adm-project-search"><Icon name="search" size={16} />
-          <input type="search" aria-label="Search sponsorships" placeholder="Search sponsorships" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label={`Search ${info.title.toLowerCase()}`} placeholder={isContent ? "Search videos" : "Search brands"} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        {visible && <span className="adm-content-count" role="status">{visible.length} of {records?.length ?? 0} sponsorships</span>}
-      </div>}
-      <section className="adm-card flush" aria-label={info.title + " records"}>
-        {!hasStatus && <div className="adm-project-tools">
-          <div className="adm-workspace-filters">
-            {visible && <span className="adm-hint" role="status">{visible.length} {visible.length === 1 ? "entry" : "entries"}</span>}
-          </div>
-          <label className="adm-project-search">
-            <Icon name="search" size={16} />
-            <input type="search" aria-label={`Search ${info.title.toLowerCase()}`} placeholder="Search records"
-              value={query} onChange={(e) => setQuery(e.target.value)} />
-          </label>
-        </div>}
+      </div>
+
+      {actionError && <p className="adm-error" role="alert">{actionError}</p>}
+
+      <section className="adm-card flush" aria-label={`${info.title} list`}>
         {error ? <div className="adm-project-empty">
           <p className="adm-error" role="alert">{error}</p>
           <button type="button" className="adm-btn sm" onClick={() => { setError(""); setRefresh((n) => n + 1); }}>Retry</button>
-        </div> : visible ? (
-          visible.length ? <div className="adm-project-table adm-workspace-table" tabIndex={0} role="region" aria-label="Scrollable records">
-            <table>
-              <thead><tr>
-                <th scope="col">{info.name}</th>
-                {hasStatus && <th scope="col">Stage</th>}
-                {isContent && <th scope="col">Format</th>}
-                <th scope="col">{info.date}</th>
-                {!isContent && <th scope="col">{isSponsor ? "Deal value" : "Amount"}</th>}
-                {isSponsor && <th scope="col">Received</th>}
-                {page === "money-owed" && <th scope="col">Status</th>}
-                {!isSponsor && <th scope="col">Notes</th>}
-                {hasStatus && <th scope="col">Actions</th>}
-              </tr></thead>
-              <tbody>{visible.map((record) => <tr key={record.id}>
-                <th scope="row"><button type="button" onClick={() => setEditor(record)}>
-                  <Icon name={info.icon} size={16} /><span>{record.title}</span>
-                </button></th>
-                {hasStatus && <td>{isContent
-                  ? <button type="button" className="adm-project-status adm-content-stage" onClick={() => setEditor(record)}
-                    aria-label={`Change stage for ${record.title}`}>{contentStage(record.status)}</button>
-                  : <button type="button" className="adm-project-status adm-content-stage" onClick={() => setEditor(record)}
-                    aria-label={`Change stage for ${record.title}`}>{record.status}</button>}</td>}
-                {isContent && <td>{record.format}</td>}
-                <td>{record.date ? shortDate.format(new Date(record.date)) : "—"}</td>
-                {!isContent && <td>{money(record.amount)}</td>}
-                {isSponsor && <td>{money(record.received)}</td>}
-                {page === "money-owed" && <td>{record.status || "Outstanding"}</td>}
-                {!isSponsor && <td className="adm-workspace-note">{record.notes || "—"}</td>}
-                {hasStatus && <td className="adm-content-row-actions">
-                  <button type="button" className="adm-btn sm" onClick={() => setEditor(record)}>Edit</button>
-                  <button type="button" className="adm-btn sm danger" onClick={() => { setDeleteError(""); setDeleting(record); }}>Delete</button>
-                </td>}
-              </tr>)}</tbody>
-            </table>
-          </div> : <Empty icon={info.icon} title={records?.length ? "No matching records" : "No records yet"} />
-        ) : <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading records" /></div>}
+        </div> : !visible ? <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading" /></div>
+          : !visible.length ? <Empty icon={info.icon} title={records?.length ? (term ? "Nothing matches your search" : `Nothing in ${status || "this view"}`) : isContent ? "No videos yet" : "No sponsorships yet"}>
+            {!records?.length && (isContent ? "Add your first video idea to start planning." : "Add a brand deal to track its stage and payments.")}
+          </Empty>
+          : <ul className="adm-yt-list">
+            {visible.map((record) => {
+              const when = whenLabel(record.date, today);
+              const late = isContent && record.status === "Working" && record.date && record.date < today;
+              const paid = record.amount ? Math.min(1, record.received / record.amount) : 0;
+              const next = nextStage(record.status);
+              return <li key={record.id}>
+                <span className={`adm-yt-icon tone-${STAGE_TONE[record.status] ?? "idea"}`}><Icon name={isContent ? FORMAT_ICON[record.format] ?? "video" : "sparkle"} size={17} /></span>
+                <button type="button" className="adm-yt-main" onClick={() => setEditor(record)} aria-label={`Edit ${record.title}`}>
+                  <b>{record.title}</b>
+                  <span className="adm-yt-meta">
+                    {isContent && <span>{record.format || "Video"}</span>}
+                    {record.date && <span className={late ? "late" : ""}>{isContent ? (record.status === "Published" ? "Published " : "Publish ") : ""}{shortDate.format(new Date(record.date))}{when && ` · ${late ? "overdue" : when}`}</span>}
+                    {record.notes && <span className="adm-yt-note">{record.notes}</span>}
+                  </span>
+                </button>
+                {isSponsor && <div className="adm-yt-money">
+                  <b>{money(record.amount)}</b>
+                  <span>{record.received >= record.amount && record.amount ? "Fully paid" : `${money(record.received)} received`}</span>
+                  <i className="adm-yt-paid" aria-hidden><i style={{ width: `${paid * 100}%` }} /></i>
+                </div>}
+                <span className={`adm-yt-stage tone-${STAGE_TONE[record.status] ?? "idea"}`}>{record.status}</span>
+                <RowMenu label={`Actions for ${record.title}`} items={[
+                  ...(next ? [{ label: `Move to ${next}`, icon: "right", run: () => void quick(record, { status: next, ...(isContent && next === "Published" && !record.date ? { date: today } : {}) }) }] : []),
+                  ...(isSponsor && record.received < record.amount ? [{ label: "Mark fully paid", icon: "check", run: () => void quick(record, { received: record.amount }) }] : []),
+                  ...(isContent && record.link ? [{ label: "Open on YouTube", icon: "link", run: () => window.open(record.link, "_blank", "noopener") }] : []),
+                  { label: "Edit", icon: "form", run: () => setEditor(record) },
+                  { label: "Delete", icon: "trash", danger: true, run: () => setDeleting(record) },
+                ]} />
+              </li>;
+            })}
+          </ul>}
       </section>
-      {deleting && <Modal title={`Delete ${isSponsor ? "sponsorship" : "content"}?`} onClose={() => setDeleting(null)}>
-        <div className="adm-stack">
-          <p>Delete “{deleting.title}”?</p>
-          {deleteError && <p className="adm-error" role="alert">{deleteError}</p>}
-          <div className="adm-task-nav">
-            <button type="button" className="adm-btn" onClick={() => setDeleting(null)}>Cancel</button>
-            <button type="button" className="adm-btn danger" disabled={deleteBusy} onClick={() => void remove()}>{deleteBusy ? "Deleting…" : "Delete"}</button>
-          </div>
-        </div>
-      </Modal>}
-      {editor && <RecordEditor page={page} record={editor === "new" ? undefined : editor} save={saved} close={() => setEditor(null)} />}
+
+      {deleting && <ConfirmDelete title={`Delete ${isSponsor ? "sponsorship" : "video"}?`} close={() => setDeleting(null)} onConfirm={async () => {
+        await api(`workspace/${page}/${deleting.id}`, { method: "DELETE", body: { revision: deleting.revision } });
+        setRecords((current) => current?.filter((item) => item.id !== deleting.id) ?? null);
+        setDeleting(null);
+      }}>This removes <b>{deleting.title}</b>.</ConfirmDelete>}
+      {editor && <RecordEditor page={page} record={editor === "new" ? undefined : editor} defaultStage={status || undefined} save={saved} close={() => setEditor(null)} />}
     </div>
   );
 }
 
-function RecordEditor({ page, record, save, close }: {
+function RecordEditor({ page, record, defaultStage, save, close }: {
   page: WorkspacePage;
   record?: WorkspaceRecord;
+  defaultStage?: string;
   save: (record: WorkspaceRecord) => void;
   close: () => void;
 }) {
@@ -230,37 +245,43 @@ function RecordEditor({ page, record, save, close }: {
   }
 
   return (
-    <Modal title={record ? `Edit ${info.title.toLowerCase()} entry` : info.create} onClose={close}>
+    <Modal title={record ? (isContent ? "Edit video" : isSponsor ? "Edit deal" : "Edit entry") : info.create} onClose={close}>
       <form className="adm-stack" onSubmit={submit}>
-        <Field label={info.name}><input name="title" maxLength={160} defaultValue={record?.title} required /></Field>
-        {isContent && <Field label="Format">
-          <select name="format" aria-label="Format" defaultValue={record?.format}>
-            {CONTENT_FORMATS.map((format) => <option key={format}>{format}</option>)}
-          </select>
-        </Field>}
-        {(isContent || isSponsor) && <Field label="Stage">
-          <select name="status" aria-label="Stage" defaultValue={isContent ? contentStage(record?.status ?? "Ideas") : record?.status}>
-            {(isContent ? CONTENT_STAGES : SPONSOR_STAGES).map((stage) => <option key={stage}>{stage}</option>)}
-          </select>
-        </Field>}
-        {!isContent && <Field label={isSponsor ? "Deal value (USD)" : "Amount (BDT)"}>
-          <input name="amount" type="number" min={isSponsor ? 0 : ".01"} max={1000000000} step=".01" defaultValue={record ? record.amount / 100 : undefined} required />
-        </Field>}
-        {isSponsor && <Field label="Received (USD)"><input name="received" type="number" min={0} max={1000000000}
-          step=".01" defaultValue={(record?.received ?? 0) / 100} /></Field>}
+        <Field label={info.name}><input name="title" maxLength={160} defaultValue={record?.title} required autoFocus={!record}
+          placeholder={isContent ? "e.g. How I grew to 100k subscribers" : "e.g. Notion"} /></Field>
+        <div className="adm-grid2">
+          {isContent && <Field label="Format">
+            <select name="format" aria-label="Format" defaultValue={record?.format}>
+              {CONTENT_FORMATS.map((format) => <option key={format}>{format}</option>)}
+            </select>
+          </Field>}
+          {(isContent || isSponsor) && <Field label="Stage">
+            <select name="status" aria-label="Stage" defaultValue={isContent ? contentStage(record?.status ?? defaultStage ?? "Ideas") : record?.status ?? defaultStage}>
+              {(isContent ? CONTENT_STAGES : SPONSOR_STAGES).map((stage) => <option key={stage}>{stage}</option>)}
+            </select>
+          </Field>}
+          <Field label={info.date}>
+            <input name="date" type="date" required={isSponsor || page === "money-paid"}
+              max={page === "money-paid" ? today : undefined}
+              defaultValue={record?.date ?? (isSponsor || page === "money-paid" ? today : "")} />
+          </Field>
+          {!isContent && <Field label={isSponsor ? "Deal value (USD)" : "Amount (BDT)"}>
+            <input name="amount" type="number" min={isSponsor ? 0 : ".01"} max={1000000000} step=".01" defaultValue={record ? record.amount / 100 : undefined} required />
+          </Field>}
+          {isSponsor && <Field label="Received (USD)"><input name="received" type="number" min={0} max={1000000000}
+            step=".01" defaultValue={(record?.received ?? 0) / 100} /></Field>}
+        </div>
         {record && page === "money-owed" && <label className="adm-workspace-check">
           <input type="checkbox" checked={markPaid} onChange={(e) => setMarkPaid(e.target.checked)} /> Loan repaid
         </label>}
-        <Field label={info.date}>
-          <input name="date" type="date" required={isSponsor || page === "money-paid"}
-            max={page === "money-paid" ? today : undefined}
-            defaultValue={record?.date ?? (isSponsor || page === "money-paid" ? today : "")} />
-        </Field>
-        {isContent && <Field label="YouTube link"><input name="link" type="url" maxLength={500} defaultValue={record?.link} /></Field>}
+        {isContent && <Field label="YouTube link"><input name="link" type="url" maxLength={500} defaultValue={record?.link} placeholder="https://youtube.com/watch?v=…" /></Field>}
         <Field label="Notes"><textarea name="notes" aria-label="Notes" rows={4} maxLength={12000}
           placeholder={isContent ? "Hook, outline or production notes" : isSponsor ? "Deliverables or payment terms" : "Reason or reference"} defaultValue={record?.notes} /></Field>
         {error && <p className="adm-error" role="alert">{error}</p>}
-        <button type="submit" className="adm-btn primary self-start" disabled={busy}>{busy ? "Saving…" : "Save entry"}</button>
+        <div className="adm-task-nav">
+          <button type="button" className="adm-btn" onClick={close}>Cancel</button>
+          <button type="submit" className="adm-btn primary" disabled={busy}>{busy ? "Saving…" : record ? "Save" : isContent ? "Add video" : isSponsor ? "Add deal" : "Save"}</button>
+        </div>
       </form>
     </Modal>
   );
