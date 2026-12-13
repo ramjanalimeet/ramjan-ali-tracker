@@ -4189,3 +4189,38 @@ html:has(.adm-modal[open]) {
 }
 @keyframes adm-fade { from { opacity: 0; } }
 @keyframes adm-rise { from { transform: translateY(24px); opacity: .6; } }
+
+/* ---------- Goals: monthly (left) and yearly (right) side by side ---------- */
+.adm .adm-goals { max-width: 1240px; }
+.adm-goals-head-actions { display: flex; align-items: center; gap: 14px; }
+.adm-goals-head-actions .adm-goals-saving { margin: 0; }
+.adm .adm-goals > .adm-goals-seg { display: none; }
+.adm-goals-cols { display: grid; gap: 16px; align-items: start; }
+@media (min-width: 1180px) { .adm-goals-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.adm .adm-goals-col { display: grid; gap: 12px; padding: 16px 0 6px; overflow: hidden; }
+.adm-goals-col > :not(.adm-goals-list) { margin-inline: 16px; }
+.adm-goals-col-head { display: flex; align-items: center; gap: 10px; }
+.adm-goals-col-title { flex: 1 1 auto; min-width: 0; display: grid; gap: 1px; }
+.adm .adm-goals-col-title h2 { margin: 0; font-size: 16px; }
+.adm-goals-col-title small { color: var(--a-mute); font-size: 12.5px; }
+.adm .adm-goals-col-head .adm-link { padding: 0; font-size: 12.5px; white-space: nowrap; }
+.adm .adm-goals-col .adm-goals-nav > b { min-width: 84px; font-size: 13.5px; }
+.adm .adm-goals-col-bar { height: 5px; }
+.adm .adm-goals-col .adm-goals-add input:not([type="checkbox"]), .adm .adm-goals-col .adm-goals-add .adm-btn { height: 38px; font-size: 14px; }
+.adm .adm-goals-col .adm-goals-add input.adm-goals-target { flex: 0 0 90px; width: 90px; }
+.adm .adm-goals-col .adm-goals-add .adm-btn { padding-inline: 14px; }
+.adm .adm-goals-col .adm-goals-list { padding: 0; border-top: 1px solid var(--a-line); }
+.adm .adm-goals-col .adm-goals-list h3 { margin: 12px 16px 2px; }
+.adm .adm-goals-col .adm-goals-list ul + h3 { margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--a-line); }
+.adm .adm-goals-col .adm-goal { border-top: 0; padding: 10px 12px 10px 16px; }
+.adm .adm-goals-col .adm-goal + .adm-goal { border-top: 1px solid #f0f1ee; }
+.adm .adm-goals-col-empty { margin: 4px 16px 14px; color: var(--a-mute); font-size: 13.5px; }
+.adm .adm-goal.flash { animation: adm-goal-flash 1.6s ease; }
+@keyframes adm-goal-flash { 0%, 40% { background: #f3f8ef; } 100% { background: transparent; } }
+@media (max-width: 760px) {
+  .adm .adm-goals > .adm-goals-seg { display: inline-flex; align-self: flex-start; }
+  .adm .adm-goals-col:not(.on) { display: none; }
+  .adm-goals-head-actions .adm-goals-saving { display: none; }
+  .adm-goals-col > :not(.adm-goals-list) { margin-inline: 14px; }
+  .adm .adm-goals-col .adm-goals-add input.adm-goals-target { flex: 1 1 auto; width: auto; }
+}

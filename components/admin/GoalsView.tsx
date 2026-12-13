@@ -50,10 +50,10 @@ export function GoalsView() {
   const [saving, setSaving] = useState(0);
   const [editor, setEditor] = useState<GoalRecord | "new" | { parent: GoalRecord } | null>(null);
   const [deleting, setDeleting] = useState<GoalRecord | null>(null);
-  const [title, setTitle] = useState("");
-  const [target, setTarget] = useState("");
-  const [adding, setAdding] = useState(false);
-  const [copying, setCopying] = useState(false);
+  const [drafts, setDrafts] = useState<Record<GoalPeriod, { title: string; target: string }>>({ month: { title: "", target: "" }, year: { title: "", target: "" } });
+  const [adding, setAdding] = useState<GoalPeriod | null>(null);
+  const [copying, setCopying] = useState<GoalPeriod | null>(null);
+  const [flash, setFlash] = useState("");
 
   // Clicks change the goal on screen at once; saves run one at a time per goal
   // and always send the newest version, so quick +/+/+ taps are never lost.
@@ -106,23 +106,30 @@ export function GoalsView() {
     void flush(goal.id);
   }
 
-  const key = keys[period];
-  const setKey = (value: string) => setKeys((k) => ({ ...k, [period]: value }));
-  const current = currentKey(period);
   const all = rows ?? [];
-  const inPeriod = all.filter((g) => g.period === period && g.periodKey === key).sort((a, b) => order(a) - order(b)).map((g) => synced(all, g));
-  const year = period === "month" ? key.slice(0, 4) : key;
-  const yearGoals = all.filter((g) => g.period === "year" && g.periodKey === year).sort((a, b) => order(a) - order(b));
   const goalById = (id?: string) => id ? all.find((g) => g.id === id) : undefined;
   const parentOf = (g: GoalRecord) => { const p = goalById(g.parentId); return p && p.period === "year" && g.periodKey.startsWith(`${p.periodKey}-`) ? p : undefined; };
-  const showYear = (id: string, y: string) => { setPeriod("year"); setKeys((k) => ({ ...k, year: y })); requestAnimationFrame(() => document.getElementById(`goal-${id}`)?.scrollIntoView({ block: "center", behavior: "smooth" })); };
-  const open = inPeriod.filter((g) => !g.done);
-  const done = inPeriod.filter((g) => g.done);
-  const score = inPeriod.length ? inPeriod.reduce((sum, g) => sum + goalProgress(g), 0) / inPeriod.length : 0;
-  const pct = Math.round(score * 100);
-  const previousKey = shiftKey(period, key, -1);
-  const leftover = (rows ?? []).filter((g) => g.period === period && g.periodKey === previousKey && !g.done)
-    .filter((g) => !inPeriod.some((n) => n.title.trim().toLowerCase() === g.title.trim().toLowerCase()));
+  const jumpTo = (period: GoalPeriod, key: string, id?: string) => {
+    setPeriod(period); setKeys((k) => ({ ...k, [period]: key }));
+    if (!id) return;
+    setFlash(id);
+    window.setTimeout(() => setFlash((f) => f === id ? "" : f), 1600);
+    requestAnimationFrame(() => document.getElementById(`goal-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  };
+
+  /** Everything one column needs for its period. */
+  const viewOf = (p: GoalPeriod) => {
+    const key = keys[p];
+    const list = all.filter((g) => g.period === p && g.periodKey === key).sort((a, b) => order(a) - order(b)).map((g) => synced(all, g));
+    const previousKey = shiftKey(p, key, -1);
+    const score = list.length ? list.reduce((sum, g) => sum + goalProgress(g), 0) / list.length : 0;
+    return {
+      key, current: currentKey(p), list, previousKey, pct: Math.round(score * 100),
+      open: list.filter((g) => !g.done), done: list.filter((g) => g.done),
+      leftover: all.filter((g) => g.period === p && g.periodKey === previousKey && !g.done)
+        .filter((g) => !list.some((n) => n.title.trim().toLowerCase() === g.title.trim().toLowerCase())),
+    };
+  };
 
   async function create(draft: Draft) {
     const saved = await api<GoalRecord>("vault/goals", { body: toBody({ ...draft, revision: undefined }) });
@@ -130,23 +137,25 @@ export function GoalsView() {
     return saved;
   }
 
-  async function quickAdd(event: FormEvent<HTMLFormElement>) {
+  async function quickAdd(event: FormEvent<HTMLFormElement>, p: GoalPeriod) {
     event.preventDefault();
-    if (!title.trim() || adding) return;
-    setAdding(true);
+    const d = drafts[p];
+    if (!d.title.trim() || adding) return;
+    setAdding(p);
     try {
-      await create({ title: title.trim(), period, periodKey: key, target: Math.max(0, Number(target) || 0), current: 0, unit: "", done: false, notes: "" });
-      setTitle(""); setTarget(""); setError("");
+      await create({ title: d.title.trim(), period: p, periodKey: keys[p], target: Math.max(0, Number(d.target) || 0), current: 0, unit: "", done: false, notes: "" });
+      setDrafts((all) => ({ ...all, [p]: { title: "", target: "" } })); setError("");
     } catch (e) { setError(`Couldn't add the goal: ${(e as Error).message}`); }
-    finally { setAdding(false); }
+    finally { setAdding(null); }
   }
 
-  async function bringForward() {
-    setCopying(true);
+  async function bringForward(p: GoalPeriod, leftover: GoalRecord[]) {
+    const key = keys[p];
+    setCopying(p);
     try {
       for (const g of leftover) await create({ ...g, periodKey: key, current: g.target ? g.current : 0, done: false, parentId: key.startsWith(g.periodKey.slice(0, 4)) ? g.parentId : "" });
     } catch (e) { setError((e as Error).message); }
-    finally { setCopying(false); }
+    finally { setCopying(null); }
   }
 
   const row = (goal: GoalRecord & { linked: GoalRecord[] }) => {
@@ -154,8 +163,7 @@ export function GoalsView() {
     const step = stepOf(goal.target);
     const auto = goal.linked.length > 0;
     const parent = goal.period === "month" ? parentOf(goal) : undefined;
-    const doneChildren = goal.linked.filter((g) => g.done).length;
-    return <li key={goal.id} id={`goal-${goal.id}`} className={`adm-goal${goal.done ? " done" : ""}`}>
+    return <li key={goal.id} id={`goal-${goal.id}`} className={`adm-goal${goal.done ? " done" : ""}${flash === goal.id ? " flash" : ""}`}>
       <button type="button" className="adm-goal-check" aria-pressed={goal.done} disabled={auto && goal.target > 0}
         title={auto && goal.target > 0 ? "Done automatically when the monthly goals reach the target" : undefined}
         aria-label={goal.done ? `Mark "${goal.title}" as not done` : `Mark "${goal.title}" as done`}
@@ -168,21 +176,17 @@ export function GoalsView() {
           {goal.notes && <span className="adm-goal-notes">{goal.notes}</span>}
           {goal.target > 0 && <span className="adm-goal-bar" aria-hidden><i style={{ width: `${progress}%` }} /></span>}
         </button>
-        {parent && <button type="button" className="adm-goal-link" onClick={() => showYear(parent.id, parent.periodKey)}>
-          <Icon name="target" size={12} /> Counts towards <b>{parent.title}</b> ({parent.periodKey})</button>}
-        {goal.period === "year" && <div className="adm-goal-months">
-          <span className="adm-goal-months-strip" aria-label="Monthly goals for each month">
-            {MONTHS.map((m, i) => {
-              const monthKey = `${goal.periodKey}-${String(i + 1).padStart(2, "0")}`;
-              const kids = goal.linked.filter((g) => g.periodKey === monthKey);
-              const state = !kids.length ? "" : kids.every((g) => g.done) ? "done" : "open";
-              return <button type="button" key={monthKey} className={state} title={`${monthLabel(monthKey)}: ${kids.length ? kids.map((g) => g.title).join(", ") : "no monthly goal"}`}
-                onClick={() => { setPeriod("month"); setKeys((k) => ({ ...k, month: monthKey })); }}>{m}</button>;
-            })}
-          </span>
-          <span className="adm-hint">{auto ? (goal.target > 0 ? `Progress from ${goal.linked.length} monthly ${goal.linked.length === 1 ? "goal" : "goals"}` : `${doneChildren} of ${goal.linked.length} monthly goals done`) : "No monthly goals linked yet"}</span>
-          <button type="button" className="adm-link" onClick={() => setEditor({ parent: goal })}><Icon name="plus" size={13} /> Add monthly goal</button>
-        </div>}
+        {parent && <button type="button" className="adm-goal-link" onClick={() => jumpTo("year", parent.periodKey, parent.id)}>
+          <Icon name="target" size={12} /> Counts towards <b>{parent.title}</b></button>}
+        {auto && <span className="adm-goal-months-strip" aria-label="Monthly goals for each month">
+          {MONTHS.map((m, i) => {
+            const monthKey = `${goal.periodKey}-${String(i + 1).padStart(2, "0")}`;
+            const kids = goal.linked.filter((g) => g.periodKey === monthKey);
+            const state = !kids.length ? "" : kids.every((g) => g.done) ? "done" : "open";
+            return <button type="button" key={monthKey} className={state} title={`${monthLabel(monthKey)}: ${kids.length ? kids.map((g) => g.title).join(", ") : "no monthly goal"}`}
+              onClick={() => jumpTo("month", monthKey, kids[0]?.id)}>{m}</button>;
+          })}
+        </span>}
       </div>
       {goal.target > 0 && (auto
         ? <div className="adm-goal-step auto" title="Adds up the linked monthly goals"><span><b>{fmt(goal.current)}</b>/{fmt(goal.target)}{goal.unit && <small> {goal.unit}</small>}</span></div>
@@ -201,79 +205,78 @@ export function GoalsView() {
     </li>;
   };
 
+  const column = (p: GoalPeriod) => {
+    const v = viewOf(p);
+    const name = p === "month" ? "Monthly" : "Yearly";
+    const label = periodName(p, v.key);
+    return <section key={p} className={`adm-card adm-goals-col ${p}${period === p ? " on" : ""}`} aria-label={`${name} goals`}>
+      <header className="adm-goals-col-head">
+        <div className="adm-goals-col-title">
+          <h2>{name}</h2>
+          <small>{v.list.length ? `${v.done.length} of ${v.list.length} done` : "No goals yet"}</small>
+        </div>
+        {v.key !== v.current && <button type="button" className="adm-link" onClick={() => setKeys((k) => ({ ...k, [p]: v.current }))}>{p === "month" ? "This month" : "This year"}</button>}
+        <div className="adm-goals-nav">
+          <button type="button" aria-label={`Previous ${p}`} onClick={() => setKeys((k) => ({ ...k, [p]: shiftKey(p, v.key, -1) }))}><Icon name="left" size={16} /></button>
+          <b>{periodName(p, v.key, "short")}</b>
+          <button type="button" aria-label={`Next ${p}`} onClick={() => setKeys((k) => ({ ...k, [p]: shiftKey(p, v.key, 1) }))}><Icon name="right" size={16} /></button>
+        </div>
+      </header>
+      {v.list.length > 0 && <span className="adm-goal-bar adm-goals-col-bar" aria-label={`${v.pct}% done`}><i style={{ width: `${v.pct}%` }} /></span>}
+
+      <form className="adm-goals-add" onSubmit={(e) => void quickAdd(e, p)}>
+        <input aria-label={`New ${name.toLowerCase()} goal`} placeholder={`New goal for ${label}`} maxLength={160} value={drafts[p].title}
+          onChange={(e) => setDrafts((d) => ({ ...d, [p]: { ...d[p], title: e.target.value } }))} />
+        <input aria-label="Target number (optional)" className="adm-goals-target" type="number" min={0} step="any" inputMode="decimal"
+          placeholder="Target" title="A number to count towards, like 4 videos" value={drafts[p].target}
+          onChange={(e) => setDrafts((d) => ({ ...d, [p]: { ...d[p], target: e.target.value } }))} />
+        <button className="adm-btn primary" aria-label={`Add ${name.toLowerCase()} goal`} disabled={!drafts[p].title.trim() || adding === p}><Icon name="plus" size={15} /><span>{adding === p ? "Adding…" : "Add"}</span></button>
+      </form>
+
+      {!rows ? !error && <div className="adm-skel tall" /> : <>
+        {v.leftover.length > 0 && <div className="adm-goals-carry">
+          <span><b>{v.leftover.length}</b> unfinished from {periodName(p, v.previousKey, "short")}</span>
+          <button type="button" className="adm-btn sm" disabled={copying === p} onClick={() => void bringForward(p, v.leftover)}>{copying === p ? "Adding…" : `Move to ${periodName(p, v.key, "short")}`}</button>
+        </div>}
+        {v.list.length === 0
+          ? <p className="adm-goals-col-empty">No goals for {label} yet.</p>
+          : <div className="adm-goals-list">
+            {v.open.length > 0 && <><h3>To do <small>{v.open.length}</small></h3><ul>{v.open.map(row)}</ul></>}
+            {v.done.length > 0 && <><h3>Done <small>{v.done.length}</small></h3><ul>{v.done.map(row)}</ul></>}
+          </div>}
+      </>}
+    </section>;
+  };
+
   return <div className="adm-stack adm-project-page adm-goals">
     <header className="adm-head">
-      <div><h1>Goals</h1><p className="adm-hint">Set what you want to finish, then tick it off as you go</p></div>
-      <button type="button" className="adm-btn primary" onClick={() => setEditor("new")}><Icon name="plus" size={15} /> New goal</button>
+      <div><h1>Goals</h1><p className="adm-hint">Plan the month, track the year</p></div>
+      <div className="adm-goals-head-actions">
+        <span className="adm-goals-saving" aria-live="polite">{saving > 0 ? "Saving…" : rows ? "All changes saved" : ""}</span>
+        <button type="button" className="adm-btn primary" onClick={() => setEditor("new")}><Icon name="plus" size={15} /> New goal</button>
+      </div>
     </header>
 
-    <div className="adm-goals-bar">
-      <div className="adm-goals-seg" role="group" aria-label="Goal period">
-        {(["month", "year"] as const).map((p) => <button key={p} type="button" className={period === p ? "on" : ""}
-          aria-pressed={period === p} onClick={() => setPeriod(p)}>{p === "month" ? "Monthly" : "Yearly"}</button>)}
-      </div>
-      <div className="adm-goals-nav">
-        <button type="button" aria-label={`Previous ${period}`} onClick={() => setKey(shiftKey(period, key, -1))}><Icon name="left" size={16} /></button>
-        <b>{periodName(period, key)}</b>
-        <button type="button" aria-label={`Next ${period}`} onClick={() => setKey(shiftKey(period, key, 1))}><Icon name="right" size={16} /></button>
-      </div>
-      {key !== current && <button type="button" className="adm-btn sm" onClick={() => setKey(current)}>Back to {period === "month" ? "this month" : "this year"}</button>}
-      <span className="adm-goals-saving" aria-live="polite">{saving > 0 ? "Saving…" : rows ? "All changes saved" : ""}</span>
+    <div className="adm-goals-seg" role="group" aria-label="Goal period">
+      {(["month", "year"] as const).map((p) => <button key={p} type="button" className={period === p ? "on" : ""}
+        aria-pressed={period === p} onClick={() => setPeriod(p)}>{p === "month" ? "Monthly" : "Yearly"}</button>)}
     </div>
-
-    <section className="adm-card adm-goals-score">
-      <div className="adm-goals-ring" style={{ background: `conic-gradient(var(--a-green) ${pct * 3.6}deg, #eef0ec 0)` }} aria-hidden><span>{pct}%</span></div>
-      <div className="adm-goals-score-text">
-        <span className="adm-section-kicker">{key === current ? (period === "month" ? "This month" : "This year") : periodName(period, key)}</span>
-        <h2>{inPeriod.length ? `${done.length} of ${inPeriod.length} goals done` : "No goals yet"}</h2>
-        <p className="adm-hint">{!inPeriod.length ? "Add your first goal below." : open.length ? `${open.length} left to do. Keep going.` : "Everything is done. Great work!"}</p>
-      </div>
-    </section>
-
-    <form className="adm-goals-add" onSubmit={quickAdd}>
-      <input aria-label="New goal" placeholder={`New goal for ${periodName(period, key)}`} maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} />
-      <input aria-label="Target number (optional)" className="adm-goals-target" type="number" min={0} step="any" inputMode="decimal"
-        placeholder="Target (optional)" title="A number to count towards, like 4 videos" value={target} onChange={(e) => setTarget(e.target.value)} />
-      <button className="adm-btn primary" disabled={!title.trim() || adding}><Icon name="plus" size={15} /> {adding ? "Adding…" : "Add"}</button>
-    </form>
 
     {error && <div className="adm-load-error" role="alert"><p>{error}</p><button type="button" className="adm-btn sm" onClick={() => { setError(""); void load(); }}>Reload</button></div>}
 
-    {!rows ? !error && <div className="adm-skel tall" /> : <>
-      {leftover.length > 0 && <div className="adm-goals-carry">
-        <span><b>{leftover.length}</b> unfinished {leftover.length === 1 ? "goal" : "goals"} from {periodName(period, previousKey)}</span>
-        <button type="button" className="adm-btn sm" disabled={copying} onClick={() => void bringForward()}>{copying ? "Adding…" : `Move to ${periodName(period, key, "short")}`}</button>
-      </div>}
-      {inPeriod.length === 0 ? <section className="adm-card"><Empty icon="target" title={`No goals for ${periodName(period, key)}`}>Type a goal above and press Add. Give it a target if you want to count progress, like 4 videos.</Empty></section> : <>
-        {open.length > 0 && <section className="adm-card adm-goals-list"><h3>To do <small>{open.length}</small></h3><ul>{open.map(row)}</ul></section>}
-        {done.length > 0 && <section className="adm-card adm-goals-list"><h3>Done <small>{done.length}</small></h3><ul>{done.map(row)}</ul></section>}
-      </>}
-      {period === "month" && yearGoals.length > 0 && <section className="adm-card adm-goals-yearly">
-        <div className="adm-goals-yearly-head"><h3>{year} goals</h3><button type="button" className="adm-link" onClick={() => setPeriod("year")}>Open yearly goals</button></div>
-        <ul>{yearGoals.map((g) => {
-          const y = synced(all, g);
-          const thisMonth = y.linked.filter((c) => c.periodKey === key);
-          return <li key={g.id}>
-            <button type="button" onClick={() => showYear(g.id, g.periodKey)}>
-              <span className="adm-goals-yearly-title"><b>{g.title}</b><small>{y.target > 0 ? `${fmt(y.current)} / ${fmt(y.target)}${y.unit ? ` ${y.unit}` : ""}` : y.done ? "Done" : y.linked.length ? `${y.linked.filter((c) => c.done).length} of ${y.linked.length} monthly goals done` : "Not done yet"}</small></span>
-              <span className="adm-goal-bar" aria-hidden><i style={{ width: `${Math.round(goalProgress(y) * 100)}%` }} /></span>
-            </button>
-            {thisMonth.length === 0 && <button type="button" className="adm-btn sm" onClick={() => setEditor({ parent: g })}>Plan {monthLabel(key, "short").split(" ")[0]}</button>}
-          </li>;
-        })}</ul>
-      </section>}
-    </>}
+    <div className="adm-goals-cols">{column("month")}{column("year")}</div>
 
     {editor && (() => {
       const editing = editor !== "new" && "id" in editor ? latest.current.get(editor.id) ?? editor : undefined;
       const parent = editor !== "new" && "parent" in editor ? editor.parent : undefined;
-      return <GoalEditor goal={editing} parent={parent ? synced(all, parent) : undefined} period={period} periodKey={key}
+      return <GoalEditor goal={editing} parent={parent ? synced(all, parent) : undefined} period={period} periodKey={keys[period]}
         yearGoals={(y: string) => all.filter((g) => g.period === "year" && g.periodKey === y && g.id !== editing?.id)}
         close={() => setEditor(null)}
         submit={async (draft) => {
-          if (!editing) await create(draft);
-          else put(await api<GoalRecord>(`vault/goals/${editing.id}`, { body: toBody({ ...draft, revision: (latest.current.get(editing.id) ?? editing).revision }) }));
-          if (draft.period !== period || draft.periodKey !== key) { setPeriod(draft.period); setKeys((k) => ({ ...k, [draft.period]: draft.periodKey })); }
+          const saved = editing
+            ? await api<GoalRecord>(`vault/goals/${editing.id}`, { body: toBody({ ...draft, revision: (latest.current.get(editing.id) ?? editing).revision }) }).then((g) => { put(g); return g; })
+            : await create(draft);
+          if (draft.periodKey !== keys[draft.period]) jumpTo(draft.period, draft.periodKey, saved.id);
           setEditor(null);
         }} />;
     })()}
