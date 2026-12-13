@@ -3690,3 +3690,43 @@ html:has(.adm-modal[open]) {
   .adm-blog-search { width: 100% !important; }
   .adm-blog-section .adm-status { display: none; }
 }
+
+/* Loans page */
+.adm-loans-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adm-loans-summary .adm-project-stat small { color: var(--a-mute); font-size: 11.5px; }
+.adm-project-stat-icon.tone-blue { background: #e6eefb; color: #244a80; }
+.adm-project-stat-icon.tone-red { background: #fde8e8; color: #a5272c; }
+.adm-loan-panel { min-width: 0; gap: 10px; }
+.adm-loan-panel .adm-head p b { color: var(--a-ink); font-weight: 650; }
+.adm-loan-tools { gap: 10px; }
+.adm-loan-tools .adm-project-search { width: min(100%, 170px); }
+.adm-loan-action-error { margin: 10px 14px 0; }
+.adm-loans-grid .adm-loan-table table { min-width: 460px; }
+.adm-loan-table tbody th { min-width: 140px; }
+.adm-loan-table tbody th button span { white-space: nowrap; }
+.adm-loan-note { display: -webkit-box; margin: 3px 0 0 24px; color: var(--a-mute); font-size: 11.5px; font-weight: 400; line-height: 1.35; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-loan-table td { vertical-align: middle; }
+.adm-loan-table tbody tr.is-done th button span,
+.adm-loan-table tbody tr.is-done .adm-loan-amount b { color: var(--a-mute); }
+.adm-loan-amount b { display: block; font-weight: 650; }
+.adm-loan-amount small,
+.adm-loan-overdue { display: block; margin-top: 3px; color: var(--a-mute); font-size: 11px; }
+.adm-loan-overdue { color: #a5272c; font-weight: 600; }
+.adm-loan-bar { display: block; width: 96px; height: 4px; margin-top: 5px; border-radius: 999px; background: var(--a-hover); overflow: hidden; }
+.adm-loan-bar i { display: block; height: 100%; border-radius: inherit; background: var(--a-green); }
+.adm-loan-table th:last-child,
+.adm-loan-table td.adm-loan-actions { width: 1%; padding-inline: 6px 10px; text-align: right; }
+.adm-loan-more { width: 28px; height: 28px; }
+.adm-loan-more[aria-expanded="true"] { background: var(--a-hover); }
+.adm-loan-menu { position: fixed; left: auto; min-width: 190px; font-size: 13px; }
+.adm-loan-menu button.danger { color: #a5272c !important; }
+.adm-loan-menu button.danger:hover { background: #fde8e8; }
+.adm-loan-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.adm-loan-repay-note { color: var(--a-ink-2); }
+.adm .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 900px) {
+  .adm-loans-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .adm-loan-form-row { grid-template-columns: 1fr; }
+}

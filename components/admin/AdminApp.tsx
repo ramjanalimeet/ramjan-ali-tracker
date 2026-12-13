@@ -6,6 +6,7 @@ import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
+import { LoansView } from "./LoansView";
 import { WORKSPACE_PAGES, type WorkspacePage } from "@/lib/workspace-records";
 import { MeetingsView } from "./MeetingsView";
 import { InboxView } from "./InboxView";
@@ -327,13 +328,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "meetings" && <MeetingsView />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
-            {view === "loans" && <div className="adm-stack adm-project-page">
-              <header className="adm-head"><h1>Loans</h1></header>
-              <div className="adm-loans-grid">
-                <WorkspaceRecordsView page="money-owed" />
-                <WorkspaceRecordsView page="money-paid" />
-              </div>
-            </div>}
+            {view === "loans" && <LoansView />}
             {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
             {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
             {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}

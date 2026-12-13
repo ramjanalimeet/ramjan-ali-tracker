@@ -721,8 +721,10 @@ export class AdminStore extends DurableObject<Env> {
       if (!money(b.amount) || b.amount <= 0 || (destination === "money-paid" && (!b.date || b.date > dhakaDay()))) {
         return err("Enter a positive amount and, for payments, a valid payment date", 400);
       }
+      if (b.received !== undefined && !money(b.received)) return err("Enter a valid repaid amount", 400);
       record.amount = b.amount;
-      if (kind === "money-owed" && destination === kind && b.status === "Repaid") record.status = "Repaid";
+      record.received = b.status === "Repaid" ? b.amount : Math.min(b.received ?? 0, b.amount);
+      if (record.received >= record.amount) record.status = "Repaid";
     }
     const data = JSON.stringify(record);
     if (!id) {

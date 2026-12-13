@@ -21,3 +21,16 @@ export type WorkspaceEntry = {
   received: number;
 };
 export type WorkspaceRecord = WorkspaceEntry & { id: string; revision: number };
+
+export const LOAN_STATES = ["Pending", "Partial", "Done"] as const;
+export type LoanState = (typeof LOAN_STATES)[number];
+
+/** Repaid amount for a loan; older "Repaid" entries had no amount recorded. */
+export function loanRepaid(record: Pick<WorkspaceEntry, "amount" | "received" | "status">) {
+  return record.status === "Repaid" ? record.amount : Math.min(record.received || 0, record.amount);
+}
+
+export function loanState(record: Pick<WorkspaceEntry, "amount" | "received" | "status">): LoanState {
+  const repaid = loanRepaid(record);
+  return repaid >= record.amount ? "Done" : repaid > 0 ? "Partial" : "Pending";
+}
