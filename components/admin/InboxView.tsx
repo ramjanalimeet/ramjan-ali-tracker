@@ -23,6 +23,11 @@ function monthLabel(key: string): string {
   return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
+function monthName(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long" });
+}
+
 const leadName = (m: Message) => m.from_name || m.contact_name || m.from_addr;
 const leadKey = (m: Message) => m.contact_id || m.id;
 
@@ -108,8 +113,8 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
   };
 
   const cards = [
-    { label: "This month", value: stats.thisMonth, icon: "calendar", tone: "green", hint: change === 0 ? "Same as last month" : `${change > 0 ? "+" : "−"}${Math.abs(change)} vs last month` },
-    { label: "Last month", value: stats.lastMonth, icon: "clock", tone: "neutral", hint: monthLabel(lastMonth) },
+    { label: monthName(thisMonth), value: stats.thisMonth, icon: "calendar", tone: "green", hint: change === 0 ? `Same as ${monthName(lastMonth)}` : `${change > 0 ? "+" : "−"}${Math.abs(change)} vs ${monthName(lastMonth)}` },
+    { label: monthName(lastMonth), value: stats.lastMonth, icon: "clock", tone: "neutral", hint: "Last month" },
     { label: "New (unread)", value: stats.unread, icon: "mail", tone: "amber", hint: "Not opened yet" },
     { label: "All leads", value: stats.all, icon: "users", tone: "blue", hint: "All time" },
     { label: "Spam", value: stats.spam, icon: "x", tone: "red", hint: "Filtered out" },
@@ -144,7 +149,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
       <div className="adm-contact-toolbar adm-lead-toolbar">
         <div className="adm-chips" role="group" aria-label="Filter leads">
           <button type="button" className={`adm-chip${filter === "this-month" ? " on" : ""}`} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>
-            {new Date().toLocaleDateString("en-US", { month: "long" })}<span>{stats.thisMonth}</span>
+            {monthName(thisMonth)}<span>{stats.thisMonth}</span>
           </button>
           <button type="button" className={`adm-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
             All<span>{stats.all}</span>
