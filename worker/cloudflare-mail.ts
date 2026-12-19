@@ -7,7 +7,7 @@ function escapeHtml(value: string) {
 }
 
 function formNotificationHtml(body: string) {
-  const rows = body.split("\\n").filter(Boolean).map((line) => {
+  const rows = body.split("\n").filter(Boolean).map((line) => {
     const separator = line.indexOf(":");
     if (separator < 1) return `<tr><td colspan="2" style="padding:10px 16px;color:#253027;white-space:pre-wrap">${escapeHtml(line)}</td></tr>`;
     const label = escapeHtml(line.slice(0, separator).trim());
