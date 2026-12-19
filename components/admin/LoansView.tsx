@@ -239,10 +239,15 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
 
   function toggle() {
     if (at) return setAt(null);
-    const rect = button.current!.getBoundingClientRect();
+    // Screen positions are zoomed (the dashboard is at 80% on desktop); the menu's CSS px are not.
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    const r = button.current!.getBoundingClientRect();
+    const rect = { top: r.top / z, bottom: r.bottom / z, right: r.right / z };
+    const vw = window.innerWidth / z;
+    const vh = window.innerHeight / z;
     const height = items.length * 34 + 12;
-    const below = rect.bottom + 4 + height < window.innerHeight;
-    setAt({ top: below ? rect.bottom + 4 : rect.top - height - 4, right: window.innerWidth - rect.right });
+    const below = rect.bottom + 4 + height < vh;
+    setAt({ top: below ? rect.bottom + 4 : rect.top - height - 4, right: vw - rect.right });
   }
 
   return <>

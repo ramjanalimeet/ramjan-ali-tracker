@@ -5842,3 +5842,22 @@ table.cmp {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Desktop zoom ----------
+   The public site is shown at 85% on laptop and desktop screens so more of
+   each section fits in view. Scoped to the site (body > .skip is only in
+   SiteChrome), so the admin dashboard keeps its own size. Viewport units
+   shrink with zoom, so full-height popups divide by the zoom to still fit. */
+@media (min-width: 1024px) {
+  html:has(body > .skip) {
+    zoom: 0.85;
+  }
+  html:has(body > .skip) dialog.booking {
+    width: min(960px, calc(100vw / 0.85 - 32px));
+    height: min(820px, calc(100dvh / 0.85 - 32px));
+  }
+  html:has(body > .skip) dialog.hire,
+  html:has(body > .skip) .hire-box {
+    max-height: calc(100dvh / 0.85 - 40px);
+  }
+}
