@@ -1,5 +1,5 @@
 import { PROFILE_IMAGE, SITE_URL } from "@/lib/site";
-import Image from "next/image";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { Testimonials } from "@/components/Testimonials";
 import { CtaBand } from "@/components/CtaBand";
@@ -10,6 +10,9 @@ import { CITIES, CITY_GROUPS } from "@/lib/cities";
 import { TRADE_COUNT } from "@/lib/industries";
 import { JsonLd } from "@/components/JsonLd";
 import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
+
+const PORTRAIT_SRCSET = "/assets/ramjan-ali-akash-portrait-600.webp 600w, /assets/ramjan-ali-akash-portrait.webp 800w";
+const PORTRAIT_SIZES = "(max-width: 960px) 300px, 400px";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
@@ -76,6 +79,8 @@ const SCHEMA = {
 };
 
 export default function HomePage() {
+  // Start the hero portrait download early, picking the same size the img will use.
+  preload(PROFILE_IMAGE.url, { as: "image", imageSrcSet: PORTRAIT_SRCSET, imageSizes: PORTRAIT_SIZES, fetchPriority: "high" });
   return (
     <>
       <JsonLd data={SCHEMA} />
@@ -112,14 +117,16 @@ export default function HomePage() {
           </div>
           <div className="portrait">
             <div className="frame">
-              <Image
+              {/* A plain img with srcSet: phones download the 600px file instead of the 800px one. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
                 src={PROFILE_IMAGE.url}
+                srcSet={PORTRAIT_SRCSET}
+                sizes={PORTRAIT_SIZES}
                 alt={PROFILE_IMAGE.alt}
                 width={400}
                 height={432}
-                sizes="(max-width: 960px) 300px, 400px"
-                priority
-                unoptimized
+                fetchPriority="high"
               />
             </div>
             <div className="badge b1">

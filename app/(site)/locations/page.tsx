@@ -174,6 +174,12 @@ export default function LocationsPage() {
               </a>
             ))}
           </nav>
+          <p className="muted rv" style={{ marginTop: 18 }}>
+            Featured city guide:{" "}
+            <Link href="/locations/countries/united-kingdom/london">Local SEO in London</Link>, where I helped{" "}
+            <Link href="/case-studies/ecoverde-valeting-local-seo-ai-visibility">Ecoverde Valeting</Link> grow its
+            search visibility.
+          </p>
         </div>
       </section>
       {REGIONS.map((region, gi) => {

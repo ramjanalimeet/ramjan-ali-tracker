@@ -4,21 +4,21 @@ import { ELITE_SEPTIC_PATH } from "./elite-septic";
 import { CITIES } from "./cities";
 import { GLOBAL_COUNTRIES, slugifyPlace } from "./global-locations";
 import { ALL_INDUSTRIES } from "./industries";
-import { INDEX_CASE_OVERVIEWS, INDEX_WOLFPIXEL_OVERVIEW, isIndexedCity, isIndexedIndustryCategory } from "./index-policy";
+import { INDEX_CASE_OVERVIEWS, INDEX_WOLFPIXEL_OVERVIEW, isIndexedCity, isIndexedCountry, isIndexedIndustry } from "./index-policy";
 import { POSTS } from "./posts";
 import { ALL_SERVICES } from "./services";
 import { PROFILE_IMAGE, SITE_URL } from "./site";
 
 /** Bump when site-wide page content changes. */
-const SITE_UPDATED = "2026-11-28";
-const INDUSTRY_UPDATED = "2026-12-01";
-const LOCATION_UPDATED = "2026-12-01";
+const SITE_UPDATED = "2026-12-19";
+const INDUSTRY_UPDATED = "2026-12-19";
+const LOCATION_UPDATED = "2026-12-19";
 
 type Entry = { path: string; lastmod: string; images?: string[] };
 export type SitemapName = "page" | "service" | "industry" | "location" | "post" | "case-study";
 
 const PORTRAIT = `${SITE_URL}${PROFILE_IMAGE.url}`;
-const PROFILE_UPDATED = "2026-12-02";
+const PROFILE_UPDATED = "2026-12-19";
 
 const SITEMAPS: Record<SitemapName, () => Entry[]> = {
   page: () =>
@@ -43,11 +43,11 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
     ...ALL_SERVICES.map((s) => ({ path: s.href, lastmod: SITE_UPDATED })),
   ],
   industry: () =>
-    ALL_INDUSTRIES.filter((i) => isIndexedIndustryCategory(i.category)).map((i) => ({ path: `/industries/${i.slug}`, lastmod: INDUSTRY_UPDATED })),
+    ALL_INDUSTRIES.filter((i) => isIndexedIndustry(i.slug, i.category)).map((i) => ({ path: `/industries/${i.slug}`, lastmod: INDUSTRY_UPDATED })),
   location: () => [
     ...CITIES.map((c) => ({ path: `/locations/${c.slug}`, lastmod: LOCATION_UPDATED })),
     ...GLOBAL_COUNTRIES.flatMap((country) => [
-      { path: `/locations/countries/${country.slug}`, lastmod: LOCATION_UPDATED },
+      ...(isIndexedCountry(country.slug) ? [{ path: `/locations/countries/${country.slug}`, lastmod: LOCATION_UPDATED }] : []),
       ...country.cities
         .filter((city) => isIndexedCity(country.slug, slugifyPlace(city)))
         .map((city) => ({
@@ -68,7 +68,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       lastmod: c.published,
       images: [`${SITE_URL}${c.image}`],
     })),
-    { path: ELITE_SEPTIC_PATH, lastmod: "2026-11-24" },
+    { path: ELITE_SEPTIC_PATH, lastmod: "2026-12-19" },
     ...(INDEX_WOLFPIXEL_OVERVIEW
       ? [{ path: "/case-studies/wolfpixel", lastmod: "2026-11-24", images: [`${SITE_URL}/assets/case-studies/wolfpixel-card.webp`] }]
       : []),

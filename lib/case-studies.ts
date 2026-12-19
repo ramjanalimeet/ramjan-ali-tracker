@@ -24,6 +24,8 @@ export type CaseStudy = {
   services: ServiceKey[];
   plan: "Starter" | "Growth" | "Pro";
   location: string;
+  /** The city guide for this client's market, linked from the case study. */
+  locationPage?: { href: string; label: string };
   period: { start: Month; end: Month };
   /** Date the case study was published, YYYY-MM-DD. */
   published: string;
@@ -68,6 +70,7 @@ export const CASE_STUDIES: CaseStudy[] = [{
   services: ["local-seo", "ai-search"],
   plan: "Growth",
   location: "West London, United Kingdom",
+  locationPage: { href: "/locations/countries/united-kingdom/london", label: "Local SEO in London" },
   period: { start: "2026-08", end: "2026-11" },
   published: "2026-11-22",
   title: "How Ecoverde earned 520 Google Search clicks in three months",

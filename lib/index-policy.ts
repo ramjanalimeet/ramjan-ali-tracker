@@ -1,3 +1,4 @@
+import { EXPANDED_INDUSTRIES } from "./industries/expansion";
 import type { CategoryId } from "./industries/types";
 
 /**
@@ -32,6 +33,32 @@ export const NOINDEX_INDUSTRY_CATEGORIES: readonly CategoryId[] = [
 ];
 
 export const isIndexedIndustryCategory = (category: CategoryId) => !NOINDEX_INDUSTRY_CATEGORIES.includes(category);
+
+/**
+ * The adjacent trades in lib/industries/expansion.ts are built from one short
+ * template and share about 40% of their wording, so they are not indexed.
+ * Write a trade a full, hand-made page before removing it from this set.
+ */
+const TEMPLATE_INDUSTRY_SLUGS = new Set(EXPANDED_INDUSTRIES.map((i) => i.slug));
+
+export const isIndexedIndustry = (slug: string, category: CategoryId) =>
+  isIndexedIndustryCategory(category) && !TEMPLATE_INDUSTRY_SLUGS.has(slug);
+
+/**
+ * Country hubs under /locations/countries/<country> that may be indexed: the
+ * English-speaking home-service markets the site is written for. The others
+ * stay live for visitors but are noindex, because they share much of their text.
+ */
+export const INDEXED_COUNTRY_PAGES: readonly string[] = [
+  "united-states",
+  "united-kingdom",
+  "canada",
+  "australia",
+  "ireland",
+  "new-zealand",
+];
+
+export const isIndexedCountry = (countrySlug: string) => INDEXED_COUNTRY_PAGES.includes(countrySlug);
 
 /** Short portfolio overviews (under ~150 words) are not indexed until they become full case studies. */
 export const INDEX_CASE_OVERVIEWS = false;
