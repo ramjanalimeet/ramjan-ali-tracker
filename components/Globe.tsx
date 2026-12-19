@@ -203,8 +203,10 @@ export function Globe({ pins, label }: { pins: GlobePin[]; label: string }) {
 
         const pinAt = (ev: PointerEvent) => {
           const box = canvas.getBoundingClientRect();
-          const x = ev.clientX - box.left;
-          const y = ev.clientY - box.top;
+          // Page zoom makes the on-screen box differ from the canvas's CSS size.
+          const k = box.width ? size / box.width : 1;
+          const x = (ev.clientX - box.left) * k;
+          const y = (ev.clientY - box.top) * k;
           let best = -1;
           let bestD = 14 * 14;
           for (const s of screen) {
