@@ -70,7 +70,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
       <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
       <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
-      <Metric icon="inbox" label="Website inbounds" value={String(selected.inbounds)} detail="Website form enquiries" />
+      <Metric icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
       <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
       <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
     </div>
