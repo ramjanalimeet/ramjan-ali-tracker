@@ -4449,3 +4449,11 @@ html:has(.adm-modal[open]) {
   .adm-login input { min-height: 52px; border-radius: 14px; font-size: 16px; }
   .adm-login button[type=submit], .adm-login .adm-btn.primary { min-height: 52px; border-radius: 14px; font-size: 16px; }
 }
+
+/* Overview stat cards: same compact cards as the other pages, 4 + 4 grid with income spanning two */
+.adm .adm-overview-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.adm .adm-overview-stats .adm-project-stat:first-child { grid-column: span 2; }
+@media (max-width: 760px) {
+  .adm .adm-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm .adm-overview-stats .adm-project-stat:last-child:nth-child(odd) { grid-column: auto; }
+}

@@ -42,6 +42,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   const max = Math.max(1, ...chart.map((m) => m.amountCents));
   const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const periodLabel = yearMode ? String(selectedYear) : monthLabel;
+  const incomeLabel = yearMode ? String(selectedYear) : new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const shiftMonth = (offset: number) => {
     const [currentYear, currentMonth] = selectedMonth.split("-").map(Number);
     const date = new Date(Date.UTC(currentYear, currentMonth - 1 + offset, 1));
@@ -64,15 +65,14 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
         </div>
       </div>
     </div>
-    <div className="adm-growth-stats">
-      <Metric icon="checklist" label="Total income" value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
-      <Metric icon="sparkle" label="Monthly recurring" value={money(g.monthlyRecurringCents)} detail="Current active monthly projects" />
-      <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
-      <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
-      <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
-      <Metric icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
-      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
-      <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
+    <div className="adm-project-summary adm-compact-stats adm-overview-stats" aria-label="Overview summary">
+      <Metric icon="checklist" tone="green" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
+      <Metric icon="folder" tone="blue" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
+      <Metric icon="calendar" tone="amber" label="Meetings" value={String(selected.meetings)} detail={`In ${periodLabel}`} />
+      <Metric icon="users" tone="green" label="New clients" value={String(selected.clients)} detail="From project start dates" />
+      <Metric icon="inbox" tone="blue" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
+      <Metric icon="sparkle" tone="amber" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
+      <Metric icon="video" tone="red" label="Videos published" value={String(selected.published)} detail="Published content" />
     </div>
     <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
@@ -83,6 +83,6 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   </div>;
 }
 
-function Metric({ icon, label, value, detail }: { icon: string; label: string; value: string; detail: string }) {
-  return <div className="adm-growth-metric" title={detail}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b></div>;
+function Metric({ icon, tone, label, value, detail }: { icon: string; tone: string; label: string; value: string; detail: string }) {
+  return <div className="adm-project-stat"><span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>;
 }
