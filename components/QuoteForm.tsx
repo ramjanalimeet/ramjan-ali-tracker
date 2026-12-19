@@ -4,14 +4,23 @@ import { useState } from "react";
 
 /** What a visitor can ask for. No prices: every quote is sent after a free review of the business. */
 export const QUOTE_SERVICES = [
-  { id: "local-seo", label: "Local SEO", hint: "Google Maps, Business Profile, service and area pages" },
-  { id: "ai-visibility", label: "GEO & AI Visibility", hint: "Get recommended by ChatGPT, Gemini and AI Overviews" },
-  { id: "website-design", label: "Website design", hint: "A fast, SEO-ready site built for calls and bookings" },
-  { id: "seo-audit", label: "SEO audit", hint: "A full review with a prioritized fix list" },
-  { id: "not-sure", label: "Not sure yet", hint: "Tell me your goal and I'll recommend the right plan" },
+  { id: "local-seo", label: "Local SEO", hint: "Google Maps rankings" },
+  { id: "ai-visibility", label: "GEO & AI Visibility", hint: "ChatGPT, Gemini, AI Overviews" },
+  { id: "website-design", label: "Website design", hint: "Fast, SEO-ready, built for calls" },
+  { id: "seo-audit", label: "SEO audit", hint: "A prioritized fix list" },
+  { id: "not-sure", label: "Not sure yet", hint: "I'll recommend the right plan" },
 ] as const;
 
 export type QuoteServiceId = (typeof QUOTE_SERVICES)[number]["id"];
+
+/** Small line icons for the service tiles (24px grid, stroked with currentColor). */
+const ICONS: Record<QuoteServiceId, React.ReactNode> = {
+  "local-seo": <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />,
+  "ai-visibility": <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7-5.6-1.9L10.1 9 12 3.5ZM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />,
+  "website-design": <path d="M3.5 5.5h17v11h-17zM8.5 20h7M12 16.5V20M3.5 9h17" />,
+  "seo-audit": <path d="M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM15.5 15.5l5 5M7.5 10.5l2 2 3.5-4" />,
+  "not-sure": <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8M12 17h.01" />,
+};
 
 type Status = "idle" | "sending" | "done" | "error";
 
@@ -93,59 +102,69 @@ export function QuoteForm({
   }
 
   return (
-    <form className="hire-body" onSubmit={submit}>
+    <form className="hire-body qf" onSubmit={submit}>
       <fieldset>
-        <legend>
-          What do you need? <span className="hire-opt">choose any</span>
+        <legend className="qf-legend">
+          <span className="qf-num" aria-hidden="true">1</span> Your details
         </legend>
-        <div className="hire-plans">
+        <div className="hire-grid">
+          <label>
+            Your name
+            <input required autoComplete="name" value={f.name} onChange={set("name")} placeholder="Jane Smith" />
+          </label>
+          <label>
+            Email
+            <input required type="email" autoComplete="email" value={f.email} onChange={set("email")} placeholder="you@business.com" />
+          </label>
+          <label>
+            <span>
+              Phone <span className="qf-opt">optional</span>
+            </span>
+            <input type="tel" autoComplete="tel" value={f.phone} onChange={set("phone")} placeholder="+1 555 123 4567" />
+          </label>
+          <label>
+            Business name
+            <input autoComplete="organization" value={f.business} onChange={set("business")} placeholder="Smith Plumbing" />
+          </label>
+          <label>
+            Website
+            <input autoComplete="url" value={f.website} onChange={set("website")} placeholder="yourbusiness.com" />
+          </label>
+          <label>
+            City or service area
+            <input value={f.location} onChange={set("location")} placeholder="e.g. Austin, TX" />
+          </label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend className="qf-legend">
+          <span className="qf-num" aria-hidden="true">2</span> What do you need? <span className="qf-opt">choose any</span>
+        </legend>
+        <div className="qf-svcs">
           {QUOTE_SERVICES.map((s) => {
             const on = services.includes(s.id);
             return (
-              <label className={`hire-plan${on ? " on" : ""}`} key={s.id}>
+              <label className={`qf-svc${on ? " on" : ""}`} key={s.id}>
                 <input type="checkbox" name="services" value={s.id} checked={on} onChange={() => toggle(s.id)} />
-                <span className="hire-radio" aria-hidden="true" />
-                <span className="hire-plan-main">
-                  <span className="hire-plan-top">
-                    <b>{s.label}</b>
-                  </span>
-                  <span className="hire-includes">{s.hint}</span>
+                <svg className="qf-ic" viewBox="0 0 24 24" aria-hidden="true">
+                  {ICONS[s.id]}
+                </svg>
+                <span className="qf-svc-txt">
+                  <b>{s.label}</b>
+                  <small>{s.hint}</small>
                 </span>
+                <span className="qf-tick" aria-hidden="true" />
               </label>
             );
           })}
         </div>
       </fieldset>
-      <div className="hire-grid">
-        <label>
-          Your name
-          <input required autoComplete="name" value={f.name} onChange={set("name")} />
-        </label>
-        <label>
-          Email
-          <input required type="email" autoComplete="email" value={f.email} onChange={set("email")} />
-        </label>
-        <label>
-          Phone
-          <input type="tel" autoComplete="tel" value={f.phone} onChange={set("phone")} placeholder="Optional" />
-        </label>
-        <label>
-          Business name
-          <input autoComplete="organization" value={f.business} onChange={set("business")} />
-        </label>
-        <label>
-          Website
-          <input autoComplete="url" value={f.website} onChange={set("website")} placeholder="yourbusiness.com" />
-        </label>
-        <label>
-          City or service area
-          <input value={f.location} onChange={set("location")} placeholder="e.g. Austin, TX" />
-        </label>
-      </div>
       <label>
-        About your business and goals
+        <span>
+          About your business and goals <span className="qf-opt">optional</span>
+        </span>
         <textarea
-          rows={4}
+          rows={3}
           value={f.message}
           onChange={set("message")}
           placeholder="Your trade, how many locations, what you want more of…"

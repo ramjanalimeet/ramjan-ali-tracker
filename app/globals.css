@@ -4646,7 +4646,7 @@ dialog.hire::backdrop {
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
-.hire-body label:not(.hire-plan) {
+.hire-body label:not(.hire-plan):not(.qf-svc) {
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -5449,5 +5449,143 @@ table.cmp {
     grid-template-columns: 1fr;
     grid-template-areas: "intro" "form" "more";
     row-gap: 32px;
+  }
+}
+
+/* Quote form (Hire popup and /contact): numbered sections, details first, then service tiles. */
+.qf {
+  gap: 22px;
+}
+.qf .qf-legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.qf-num {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.qf-opt {
+  color: var(--mute);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.qf .hire-grid {
+  column-gap: 12px;
+  row-gap: 14px;
+}
+.qf-svcs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.qf-svc {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.qf-svc:hover {
+  border-color: var(--ink-2);
+}
+.qf-svc:active {
+  transform: scale(0.98);
+}
+/* The real checkbox stays focusable for keyboards and screen readers, but invisible. */
+.hire-body .qf-svc input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.qf-svc:has(input:focus-visible) {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+.qf-ic {
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 11px;
+  background: var(--bg);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: background 0.15s;
+}
+.qf-svc-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.qf-svc-txt b {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.qf-svc-txt small {
+  font-size: 12.5px;
+  color: var(--mute);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.qf-tick {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line);
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.qf-svc.on {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+}
+.qf-svc.on .qf-ic {
+  background: var(--accent);
+}
+.qf-svc.on .qf-tick {
+  border-color: var(--ink);
+  background: var(--ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%23c6f432' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 13px no-repeat;
+}
+/* "Not sure yet" spans the full row so five tiles sit neatly in two columns. */
+.qf-svc:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 560px) {
+  .qf-svcs,
+  .qf .hire-grid {
+    grid-template-columns: 1fr;
   }
 }
