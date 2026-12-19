@@ -97,7 +97,7 @@ export default async function DashboardBlogPage({ params }: Props) {
               height: 900,
               caption: cover.alt,
             }
-          : `${SITE_URL}/opengraph-image`,
+          : `${SITE_URL}/assets/og-image.png`,
         ...(cover ? { thumbnailUrl: `${SITE_URL}${cover.thumbnail}` } : {}),
         author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: SITE_NAME, url: `${SITE_URL}/about` },
         publisher: { "@id": `${SITE_URL}/#business` },

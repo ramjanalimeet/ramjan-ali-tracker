@@ -6,8 +6,8 @@ const COVERS = covers as Record<string, BlogCover>;
 
 /** Fallback for dashboard posts that have no generated cover yet. */
 export const DEFAULT_BLOG_COVER: BlogCover = {
-  url: "/opengraph-image",
-  thumbnail: "/opengraph-image",
+  url: "/assets/og-image.png",
+  thumbnail: "/assets/og-image.png",
   alt: "",
 };
 

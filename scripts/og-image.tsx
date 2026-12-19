@@ -1,20 +1,19 @@
-import { readFile } from "node:fs/promises";
+// Draws the default share card to public/assets/og-image.png.
+// Run after changing the text or portrait: npx tsx scripts/og-image.tsx
+// (A static file, because rendering it inside the Worker on each request failed with a 500.)
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { OG_ALT } from "@/lib/site";
 
-export const alt = OG_ALT;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+const size = { width: 1200, height: 630 };
 
-// Prerendered at build time, so the portrait is read from disk once and baked into the PNG.
 // The share card shows the face, the name and the positioning together, so links shared on
 // Google, LinkedIn, Facebook and X are recognisable at a glance.
-export default async function OpengraphImage() {
+async function main() {
   const portrait = await readFile(join(process.cwd(), "public/assets/ramjan-ali-akash-portrait.jpg"));
   const src = `data:image/jpeg;base64,${portrait.toString("base64")}`;
 
-  return new ImageResponse(
+  const image = new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", background: "#111210", color: "#F2F3F0" }}>
       <div
         style={{
@@ -61,4 +60,7 @@ export default async function OpengraphImage() {
     </div>,
     size,
   );
+  await writeFile(join(process.cwd(), "public/assets/og-image.png"), Buffer.from(await image.arrayBuffer()));
 }
+
+main();
