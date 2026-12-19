@@ -4309,3 +4309,143 @@ html:has(.adm-modal[open]) {
   .adm-modal.adm-project-panel { width: min(655px, calc(100vw / 0.8)); height: calc(100dvh / 0.8); }
   .adm-toasts { max-width: calc(100vw / 0.8 - 32px); }
 }
+
+/* =====================================================================
+   Phone app layer (760px and below)
+   One place for the mobile look: large titles with a compact bar that
+   appears on scroll, a frosted tab bar, compact stat cards, scrolling
+   filter chips, a floating "create" button and bottom-sheet forms.
+   Desktop is not affected. Kept last so it wins over earlier rules.
+   ===================================================================== */
+.adm-m-title { display: none; }
+@media (max-width: 760px) {
+  .adm { --m-bg: #f5f6f2; --m-card: #fff; --m-line: #e7e9e3; --m-green: #2e6b1f; --m-tint: #e6f4d7; --m-radius: 18px; background: var(--m-bg); -webkit-tap-highlight-color: transparent; }
+  body:has(.adm) { background: var(--m-bg); }
+
+  /* Compact top bar: invisible over the large title, frosted once you scroll. */
+  .adm .adm-topbar { position: sticky; top: 0; z-index: 60; justify-content: center; height: calc(46px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 16px 0;
+    border-bottom: 1px solid transparent; background: transparent; backdrop-filter: none; transition: background .2s ease, border-color .2s ease; }
+  .adm .adm-topbar .adm-crumb { opacity: 0; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease; font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+  .adm .adm-topbar .adm-crumb svg { display: none; }
+  .adm.scrolled .adm-topbar { background: rgba(245, 246, 242, .82); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom-color: rgba(0, 0, 0, .06); }
+  .adm.scrolled .adm-topbar .adm-crumb { opacity: 1; transform: none; }
+
+  /* Page frame and large titles */
+  .adm .adm-page { padding: 0 16px calc(96px + env(safe-area-inset-bottom)); }
+  .adm .adm-page:has(.adm-inbox) { padding: 0; }
+  .adm .adm-head h1, .adm .adm-growth-heading h1, .adm .adm-m-title { margin: 0; font-size: 32px; font-weight: 760; letter-spacing: -.035em; line-height: 1.08; color: var(--a-ink); }
+  .adm .adm-m-title { display: block; margin: 2px 0 16px; }
+  .adm .adm-head { display: flex; flex-flow: row wrap; align-items: flex-end; gap: 12px 10px; margin: 2px 0 4px; }
+  .adm .adm-head, .adm .adm-contacts-head { width: 100%; min-width: 0; max-width: 100%; flex-direction: row; align-items: flex-end; }
+  .adm .adm-head > * { min-width: 0; max-width: 100%; }
+  .adm .adm-contacts { grid-template-columns: minmax(0, 1fr); }
+  .adm .adm-head .adm-hint { white-space: normal; }
+  .adm .adm-head > div:first-child:has(h1) { flex: 1 1 100%; min-width: 0; }
+  .adm .adm-head .adm-earnings-filters { flex-wrap: wrap; width: 100%; }
+  .adm .adm-head .adm-earnings-filters select { min-width: 140px; }
+  .adm .adm-head .adm-earnings-filters :is(label, .adm-project-search) { flex: 1 1 180px; }
+  .adm .adm-head > h1 { flex: 1 1 auto; }
+  .adm .adm-head .adm-hint, .adm .adm-head > div > p { margin-top: 6px; color: #747b70; font-size: 14px; line-height: 1.35; }
+  .adm .adm-head :is(.adm-head-actions, .adm-meeting-header-actions, .adm-goals-head-actions, .adm-earnings-filters) { display: flex; flex-wrap: nowrap; gap: 8px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .adm .adm-head :is(.adm-head-actions, .adm-meeting-header-actions)::-webkit-scrollbar { display: none; }
+
+  /* Buttons and fields: thumb-sized, and 16px text so iPhone does not zoom on focus. */
+  .adm .adm-btn { min-height: 40px; padding-inline: 16px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: transform .12s ease; }
+  .adm :is(button, .adm-btn, .adm-chip, .adm-project-stat):active { transform: scale(.97); }
+  .adm input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), .adm select, .adm textarea, .adm-modal input:not([type=checkbox]):not([type=radio]):not([type=file]), .adm-modal select, .adm-modal textarea { font-size: 16px; }
+  .adm :is(input[type=search], input[aria-label^="Search"], .adm-project-search input, .adm-contact-search input) { min-height: 44px; border-radius: 12px; }
+
+  /* Cards */
+  .adm .adm-card { border-color: var(--m-line); border-radius: var(--m-radius); background: var(--m-card); box-shadow: 0 1px 2px rgba(20, 30, 15, .04); }
+
+  /* Stat cards: compact two-up grid instead of a screen of tall tiles. */
+  .adm .adm-project-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .adm .adm-project-stat { grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 1px; align-items: center; min-height: 0; padding: 11px 12px;
+    border: 1px solid var(--m-line); border-radius: 16px; background: var(--m-card); box-shadow: 0 1px 2px rgba(20, 30, 15, .04); font-size: 12px; }
+  .adm .adm-project-stat > .adm-project-stat-icon { grid-row: 1 / span 3; width: 30px; height: 30px; border-radius: 10px; }
+  .adm .adm-project-stat > span:not(.adm-project-stat-icon) { overflow: hidden; color: #6c7468; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+  .adm .adm-project-stat strong { font-size: 20px; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .adm .adm-project-stat small { overflow: hidden; color: #8b9187; font-size: 11px; white-space: nowrap; text-overflow: ellipsis; }
+  .adm .adm-project-stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+  /* Overview: two-up metric cards and the month/year pickers side by side. */
+  .adm .adm-growth-heading { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 4px; }
+  .adm .adm-growth-period-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .adm .adm-growth-period-controls > * { justify-content: space-between; min-width: 0; }
+  .adm .adm-growth-month-nav .adm-growth-period-label, .adm .adm-growth-year-nav .adm-growth-period-label { min-width: 0; padding: 0 2px; font-size: 13px; }
+  .adm .adm-growth-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; overflow: visible; padding: 0; }
+  .adm .adm-growth-metric { display: grid; grid-template-columns: 30px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; align-items: center; min-height: 0; padding: 11px 12px;
+    border-radius: 16px; box-shadow: 0 1px 2px rgba(20, 30, 15, .04); }
+  .adm .adm-growth-metric:hover { transform: none; }
+  .adm .adm-growth-metric-icon { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 10px; }
+  .adm .adm-growth-metric-label { min-height: 0; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+  .adm .adm-growth-metric b { font-size: 20px; letter-spacing: -.02em; }
+  .adm .adm-growth-bars { min-width: 0; height: 200px; gap: 6px; }
+
+  /* Filter chips: one swipeable row, edge to edge. */
+  .adm .adm-page .adm-chips { flex-wrap: nowrap; gap: 8px; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .adm .adm-page .adm-chips::-webkit-scrollbar { display: none; }
+  .adm .adm-page .adm-chip { flex: 0 0 auto; min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 14px; }
+  .adm .adm-card .adm-chips { margin-inline: -14px; padding-inline: 14px; }
+
+  /* Lists and tables sit in rounded white cards. */
+  .adm .adm-table tbody tr { -webkit-tap-highlight-color: transparent; }
+  .adm .adm-table td { padding-block: 12px; }
+
+  /* Floating create button above the tab bar (New project, Add contact, …). */
+  .adm .adm-page .adm-head .adm-btn.primary { position: fixed; right: 16px; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 70; gap: 8px; min-height: 52px; padding: 0 20px 0 18px;
+    border-radius: 999px; background: #1d211b; color: #fff; font-size: 15px; box-shadow: 0 10px 24px rgba(20, 25, 16, .24), 0 2px 6px rgba(20, 25, 16, .16); }
+  .adm .adm-page .adm-head .adm-btn.primary:not(:has(svg))::before { content: "+"; margin-right: 2px; font-size: 22px; font-weight: 400; line-height: 1; }
+  .adm .adm-loans .adm-head .adm-btn.primary { position: static; min-height: 40px; padding-inline: 16px; box-shadow: none; font-size: 14px; }
+  .adm .adm-loans .adm-head .adm-btn.primary::before { content: none; }
+  .adm:has(.adm-modal[open]) .adm-head .adm-btn.primary, .adm:has(.adm-sheet) .adm-head .adm-btn.primary { visibility: hidden; }
+
+  /* Tab bar: frosted glass, tinted pill behind the active icon. */
+  .adm .adm-tabbar { height: calc(62px + env(safe-area-inset-bottom)); padding: 6px 8px env(safe-area-inset-bottom); border-top: 1px solid rgba(0, 0, 0, .06);
+    background: rgba(255, 255, 255, .8); backdrop-filter: saturate(180%) blur(22px); -webkit-backdrop-filter: saturate(180%) blur(22px); box-shadow: none; }
+  .adm .adm-tabbar button { height: 50px; gap: 4px; border-radius: 0; color: #70776c; font-size: 11px; font-weight: 550; }
+  .adm .adm-tabbar button svg { box-sizing: content-box; width: 22px; height: 22px; padding: 4px 16px; border-radius: 999px; transition: background .2s ease, color .2s ease; }
+  .adm .adm-tabbar button.active { background: none; color: var(--m-green); font-weight: 700; }
+  .adm .adm-tabbar button.active svg { background: var(--m-tint); }
+  .adm .adm-tabbar .adm-badge { top: 0; left: calc(50% + 6px); border: 2px solid #fff; }
+
+  /* "More" sheet */
+  .adm .adm-sheet { padding: 8px 16px 16px; border-radius: 24px 24px 0 0; }
+  .adm .adm-sheet-grid button { min-height: 76px; border: 0; border-radius: 16px; background: #f4f5f1; font-weight: 550; }
+  .adm .adm-sheet-grid button.active { background: var(--m-tint); }
+  .adm .adm-sheet-foot :is(button, a) { height: 44px; border-radius: 12px; }
+
+  /* Forms open as bottom sheets. */
+  .adm-modal, .adm-modal.wide, .adm .adm-modal, .adm-modal.adm-project-panel { inset: 0; width: 100%; max-width: 100%; height: auto; max-height: 92dvh; margin: auto 0 0; border-radius: 24px 24px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); }
+  .adm-modal[open] { animation: adm-sheet-up .28s cubic-bezier(.2, .8, .2, 1); }
+  .adm-modal::backdrop { background: rgba(16, 20, 14, .42); backdrop-filter: blur(2px); }
+  .adm-modal .adm-modal-box, .adm .adm-modal .adm-modal-box { min-height: 0; max-height: 92dvh; }
+  .adm-modal .adm-modal-head, .adm .adm-modal .adm-modal-head { position: relative; padding: 22px 16px 12px 20px; border-bottom: 1px solid var(--a-line); background: #fff; }
+  .adm-modal .adm-modal-head::before { content: ""; position: absolute; top: 8px; left: 50%; width: 38px; height: 5px; margin-left: -19px; border-radius: 99px; background: #d9dcd5; }
+  .adm-modal .adm-modal-head h2 { font-size: 18px; letter-spacing: -.02em; }
+  .adm-modal .adm-modal-body { padding: 16px 20px; }
+  .adm-modal .adm-modal-foot, .adm .adm-modal .adm-modal-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: #fff; }
+  .adm-modal .adm-modal-foot .adm-btn { flex: 1; min-height: 48px; border-radius: 14px; font-size: 15px; }
+  .adm-modal .adm-modal-foot .adm-btn.primary { flex: 2 1 60%; margin-left: 0; }
+
+  /* Goals quick add: title on its own line, target and Add side by side. */
+  .adm .adm-goals-col .adm-goals-add, .adm .adm-goals-add { flex-wrap: wrap; }
+  .adm .adm-goals-col .adm-goals-add input:first-child { flex: 1 1 100%; }
+  .adm .adm-goals-col .adm-goals-add input.adm-goals-target { flex: 1 1 0; width: auto; height: 44px; }
+  .adm .adm-goals-col .adm-goals-add .adm-btn { flex: 0 0 auto; height: 44px; min-height: 44px; }
+  .adm-modal :is(input:not([type=checkbox]):not([type=radio]):not([type=file]), select) { min-height: 46px; border-radius: 12px; }
+  .adm-modal textarea { border-radius: 12px; }
+
+  /* Toasts float above the tab bar. */
+  .adm .adm-toasts { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}
+@keyframes adm-sheet-up { from { transform: translateY(100%); } }
+
+/* Login on phones: full-screen, no floating card. */
+@media (max-width: 760px) {
+  .adm-login { padding: 24px 20px; background: #f5f6f2; }
+  .adm-login .adm-login-card { width: 100%; max-width: 420px; border: 0; background: transparent; box-shadow: none; }
+  .adm-login input { min-height: 52px; border-radius: 14px; font-size: 16px; }
+  .adm-login button[type=submit], .adm-login .adm-btn.primary { min-height: 52px; border-radius: 14px; font-size: 16px; }
+}
