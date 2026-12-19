@@ -142,7 +142,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
       <div className="adm-contact-toolbar adm-lead-toolbar">
         <div className="adm-chips" role="group" aria-label="Filter leads">
           <button type="button" className={`adm-chip${filter === "this-month" ? " on" : ""}`} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>
-            {monthLabel(thisMonth)}<span>{stats.thisMonth}</span>
+            {new Date().toLocaleDateString("en-US", { month: "long" })}<span>{stats.thisMonth}</span>
           </button>
           <button type="button" className={`adm-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
             All<span>{stats.all}</span>

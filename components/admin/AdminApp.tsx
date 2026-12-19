@@ -375,7 +375,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
           {ready && <PageBoundary page={view ?? ""}>
             {view === "overview" && <OverviewView ctx={ctx} initial={initial?.view === "overview" ? initial.overview : undefined} />}
             {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
-            {view === "meetings" && <MeetingsView />}
+            {view === "meetings" && <MeetingsView onSetup={() => ctx.openSettings("website")} />}
             {view === "blogs" && <BlogsView ctx={ctx} />}
             {view === "contacts" && <ContactsView ctx={ctx} />}
             {view === "goals" && <GoalsView />}
