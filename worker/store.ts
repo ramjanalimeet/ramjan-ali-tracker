@@ -917,7 +917,8 @@ export class AdminStore extends DurableObject<Env> {
     for (const row of this.q<{ month: string; count: number }>(`${MEETING_ROWS} SELECT strftime('%Y-%m',start_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM meetings WHERE status NOT IN ('cancelled','rescheduled') GROUP BY month`)) {
       if (row.month) period(row.month).meetings += row.count;
     }
-    for (const row of this.q<{ month: string; count: number }>("SELECT strftime('%Y-%m',created_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM messages WHERE direction='in' AND channel='form' GROUP BY month")) {
+    for (const row of this.q<{ month: string; count: number }>(`SELECT strftime('%Y-%m',created_at/1000,'unixepoch','+6 hours') AS month,COUNT(*) AS count FROM messages m WHERE direction='in' AND channel='form'
+      AND NOT EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr)) GROUP BY month`)) {
       if (row.month) period(row.month).inbounds += row.count;
     }
     const firstMonthByClient = new Map<string, string>();
@@ -946,7 +947,7 @@ export class AdminStore extends DurableObject<Env> {
       repliesWeek: n("SELECT COUNT(*) n FROM messages WHERE direction='in' AND channel='email' AND created_at>=?", now() - 7 * DAY),
       contacts: n("SELECT COUNT(*) n FROM contacts"),
       activeSequences: n("SELECT COUNT(*) n FROM enrollments WHERE status='active'"),
-      leadsWeek: n("SELECT COUNT(*) n FROM messages WHERE direction='in' AND channel IN ('form','booking') AND created_at>=?", now() - 7 * DAY),
+      leadsWeek: n("SELECT COUNT(*) n FROM messages m WHERE direction='in' AND channel IN ('form','booking') AND created_at>=? AND NOT EXISTS (SELECT 1 FROM spam_conversations s WHERE (m.contact_id!='' AND s.contact_id=m.contact_id) OR (m.from_addr!='' AND s.email=m.from_addr))", now() - 7 * DAY),
       upcomingBookings: this.q("SELECT id,title,start_at,name,email,meeting_url,status FROM bookings WHERE start_at>=? AND status!='cancelled' ORDER BY start_at LIMIT 5", now() - 3600_000),
       recentInbox: this.q(`SELECT id,channel,from_addr,from_name,subject,body,read,created_at FROM messages m
         WHERE direction='in' AND channel IN ('email','form','booking')
