@@ -3,15 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { AppCtx } from "./AdminApp";
 import type { Message } from "./types";
-import { api, Brand, Empty, fmtDateTime, Icon, Modal, timeAgo } from "./ui";
-
-const FILTERS = [
-  { id: "", label: "All" },
-  { id: "email", label: "Replies" },
-  { id: "form", label: "Forms" },
-  { id: "booking", label: "Bookings" },
-  { id: "spam", label: "Spam" },
-];
+import { api, Brand, Empty, fmtDateTime, Icon, initials, Modal, timeAgo } from "./ui";
 
 type ReplyAttachment = { filename: string; contentType: string; content: string; size: number };
 
@@ -19,10 +11,41 @@ function messageMeta(message: Message): { fields?: Record<string, string>; attac
   try { return JSON.parse(message.meta || "{}"); } catch { return {}; }
 }
 
+type LeadFilter = "this-month" | "month" | "all" | "spam";
+
+const SOURCE: Record<string, string> = { form: "Website form", booking: "Booking", email: "Email" };
+const AVATAR_TONES = ["#e8f5c8", "#dcefff", "#fde8d7", "#ece5ff", "#d9f4ec", "#fde2e7"];
+
+function monthKey(t: number): string {
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function monthLabel(key: string, short = false): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: short ? "short" : "long", year: "numeric" });
+}
+
+function leadName(m: Message): string {
+  return m.from_name || m.contact_name || m.from_addr;
+}
+
+function leadServices(m: Message): string[] {
+  const raw = messageMeta(m).fields?.services ?? "";
+  return raw.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+}
+
+function toneFor(s: string): string {
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return AVATAR_TONES[h % AVATAR_TONES.length];
+}
+
 export function InboxView({ ctx }: { ctx: AppCtx }) {
   const [items, setItems] = useState<Message[] | null>(null);
   const [spamItems, setSpamItems] = useState<Message[]>([]);
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState<LeadFilter>("this-month");
+  const [month, setMonth] = useState(() => monthKey(Date.now()));
   const [sel, setSel] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -53,13 +76,41 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
     };
   }, [load]);
 
-  const shown = useMemo(
-    () =>
-      filter === "spam" ? spamItems : (items ?? []).filter((m) => !filter || m.channel === filter),
-    [items, spamItems, filter],
-  );
+  const thisMonth = monthKey(Date.now());
+  const lastMonth = (() => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return monthKey(d.getTime()); })();
+
+  const stats = useMemo(() => {
+    const list = items ?? [];
+    const byMonth = (key: string) => list.filter((m) => monthKey(m.created_at) === key).length;
+    return {
+      thisMonth: byMonth(thisMonth),
+      lastMonth: byMonth(lastMonth),
+      unread: list.filter((m) => !m.read).length,
+      all: list.length,
+      spam: spamItems.length,
+    };
+  }, [items, spamItems, thisMonth, lastMonth]);
+
+  const months = useMemo(() => {
+    const keys = new Set((items ?? []).map((m) => monthKey(m.created_at)));
+    keys.add(thisMonth);
+    keys.add(month);
+    return [...keys].sort().reverse();
+  }, [items, thisMonth, month]);
+
+  const shown = useMemo(() => {
+    if (filter === "spam") return spamItems;
+    const list = items ?? [];
+    if (filter === "all") return list;
+    const key = filter === "this-month" ? thisMonth : month;
+    return list.filter((m) => monthKey(m.created_at) === key);
+  }, [items, spamItems, filter, month, thisMonth]);
+
   const current = [...(items ?? []), ...spamItems].find((m) => (m.contact_id || m.id) === sel) ?? null;
-  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.id, f.id === "spam" ? spamItems.length : (items ?? []).filter((m) => !f.id || m.channel === f.id).length])), [items, spamItems]);
+  const change = stats.thisMonth - stats.lastMonth;
+  const emptyText = filter === "spam" ? "Nothing in spam. Leads you mark as spam land here."
+    : filter === "all" ? "Website enquiries, bookings and email replies will appear here."
+    : `No leads in ${monthLabel(filter === "this-month" ? thisMonth : month)} yet.`;
 
   const refreshNow = async () => {
     setRefreshing(true);
@@ -79,11 +130,14 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
   };
 
   return (
-    <div className={`adm-inbox${current ? " has-sel" : ""}`}>
-      <div className="adm-inbox-list">
+    <div className={`adm-inbox adm-leads${current ? " has-sel" : ""}`}>
+      <header className="adm-leads-head">
         <div className="adm-inbox-top">
-          <h1>Inbox</h1>
-          <button className={`adm-icon-btn adm-refresh${refreshing ? " spinning" : ""}`} type="button" onClick={() => void refreshNow()} aria-label="Refresh inbox" title="Refresh inbox" disabled={refreshing}>
+          <div className="adm-leads-title">
+            <h1>Leads</h1>
+            <p>Every enquiry from your website, bookings and email.</p>
+          </div>
+          <button className={`adm-icon-btn adm-refresh${refreshing ? " spinning" : ""}`} type="button" onClick={() => void refreshNow()} aria-label="Refresh leads" title="Refresh leads" disabled={refreshing}>
             <Icon name="refresh" size={16} />
           </button>
           <button
@@ -99,36 +153,93 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
             <Icon name="check" size={14} /><span className="adm-mark-label">Mark all read</span>
           </button>
         </div>
-        <div className="adm-chips">
-          {FILTERS.map((f) => (
-            <button key={f.id} className={`adm-chip${filter === f.id ? " on" : ""}`} onClick={() => setFilter(f.id)} aria-pressed={filter === f.id}>
-              {f.label}<span>{counts[f.id] ?? 0}</span>
-            </button>
-          ))}
+        <div className="adm-lead-stats">
+          <button type="button" className={`adm-lead-stat accent${filter === "this-month" ? " on" : ""}`} onClick={() => setFilter("this-month")}>
+            <span className="adm-lead-stat-ico"><Icon name="calendar" size={16} /></span>
+            <span className="adm-lead-stat-label">This month</span>
+            <b>{items ? stats.thisMonth : "–"}</b>
+            <small className={change > 0 ? "up" : change < 0 ? "down" : ""}>
+              {items ? (change === 0 ? "Same as last month" : `${change > 0 ? "▲" : "▼"} ${Math.abs(change)} vs last month`) : "\u00a0"}
+            </small>
+          </button>
+          <button type="button" className={`adm-lead-stat${filter === "month" && month === lastMonth ? " on" : ""}`} onClick={() => { setMonth(lastMonth); setFilter("month"); }}>
+            <span className="adm-lead-stat-ico"><Icon name="clock" size={16} /></span>
+            <span className="adm-lead-stat-label">Last month</span>
+            <b>{items ? stats.lastMonth : "–"}</b>
+            <small>{monthLabel(lastMonth)}</small>
+          </button>
+          <button type="button" className="adm-lead-stat" onClick={() => setFilter("all")}>
+            <span className="adm-lead-stat-ico"><Icon name="mail" size={16} /></span>
+            <span className="adm-lead-stat-label">Needs reply</span>
+            <b>{items ? stats.unread : "–"}</b>
+            <small>Unread leads</small>
+          </button>
+          <button type="button" className={`adm-lead-stat${filter === "all" ? " on" : ""}`} onClick={() => setFilter("all")}>
+            <span className="adm-lead-stat-ico"><Icon name="users" size={16} /></span>
+            <span className="adm-lead-stat-label">All leads</span>
+            <b>{items ? stats.all : "–"}</b>
+            <small>{stats.spam} in spam</small>
+          </button>
+        </div>
+      </header>
+      <div className="adm-inbox-list">
+        <div className="adm-lead-filters" role="group" aria-label="Filter leads">
+          <button type="button" className={filter === "this-month" ? "on" : ""} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>
+            Current month<span>{stats.thisMonth}</span>
+          </button>
+          <label className={`adm-lead-month${filter === "month" ? " on" : ""}`}>
+            <select value={filter === "month" ? month : ""} onChange={(e) => { setMonth(e.target.value); setFilter("month"); }} aria-label="Choose a month">
+              <option value="" disabled>Month</option>
+              {months.map((key) => <option key={key} value={key}>{monthLabel(key, true)}</option>)}
+            </select>
+            <Icon name="chevron" size={13} />
+          </label>
+          <button type="button" className={filter === "all" ? "on" : ""} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+            All<span>{stats.all}</span>
+          </button>
+          <button type="button" className={`spam${filter === "spam" ? " on" : ""}`} aria-pressed={filter === "spam"} onClick={() => setFilter("spam")}>
+            Spam<span>{stats.spam}</span>
+          </button>
+        </div>
+        <div className="adm-lead-count">
+          <span>{filter === "spam" ? "Spam" : filter === "all" ? "All leads" : monthLabel(filter === "this-month" ? thisMonth : month)}</span>
+          <b>{shown.length} {shown.length === 1 ? "lead" : "leads"}</b>
         </div>
         {!items ? (
           <div className={`adm-inbox-loading${refreshing ? " show" : ""}`}><div className="adm-skel" /></div>
         ) : shown.length ? (
-          <ul className="adm-mlist">
-            {shown.map((m) => (
-              <li key={m.id} className={`${m.read ? "" : "unread"}${sel === (m.contact_id || m.id) ? " sel" : ""}`} onClick={() => open(m)} aria-current={sel === (m.contact_id || m.id) ? "true" : undefined}
-                tabIndex={0} role="button" onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); void open(m); } }}>
-                <Brand platform={m.channel} size={28} />
-                <div className="adm-mlist-main">
-                  <div className="adm-mlist-top">
-                    <b>{m.from_name || m.contact_name || m.from_addr}</b>
-                    <time>{timeAgo(m.created_at)}</time>
+          <ul className="adm-mlist adm-lead-list">
+            {shown.map((m) => {
+              const name = leadName(m);
+              const services = leadServices(m);
+              const isSel = sel === (m.contact_id || m.id);
+              return (
+                <li key={m.id} className={`${m.read ? "" : "unread"}${isSel ? " sel" : ""}`} onClick={() => open(m)} aria-current={isSel ? "true" : undefined}
+                  tabIndex={0} role="button" onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); void open(m); } }}>
+                  <span className="adm-lead-avatar" style={{ background: toneFor(name) }} aria-hidden>
+                    {initials(name)}
+                    <span className="adm-lead-src"><Brand platform={m.channel} size={16} /></span>
+                  </span>
+                  <div className="adm-mlist-main">
+                    <div className="adm-mlist-top">
+                      <b>{name}</b>
+                      <time title={fmtDateTime(m.created_at)}>{timeAgo(m.created_at)}</time>
+                    </div>
+                    <div className="adm-lead-meta">
+                      <span className={`adm-lead-chan ${m.channel}`}>{SOURCE[m.channel] ?? m.channel}</span>
+                      {m.contact_company && <span className="adm-lead-co">{m.contact_company}</span>}
+                    </div>
+                    {services.length > 0 ? (
+                      <div className="adm-lead-tags">{services.map((s) => <span key={s}>{s}</span>)}</div>
+                    ) : m.subject ? <span className="adm-mlist-subj">{m.subject}</span> : null}
+                    <span className="adm-mlist-snip">{(messageMeta(m).fields?.message || m.body).replace(/\s+/g, " ").slice(0, 110)}</span>
                   </div>
-                  {m.subject && <span className="adm-mlist-subj">{m.subject}</span>}
-                  <span className="adm-mlist-snip">{m.body.replace(/\s+/g, " ").slice(0, 110)}</span>
-                </div>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <Empty icon="inbox" title="Nothing here yet">
-            Email replies, website submissions and bookings appear here.
-          </Empty>
+          <Empty icon="inbox" title={filter === "spam" ? "No spam" : "No leads here yet"}>{emptyText}</Empty>
         )}
       </div>
       <div className="adm-inbox-detail">
@@ -146,7 +257,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
             }}
           />
         ) : (
-          <Empty icon="mail" title="Select a message" />
+          <Empty icon="mail" title="Select a lead">Pick a lead on the left to read it and reply.</Empty>
         )}
       </div>
     </div>
@@ -286,7 +397,7 @@ function Detail({ m, ctx, onBack, onDelete, onChanged, inSpam }: { m: Message; c
             {inSpam ? <button onClick={async () => {
               try { await api(`inbox/${m.id}/not-spam`, { body: {} }); }
               catch (error) { ctx.toast((error as Error).message, "error"); return; }
-              setActionsOpen(false); onBack(); onChanged(); ctx.refreshBadge(); ctx.toast("Moved to Inbox");
+              setActionsOpen(false); onBack(); onChanged(); ctx.refreshBadge(); ctx.toast("Moved to Leads");
             }}><Icon name="inbox" size={16} /> Not spam</button>
               : <button onClick={() => { setActionsOpen(false); setConfirmation(""); setConfirmAction("spam"); }}><Icon name="mail" size={16} /> Mark as spam</button>}
             <button className="danger" onClick={() => { setActionsOpen(false); setConfirmation(""); setConfirmAction("delete"); }}><Icon name="trash" size={16} /> Delete conversation</button>

@@ -443,7 +443,7 @@ function WebsiteSettings({ ctx }: { ctx: AppCtx }) {
 
       <section className="adm-connection-item">
         <div className="adm-connection-row">
-          <div><h3>Website forms</h3><p>Client enquiries go to Inbox</p></div>
+          <div><h3>Website forms</h3><p>Client enquiries go to Leads</p></div>
           <Status value={formsConnected ? "connected" : "not_connected"} />
           <button type="button" className="adm-btn sm" aria-expanded={editing === "forms"} onClick={() => setEditing(editing === "forms" ? null : "forms")}>Edit</button>
         </div>
