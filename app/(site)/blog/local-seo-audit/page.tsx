@@ -243,7 +243,7 @@ export default function LocalSeoAuditPage() {
       <li>Judging success by one ranking check. Rankings vary by day and location.</li>
       </ul>
       <h2 id="next">Want a professional audit?</h2>
-      <p>This self-audit catches the biggest issues. A professional <Link href="/seo-services/seo-audits">SEO audit</Link> goes deeper: rank grids across your whole service area, a full technical crawl, link comparisons and a prioritized 90-day plan. The quickest way to start is a <Link href="/book-a-call">free strategy call</Link>, where I review your profile, website and top three competitors, and you keep the findings either way.</p>
+      <p>This self-audit catches the biggest issues. A professional <Link href="/seo-services/seo-audits">SEO audit</Link> goes deeper: rank grids across your whole service area, a full technical crawl, link comparisons and a prioritized 90-day plan. The quickest way to start is a <Link href="/?book">free strategy call</Link>, where I review your profile, website and top three competitors, and you keep the findings either way.</p>
     </ArticleLayout>
   );
 }

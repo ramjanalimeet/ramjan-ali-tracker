@@ -8,7 +8,7 @@ import { type FaqItem } from "@/lib/site";
 const post = getPost("how-to-get-more-septic-pumping-customers")!;
 
 export const metadata = postMeta(post, {
-  title: "How to Get More Septic Pumping Customers: A 90-Day Google Plan",
+  title: "Get More Septic Pumping Customers: A 90-Day Google Plan",
   description:
     "A practical 90-day plan for septic companies to get more pumping, inspection and repair calls from Google Maps and search across a wide rural service area.",
 });
@@ -156,7 +156,7 @@ export default function HowToGetMoreSepticPumpingCustomersPage() {
       <li>Inspection requests and agent referrals.</li>
       <li>Review count and how recent the latest reviews are.</li>
       </ul>
-      <p>In areas where septic is common outside the cities, such as around Wilmington and Asheville in North Carolina or Savannah and Augusta in Georgia, the opportunity is often bigger than owners expect. For the full done-for-you version of this plan, see <Link href="/industries/septic-seo">septic SEO services</Link>, or book a <Link href="/book-a-call">free strategy call</Link> to review your profile, website and the competitors in your area.</p>
+      <p>In areas where septic is common outside the cities, such as around Wilmington and Asheville in North Carolina or Savannah and Augusta in Georgia, the opportunity is often bigger than owners expect. For the full done-for-you version of this plan, see <Link href="/industries/septic-seo">septic SEO services</Link>, or book a <Link href="/?book">free strategy call</Link> to review your profile, website and the competitors in your area.</p>
     </ArticleLayout>
   );
 }

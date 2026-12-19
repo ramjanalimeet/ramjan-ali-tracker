@@ -110,7 +110,7 @@ export function MobileCta() {
               </button>
             </div>
             <div className="mcta-actions">
-              <a className="mcta-call" href="/book-a-call" aria-label="Book a call">
+              <a className="mcta-call" href="/?book" aria-label="Book a call">
                 <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
                   <path
                     fill="currentColor"

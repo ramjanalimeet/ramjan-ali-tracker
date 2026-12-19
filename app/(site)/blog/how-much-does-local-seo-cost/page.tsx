@@ -232,7 +232,7 @@ export default function HowMuchDoesLocalSeoCostPage() {
       <h2 id="diy">Can you do it yourself?</h2>
       <p>Yes, partly. A motivated owner can handle the basics with the <Link href="/blog/local-seo-checklist-for-contractors">local SEO checklist for contractors</Link>: profile setup, reviews and accurate listings. The parts that are hardest to do yourself are consistent content, technical fixes, local link building and tracking, mostly because they take steady time every month.</p>
       <h2 id="next">Get a straight number for your business</h2>
-      <p>The best way to know what SEO should cost you is to look at your actual market. On a <Link href="/book-a-call">free strategy call</Link> I review your profile, website and top competitors, then tell you which plan fits, or whether you should wait. Plans start at {usd(fromPrice())} a month, month to month.</p>
+      <p>The best way to know what SEO should cost you is to look at your actual market. On a <Link href="/?book">free strategy call</Link> I review your profile, website and top competitors, then tell you which plan fits, or whether you should wait. Plans start at {usd(fromPrice())} a month, month to month.</p>
     </ArticleLayout>
   );
 }

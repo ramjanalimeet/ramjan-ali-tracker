@@ -18,7 +18,7 @@ export default function NotFound() {
           <Link className="btn btn-dark" href="/">
             Go to the homepage
           </Link>
-          <Link className="btn btn-ghost" href="/book-a-call">
+          <Link className="btn btn-ghost" href="/?book">
             Book a Call
           </Link>
         </div>

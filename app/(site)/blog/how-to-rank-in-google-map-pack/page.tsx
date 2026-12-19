@@ -448,7 +448,7 @@ export default function MapPackPage() {
         <Link href="/industries/pest-control-seo">pest control</Link> have steadier demand all year.
       </p>
       <p>
-        Want to know where you stand? <Link href="/book-a-call">Book a free strategy call</Link> and I will compare your
+        Want to know where you stand? <Link href="/?book">Book a free strategy call</Link> and I will compare your
         profile with the three businesses beating you in the map, or see how I handle it in my{" "}
         <Link href="/seo-services/local-seo">Local SEO service</Link>.
       </p>

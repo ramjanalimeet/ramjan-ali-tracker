@@ -8,7 +8,7 @@ import { type FaqItem } from "@/lib/site";
 const post = getPost("how-to-get-more-google-reviews")!;
 
 export const metadata = postMeta(post, {
-  title: "How Contractors Get More Google Reviews (Scripts & Templates)",
+  title: "How Contractors Get More Google Reviews: Scripts & Templates",
   description:
     "A review system for roofers, plumbers, HVAC and home service businesses: when to ask, word-for-word text and email scripts, reply templates and the rules.",
 });
@@ -188,7 +188,7 @@ export default function HowToGetMoreGoogleReviewsPage() {
       </div>
       <h2 id="next">Reviews are one part of the plan</h2>
       <p>Reviews work best alongside the right <Link href="/blog/google-business-profile-categories-for-contractors">profile categories</Link>, strong service pages and local links. They also feed AI assistants: many AI answers about &quot;the best plumber near me&quot; summarize your reviews, which is why review detail matters for <Link href="/seo-services/ai-visibility">AI search visibility</Link> too.</p>
-      <p>Every <Link href="/seo-services/local-seo">Local SEO</Link> plan I run includes a review request system set up for your team. If you want a second pair of eyes on your current reviews and how they compare with the businesses beating you, book a <Link href="/book-a-call">free strategy call</Link>.</p>
+      <p>Every <Link href="/seo-services/local-seo">Local SEO</Link> plan I run includes a review request system set up for your team. If you want a second pair of eyes on your current reviews and how they compare with the businesses beating you, book a <Link href="/?book">free strategy call</Link>.</p>
     </ArticleLayout>
   );
 }

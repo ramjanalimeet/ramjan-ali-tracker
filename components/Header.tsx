@@ -100,7 +100,7 @@ export function Header() {
             </ul>
           </nav>
           <div className="nav-cta">
-            <Link className="btn btn-dark btn-sm" href="/book-a-call">
+            <Link className="btn btn-dark btn-sm" href="/?book">
               Book a Call <span className="arr">→</span>
             </Link>
             <button
@@ -141,7 +141,7 @@ export function Header() {
             {l.label}
           </Link>
         ))}
-        <Link className="btn btn-dark" href="/book-a-call">
+        <Link className="btn btn-dark" href="/?book">
           Book a Call →
         </Link>
       </nav>

@@ -149,7 +149,7 @@ export default function GoogleBusinessProfileSuspendedPage() {
       <li>Ask every customer for a review, never only the happy ones, and never offer anything for it.</li>
       <li>Keep your name, address and phone the same on your website and directories. The <Link href="/blog/local-seo-checklist-for-contractors">local SEO checklist for contractors</Link> covers this step by step.</li>
       </ul>
-      <p>Not sure what triggered yours, or worried your profile could be next? A <Link href="/book-a-call">free strategy call</Link> includes a check of your profile against Google&apos;s guidelines, with anything that puts it at risk and what is holding your rankings back.</p>
+      <p>Not sure what triggered yours, or worried your profile could be next? A <Link href="/?book">free strategy call</Link> includes a check of your profile against Google&apos;s guidelines, with anything that puts it at risk and what is holding your rankings back.</p>
     </ArticleLayout>
   );
 }

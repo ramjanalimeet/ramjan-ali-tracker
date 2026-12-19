@@ -5,11 +5,13 @@ import { JsonLd } from "@/components/JsonLd";
 import { SocialIcon } from "@/components/SocialIcon";
 import { PROFILE_IMAGE, SITE_URL, SOCIAL, pageMeta } from "@/lib/site";
 import { PERSON_SCHEMA } from "@/lib/schema";
+import { CASE_STUDIES } from "@/lib/case-studies";
+import { POSTS } from "@/lib/posts";
 import { MainCta } from "@/components/MainCta";
 
 const TITLE = "About Ramjan Ali Akash | Local SEO & AI Search Specialist";
 const DESCRIPTION =
-  "Meet Ramjan Ali Akash, a Local SEO and AI visibility specialist who helps local businesses get found on Google, Google Maps and in AI search.";
+  "Meet Ramjan Ali Akash, a Local SEO and AI visibility specialist who helps home service and other local businesses get found on Google, Maps and in AI search.";
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/about", image: PROFILE_IMAGE });
 
@@ -39,6 +41,18 @@ const PRINCIPLES = [
     d: "Questions get answered quickly, and calls are booked in your own time zone, wherever you are.",
   },
 ];
+
+/** The trades with a full industry page, linked from "Who I work with". */
+const CORE_TRADES = [
+  { href: "/industries/plumbing-seo", name: "Plumbing" },
+  { href: "/industries/hvac-seo", name: "HVAC" },
+  { href: "/industries/roofing-seo", name: "Roofing" },
+  { href: "/industries/septic-seo", name: "Septic" },
+  { href: "/industries/home-services-seo", name: "Other home services" },
+];
+
+/** Newest guides first, by last update. */
+const LATEST_POSTS = [...POSTS].sort((a, b) => (b.updated ?? b.date).localeCompare(a.updated ?? a.date)).slice(0, 4);
 
 const SCHEMA = {
   "@context": "https://schema.org",
@@ -120,12 +134,20 @@ export default function AboutPage() {
       <section className="sec">
         <div className="wrap split">
           <div className="body rv">
-            <span className="eyebrow">Why local businesses</span>
+            <span className="eyebrow">Who I work with</span>
             <h2>One growth problem, solved properly.</h2>
             <p>
-              I work with businesses whose customers choose locally: home-service companies, clinics, law firms,
-              automotive shops, restaurants, hospitality brands and personal-care businesses.
+              Most of my work is for home service businesses: plumbers, HVAC companies, roofers, septic services and
+              other trades whose customers search when something breaks. I also work with other businesses whose
+              customers choose locally, such as auto care, clinics and professional firms.
             </p>
+            <div className="chips">
+              {CORE_TRADES.map((t) => (
+                <Link className="chip" href={t.href} key={t.href}>
+                  {t.name} SEO
+                </Link>
+              ))}
+            </div>
             <p>
               The common problem is the same: earn a place in the map pack, build trust before the click and make your
               services understandable to both people and AI systems. The execution is then tailored to your niche.
@@ -172,6 +194,70 @@ export default function AboutPage() {
                 <p>{p.d}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {CASE_STUDIES.length > 0 && (
+        <section className="sec">
+          <div className="wrap">
+            <div className="sec-head rv">
+              <div>
+                <span className="eyebrow">Recent work</span>
+                <h2>Results from real client work.</h2>
+              </div>
+              <p>
+                Every case study uses numbers taken straight from the client&apos;s own tracking tools, published with
+                their permission.
+              </p>
+            </div>
+            <div className="grid g3">
+              {CASE_STUDIES.map((c) => (
+                <Link className="card rv" href={`/case-studies/${c.slug}`} key={c.slug}>
+                  <span className="eyebrow">
+                    {c.trade} · {c.location}
+                  </span>
+                  <h3>{c.title}</h3>
+                  <p>{c.summary}</p>
+                </Link>
+              ))}
+            </div>
+            <div className="cta-row">
+              <Link className="btn btn-ghost btn-sm" href="/case-studies">
+                All case studies <span className="arr">→</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="sec alt">
+        <div className="wrap split">
+          <div className="body rv">
+            <span className="eyebrow">What I write</span>
+            <h2>Practical guides from the work itself.</h2>
+            <p>
+              The guides on this site come from questions business owners ask on calls and from hands-on work on real
+              profiles and websites: Google Business Profile changes, review systems, service-area pages and how AI
+              tools pick which businesses to recommend. Each article shows when it was published and last updated, and
+              the <Link href="/editorial-policy">editorial policy</Link> explains how they are researched, checked and
+              corrected.
+            </p>
+            <div className="cta-row">
+              <Link className="btn btn-ghost btn-sm" href="/blog">
+                Read the blog <span className="arr">→</span>
+              </Link>
+            </div>
+          </div>
+          <div className="panel rv">
+            <h3>Latest guides</h3>
+            <ul className="ticks">
+              {LATEST_POSTS.map((p) => (
+                <li key={p.slug}>
+                  <Link href={`/blog/${p.slug}`}>{p.title}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
