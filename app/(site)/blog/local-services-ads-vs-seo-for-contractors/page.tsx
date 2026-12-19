@@ -138,7 +138,7 @@ export default function LocalServicesAdsVsSeoForContractorsPage() {
       <li><strong>Turn ads down as rankings grow.</strong> When you rank in the map pack for a service, test lowering the ad budget for that service and watch total calls.</li>
       <li><strong>Answer fast.</strong> Responsiveness affects Local Services Ads, and a missed call from either channel is money gone.</li>
       </ul>
-      <p>Want a straight answer for your business? On a <Link href="/?book">free strategy call</Link> I will show you how hard your local market is to rank in and whether SEO, ads or both make sense right now. If SEO is not worth it for you yet, I will tell you. You can also compare monthly plans on the <Link href="/pricing">pricing page</Link>.</p>
+      <p>Want a straight answer for your business? On a <Link href="/?book">free strategy call</Link> I will show you how hard your local market is to rank in and whether SEO, ads or both make sense right now. If SEO is not worth it for you yet, I will tell you. You can also <Link href="/contact">get a free quote</Link>.</p>
     </ArticleLayout>
   );
 }

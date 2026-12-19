@@ -207,7 +207,7 @@ export default function HighValuePlumbingKeywordsPage() {
       </table>
       </div>
       <h2 id="next">Turning keywords into calls</h2>
-      <p>Keywords tell you what to build. The work is building the pages well, linking them together and backing them up with reviews and a strong profile. That is what <Link href="/industries/plumbing-seo">plumbing SEO</Link> covers, and why every plan includes new service and area pages each month. Plans are listed on the <Link href="/pricing">pricing page</Link>.</p>
+      <p>Keywords tell you what to build. The work is building the pages well, linking them together and backing them up with reviews and a strong profile. That is what <Link href="/industries/plumbing-seo">plumbing SEO</Link> covers, and why every plan includes new service and area pages each month. <Link href="/contact">Get a free quote</Link> for your market.</p>
       <p>Want to know which high-value plumbing searches you could realistically win in your area? Book a <Link href="/?book">free strategy call</Link> and I&apos;ll walk through the opportunities and the competitors in your market.</p>
     </ArticleLayout>
   );

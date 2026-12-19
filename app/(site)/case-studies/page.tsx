@@ -166,8 +166,8 @@ export default function CaseStudiesPage() {
               that changed. No made-up figures and no cherry-picked screenshots.
             </p>
             <div className="cta-row">
-              <Link className="btn btn-dark" href="/pricing">
-                See plans <span className="arr">→</span>
+              <Link className="btn btn-dark" href="/contact">
+                Get a free quote <span className="arr">→</span>
               </Link>
             </div>
           </div>

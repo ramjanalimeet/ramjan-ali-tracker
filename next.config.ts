@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/free-seo-audit", destination: "/?book", permanent: true },
+      // Prices are no longer published; visitors ask for a custom quote instead.
+      { source: "/pricing", destination: "/contact", permanent: true },
       // Booking is a popup on every page now; /book-a-call opens it on the home page.
       { source: "/book-a-call", destination: "/?book", permanent: true },
       // Core services moved under /seo-services with the rest of the service pages.

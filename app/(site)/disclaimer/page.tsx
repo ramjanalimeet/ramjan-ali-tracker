@@ -58,7 +58,7 @@ export default function DisclaimerPage() {
 
       <h2 id="prices">Prices and offers</h2>
       <p>
-        Prices on the <Link href="/pricing">pricing page</Link> can change. The price and scope agreed in writing before
+        Quoted prices can change. The price and scope agreed in writing before
         work starts are the ones that apply to you.
       </p>
 

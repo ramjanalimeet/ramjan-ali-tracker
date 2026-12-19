@@ -59,7 +59,7 @@ export function Footer() {
             <p className="footer-title">Company</p>
             <ul>
               <li>
-                <Link href="/pricing">Pricing</Link>
+                <Link href="/contact">Get a Quote</Link>
               </li>
               <li>
                 <Link href="/case-studies">Case Studies</Link>

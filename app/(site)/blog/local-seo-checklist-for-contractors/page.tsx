@@ -20,7 +20,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "How much does local SEO cost?",
-    a: "Agency retainers commonly range from a few hundred to a few thousand dollars a month depending on market, competition and scope. My plans are fixed monthly prices with no setup fees, shown on the pricing page.",
+    a: "Agency retainers commonly range from a few hundred to a few thousand dollars a month depending on market, competition and scope. I quote each business after a free review of its market: a fixed monthly fee, no setup fees, month to month.",
   },
   {
     q: "Is local SEO worth it for small businesses?",
@@ -522,7 +522,7 @@ export default function LocalSeoChecklistPage() {
       <p>
         If you want a second pair of eyes, <Link href="/?book">book a free strategy call</Link>. I will go through
         your profile, website and top competitors and tell you which items on this list matter most for your business.
-        Plans start at the prices on my <Link href="/pricing">pricing page</Link>.
+        If you want it done for you, <Link href="/contact">get a free quote</Link>.
       </p>
     </ArticleLayout>
   );

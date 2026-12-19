@@ -14,15 +14,17 @@ npm run typecheck
 
 ## Structure
 
-- `app/(site)/` — one folder per page (`app/(site)/pricing/page.tsx` serves `/pricing`), with
+- `app/(site)/` — one folder per page (`app/(site)/contact/page.tsx` serves `/contact`), with
   `app/(site)/layout.tsx` adding the header and footer; `app/` keeps `layout.tsx` (fonts), `globals.css`, `robots.ts`, the XML sitemaps
   (`sitemap.xml` index plus `page-`, `service-`, `industry-`, `location-`, `post-` and
   `case-study-sitemap.xml`, built in `lib/sitemaps.ts` and styled by `public/sitemap.xsl`),
   `opengraph-image.tsx` and `api/lead` (free audit form endpoint)
 - `components/` — shared pieces: `Header`, `Footer`, `CtaBand`, `Faq`, `HowItWorks`,
-  `PricingPlans`, `HirePopup`, `PostCards`, `MainCta`
+  `QuoteForm`, `QuoteSection`, `HirePopup`, `PostCards`, `MainCta`
 - `lib/site.ts` — site URL, contact links, industries, page metadata helper
-- `lib/pricing.ts` — **every price on the site**; edit plans and prices here
+- **Prices are not published.** Every "Hire me" and "Get a quote" button opens `QuoteForm` (in the
+  `HirePopup` dialog, or inline on `/contact`), which posts to `/api/lead` and lands in the `/admin` Inbox.
+  `/pricing` redirects to `/contact`
 - `lib/industries/` — industry pages. Only the trades in `CORE_SLUGS` (index.ts) get a
   dedicated page under `/industries/<slug>`, rendered by `app/(site)/industries/[slug]/page.tsx` with
   trade-specific depth from `deep.ts`. Every other trade is listed by name on `/industries`,
@@ -30,7 +32,7 @@ npm run typecheck
 - `lib/cities/` — city location pages. Only cities in `ACTIVE_GROUPS` (index.ts, currently
   the US) are built under `/locations/<city>`; the others stay in `data.ts` and their old
   URLs redirect to `/locations`. `docs/location-research.md` explains why each city was picked
-- `lib/testimonials.ts` — real client quotes, shown on the home and pricing pages once the
+- `lib/testimonials.ts` — real client quotes, shown on the home and contact pages once the
   list is not empty. `lib/case-studies.ts` — real case studies (the sample is noindexed)
 - `lib/index-policy.ts` — which city, industry and case-study pages search engines may index.
   Others render with `noindex, follow` and stay out of the sitemaps; add a city to

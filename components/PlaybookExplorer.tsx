@@ -42,9 +42,8 @@ export function PlaybookExplorer() {
               <h3>{p.title}</h3>
               <p className="pb-sum">{p.summary}</p>
               <div className="pb-actions">
-                <div className="pb-action-tags" aria-label={`${svc.name}, ${p.plan} plan`}>
+                <div className="pb-action-tags" aria-label={svc.name}>
                   <span className="pb-pill">{svc.name}</span>
-                  <span className="pb-pill plan">{p.plan}</span>
                 </div>
                 <Link className="pb-case" href={`/case-studies/${p.id}`}>
                   View case study <span aria-hidden="true">→</span>

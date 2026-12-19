@@ -125,7 +125,7 @@ function PlaybookCaseStudyPage({ p }: { p: Playbook }) {
                 <Link className="btn btn-dark" href={p.website ?? `/industries/${p.tradeSlug}`} target={p.website ? "_blank" : undefined} rel={p.website ? "noopener" : undefined}>
                   {p.website ? "Visit client website" : `Explore ${p.trade} SEO`} <span className="arr">→</span>
                 </Link>
-                <Link className="btn btn-accent" href="/pricing">View {p.plan} pricing <span className="arr">→</span></Link>
+                <Link className="btn btn-accent" href="/contact">Get a free quote <span className="arr">→</span></Link>
               </div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -170,7 +170,7 @@ function PlaybookCaseStudyPage({ p }: { p: Playbook }) {
             <div className="case-related-links">
               <Link href={`/industries/${p.tradeSlug}`}>{p.trade} SEO services →</Link>
               <Link href={service.href}>{service.name} →</Link>
-              <Link href="/pricing">{p.plan} plan pricing →</Link>
+              <Link href="/contact">Get a free quote →</Link>
               <Link href="/case-studies">All case studies →</Link>
             </div>
           </aside>

@@ -433,7 +433,7 @@ export default function HowLongLocalSeoPage() {
         shorten the timeline, but only up to a point, because Google still needs time to crawl, test and trust changes,
         and reviews arrive at the pace you complete jobs. Doubling spend rarely halves the time. Consistency matters
         more than intensity: steady monthly work for a year usually beats a big burst followed by nothing. You can see
-        what each level of work includes on my <Link href="/pricing">pricing page</Link>, and what different budgets buy
+        what different budgets buy
         in <Link href="/blog/how-much-does-local-seo-cost">how much local SEO costs</Link>.
       </p>
 
@@ -466,8 +466,8 @@ export default function HowLongLocalSeoPage() {
       </div>
       <p>
         Want a timeline for your own market? <Link href="/?book">Book a free strategy call</Link> and I will look
-        at your competitors and tell you what is realistic. Plans are month to month; see{" "}
-        <Link href="/pricing">pricing</Link>.
+        at your competitors and tell you what is realistic. Plans are month to month;{" "}
+        <Link href="/contact">get a free quote</Link>.
       </p>
     </ArticleLayout>
   );

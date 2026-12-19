@@ -17,7 +17,6 @@ import {
   TRADE_INTRO,
   TRADE_LINKS,
 } from "@/lib/cities/locales";
-import { fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 import { CITY_DEEP } from "@/lib/cities/deep";
@@ -205,7 +204,7 @@ export default async function CityPage({ params }: Props) {
                 <li>
                   <b>Price</b>
                   <span>
-                    From {usd(fromPrice())}/month. <Link href="/pricing">See plans</Link>
+                    Custom quote within 24 hours. <Link href="/contact">Get a quote</Link>
                   </span>
                 </li>
               </ul>
@@ -376,8 +375,8 @@ export default async function CityPage({ params }: Props) {
               ))}
             </ul>
             <div className="cta-row">
-              <Link className="btn btn-ghost btn-sm" href="/pricing">
-                See pricing <span className="arr">→</span>
+              <Link className="btn btn-ghost btn-sm" href="/contact">
+                Get a free quote <span className="arr">→</span>
               </Link>
             </div>
           </div>

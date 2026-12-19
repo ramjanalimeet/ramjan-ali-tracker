@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
-import { fromPrice, usd } from "@/lib/pricing";
 import { RelatedLinks } from "@/components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
@@ -31,7 +30,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Do I need a big budget?",
-    a: `No. Plans are a fixed monthly price, starting at ${usd(fromPrice())}/month. You do not need to spend on ads for local SEO to work.`,
+    a: "No. You pay a fixed monthly fee, quoted for your business after a free review. You do not need to spend on ads for local SEO to work.",
   },
 ];
 

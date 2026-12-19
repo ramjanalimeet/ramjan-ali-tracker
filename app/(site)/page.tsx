@@ -6,7 +6,6 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
 import { PostCards } from "@/components/PostCards";
-import { AI_PLAN, fromPrice, usd } from "@/lib/pricing";
 import { CITIES, CITY_GROUPS } from "@/lib/cities";
 import { TRADE_COUNT } from "@/lib/industries";
 import { JsonLd } from "@/components/JsonLd";
@@ -40,7 +39,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "What does it cost?",
-    a: `Plans start at ${usd(fromPrice())}/month for Local SEO, and ${usd(AI_PLAN.price)}/month for Local SEO with GEO & AI Visibility included. No setup fees. I confirm the right plan in writing after the free audit, before anything starts.`,
+    a: "Every plan is quoted for your business after a free review of your market, because a small town and a large metro need very different amounts of work. You get the plan and monthly price in writing within 24 hours. Month to month, no setup fees.",
   },
   {
     q: "Can you guarantee #1 on Google or in ChatGPT?",
@@ -255,7 +254,6 @@ export default function HomePage() {
                 Google Business Profile, map pack rankings, service and area pages, reviews, citations and local links,
                 so you show up for the jobs you want in the towns you serve.
               </p>
-              <p className="price-from">From {usd(fromPrice())}/month</p>
               <span className="go">
                 Learn more <span>→</span>
               </span>
@@ -269,16 +267,15 @@ export default function HomePage() {
                 Get named in ChatGPT, Gemini, Perplexity and Google's AI Overviews when local customers ask who to
                 choose, with the right services, locations and reviews attached.
               </p>
-              <p className="price-from">Included from {usd(AI_PLAN.price)}/month</p>
               <span className="go">
                 Learn more <span>→</span>
               </span>
             </Link>
           </div>
           <div className="cta-row rv">
-            <Link className="btn btn-ghost" href="/pricing">
-              See pricing <span className="arr">→</span>
-            </Link>
+            <a className="btn btn-ghost" href="/contact" data-hire="">
+              Get a free quote <span className="arr">→</span>
+            </a>
           </div>
         </div>
       </section>
