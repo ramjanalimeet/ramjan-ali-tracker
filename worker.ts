@@ -55,12 +55,24 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
     const { pathname } = url;
-    // Retired city pages: 410 tells search engines the removal is permanent.
-    if (GONE_PATHS.has(pathname.replace(/\/$/, ""))) {
-      return new Response("This page has been permanently removed.", {
-        status: 410,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex" },
-      });
+    // A broken percent-escape (/blog/%ZZ, often from a mangled external link) made
+    // Next throw a 500; it is a bad address, so answer 400.
+    try {
+      decodeURIComponent(pathname);
+    } catch {
+      return new Response("Bad request", { status: 400, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+    // Addresses from the first, static version of the site ended in .html
+    // (/about.html, /blog/local-seo.html, /index.html). Send them to the clean URL;
+    // any later move is handled by the redirects in next.config.ts.
+    if (pathname.endsWith(".html") && !pathname.startsWith("/_next/")) {
+      const clean = pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "") || "/";
+      return Response.redirect(new URL(clean + url.search, url).toString(), 301);
+    }
+    // Retired city pages go to their country hub, which lists the cities still served.
+    const trimmed = pathname.replace(/\/$/, "");
+    if (GONE_PATHS.has(trimmed)) {
+      return Response.redirect(new URL(trimmed.slice(0, trimmed.lastIndexOf("/")), url).toString(), 301);
     }
     if (pathname.startsWith("/api/admin/") || pathname === "/api/marketing/unsubscribe" || pathname === "/api/lead" || pathname === "/api/hooks/cal" || pathname === "/api/hooks/resend") {
       return withPrivateRobots(await store(env).fetch(request));

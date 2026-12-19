@@ -22,7 +22,7 @@ export const SOCIAL = [
   { label: "Instagram", href: "https://www.instagram.com/ramjanali_akash/" },
 ] as const;
 
-const OG_IMAGE = { url: "/opengraph-image", width: 1200, height: 630, alt: OG_ALT };
+const OG_IMAGE = { url: "/assets/og-image.png", width: 1200, height: 630, alt: OG_ALT };
 
 type MetaInput = {
   title: string;

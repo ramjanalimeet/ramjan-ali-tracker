@@ -3,6 +3,17 @@ import { RETIRED_CITIES } from "./lib/cities";
 import { GLOBAL_COUNTRIES, slugifyPlace } from "./lib/global-locations";
 import { ALSO_SERVED } from "./lib/industries";
 
+const RETIRED_CASE_STUDIES = [
+  "electrician-ai",
+  "hvac-seasonal",
+  "landscaping-links",
+  "pest-technical",
+  "plumbing-onpage",
+  "restoration-audit",
+  "roofing-storm",
+  "septic-area",
+];
+
 const SECURITY_HEADERS = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -34,6 +45,8 @@ const nextConfig: NextConfig = {
   // Retired pages from before the Local SEO & AI search repositioning.
   async redirects() {
     return [
+      // The share card is a static file now (scripts/og-image.tsx).
+      { source: "/opengraph-image", destination: "/assets/og-image.png", permanent: true },
       { source: "/free-seo-audit", destination: "/?book", permanent: true },
       // Prices are no longer published; visitors ask for a custom quote instead.
       { source: "/pricing", destination: "/contact", permanent: true },
@@ -45,6 +58,19 @@ const nextConfig: NextConfig = {
       { source: "/ai-visibility", destination: "/seo-services/ai-visibility", permanent: true },
       { source: "/seo-services/ai-search", destination: "/seo-services/ai-visibility", permanent: true },
       { source: "/seo-services/content-seo", destination: "/seo-services/local-seo", permanent: true },
+      // Services dropped when the site narrowed to Local SEO & AI search.
+      { source: "/seo-services/ecommerce-seo", destination: "/seo-services", permanent: true },
+      { source: "/seo-services/saas-seo", destination: "/seo-services", permanent: true },
+      { source: "/seo-services/shopify-seo", destination: "/seo-services", permanent: true },
+      { source: "/seo-services/geo-ai-visibility", destination: "/seo-services/ai-visibility", permanent: true },
+      // Region pages from the first (static) site now live as country hubs.
+      { source: "/locations/usa", destination: "/locations/countries/united-states", permanent: true },
+      { source: "/locations/uk", destination: "/locations/countries/united-kingdom", permanent: true },
+      { source: "/locations/canada", destination: "/locations/countries/canada", permanent: true },
+      { source: "/locations/australia", destination: "/locations/countries/australia", permanent: true },
+      { source: "/locations/middle-east", destination: "/locations/countries/united-arab-emirates", permanent: true },
+      // Sample case studies that were replaced by real client work.
+      ...RETIRED_CASE_STUDIES.map((slug) => ({ source: `/case-studies/${slug}`, destination: "/case-studies", permanent: true })),
       { source: "/locations/texas", destination: "/locations", permanent: true },
       { source: "/locations/florida", destination: "/locations", permanent: true },
       { source: "/locations/georgia", destination: "/locations", permanent: true },
