@@ -262,13 +262,10 @@ export class AdminStore extends DurableObject<Env> {
     const url = new URL(req.url);
     const path = url.pathname;
     try {
-      if (!this.setting("resend_inbox_connected_v1")) this.ctx.waitUntil(this.ensureResendInbox(url));
-      else if (!this.setting("resend_self_test_sent_at")) this.ctx.waitUntil(this.sendResendSelfTest());
       if (req.method === "GET" && (path === "/api/blog-entries" || path.startsWith("/api/blog-entries/"))) return this.publicBlogs(path);
       if (path === "/api/marketing/unsubscribe") return this.marketingUnsubscribe(req, url);
       if (path === "/api/lead") return await this.lead(req);
       if (path === "/api/hooks/cal") return await this.calHook(req, url);
-      if (path === "/api/hooks/resend") return await this.resendHook(req, url);
       if (!path.startsWith("/api/admin")) return err("Not found", 404);
       const route = path.slice("/api/admin".length) || "/";
       if (route === "/login" && req.method === "POST") return await this.login(req);
@@ -1375,14 +1372,6 @@ export class AdminStore extends DurableObject<Env> {
     if (message.channel === "email" && message.contact_id && selected && this.one(
       "SELECT id FROM marketing_jobs WHERE contact_id=? AND account_id=? AND status='sent' LIMIT 1", message.contact_id, selected.id,
     )) return { email: selected.cfg.email, account: selected };
-    const resendInbox = selected?.cfg.provider === "resend" && selected.cfg.resendInboundAddress
-      ? selected
-      : accounts.find((a) => a.status === "ok" && a.cfg.provider === "resend" && a.cfg.resendInboundAddress);
-    // Keep the whole conversation on Resend once its inbound address is
-    // connected. A client's reply changes the message channel from `form` to
-    // `email`; falling back to the Cloudflare binding at that point can reject
-    // arbitrary recipients as unverified destinations and split the thread.
-    if (resendInbox) return { email: resendInbox.cfg.email, account: resendInbox };
     const cloud = this.cloudflareLeadMail();
     if (cloud && (message.channel === "form" || (message.contact_id && this.one(
       "SELECT id FROM messages WHERE contact_id=? AND direction='out' AND from_addr=? LIMIT 1", message.contact_id, CLOUDFLARE_FROM,
@@ -1735,13 +1724,13 @@ export class AdminStore extends DurableObject<Env> {
 
   private async sendFormMail(sender: EmailConfig | undefined, mail: { to: string; subject: string; body: string; replyTo?: string }) {
     const email = this.cloudflareLeadMail();
-    if (email) return sendCloudflareMail(email, mail);
+    if (email) return sendCloudflareMail(email, { ...mail, formNotification: true });
     if (!sender) throw new Error("Notification sending account is unavailable");
     return sendMail(sender, mail);
   }
 
   private leadNotificationSettings() {
-    const email = this.setting("lead_notify_email") ?? this.env.LEAD_NOTIFY_EMAIL ?? "";
+    const email = this.env.LEAD_NOTIFY_EMAIL ?? this.setting("lead_notify_email") ?? "";
     const explicitAccount = this.setting("lead_notify_account");
     const connected = email ? this.emailAccounts().filter((a) => a.status === "ok") : [];
     const account = explicitAccount || connected.find((a) => a.cfg.email.toLowerCase() === email.toLowerCase())?.id || connected[0]?.id;
