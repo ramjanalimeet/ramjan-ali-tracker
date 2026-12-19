@@ -65,14 +65,14 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
         </div>
       </div>
     </div>
-    <div className="adm-project-summary adm-compact-stats adm-ov-cards" aria-label="Overview summary">
-      <Metric icon="checklist" tone="green" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Projects + sponsorships" />
-      <Metric icon="folder" tone="blue" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
-      <Metric icon="calendar" tone="amber" label="Meetings" value={String(selected.meetings)} detail={`In ${periodLabel}`} />
-      <Metric icon="users" tone="green" label="New clients" value={String(selected.clients)} detail="Projects started" />
-      <Metric icon="inbox" tone="blue" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
-      <Metric icon="sparkle" tone="amber" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
-      <Metric icon="video" tone="red" label="Videos published" value={String(selected.published)} detail="Published content" />
+    <div className="adm-growth-stats">
+      <Metric icon="checklist" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
+      <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
+      <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
+      <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
+      <Metric icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
+      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
+      <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
     </div>
     <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
@@ -83,6 +83,6 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   </div>;
 }
 
-function Metric({ icon, tone, label, value, detail }: { icon: string; tone: string; label: string; value: string; detail: string }) {
-  return <div className="adm-project-stat"><span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span><span>{label}</span><strong>{value}</strong><small>{detail}</small></div>;
+function Metric({ icon, label, value, detail }: { icon: string; label: string; value: string; detail: string }) {
+  return <div className="adm-growth-metric" title={detail}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b></div>;
 }

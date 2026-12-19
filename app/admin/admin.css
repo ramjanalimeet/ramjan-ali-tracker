@@ -4450,15 +4450,11 @@ html:has(.adm-modal[open]) {
   .adm-login button[type=submit], .adm-login .adm-btn.primary { min-height: 52px; border-radius: 14px; font-size: 16px; }
 }
 
-/* Overview stat cards: same compact cards as the other pages, one row on desktop */
-.adm .adm-ov-cards { grid-template-columns: minmax(0, 1.35fr) repeat(6, minmax(0, 1fr)); }
-.adm .adm-ov-cards .adm-project-stat > span:not(.adm-project-stat-icon) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1100px) and (min-width: 761px) {
-  .adm .adm-ov-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .adm .adm-ov-cards .adm-project-stat:first-child { grid-column: span 2; }
-}
+
+/* Overview lime cards: seven in one row (Monthly recurring removed); income spans the full width on phones */
+.adm-growth-stats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+@media (max-width: 1150px) { .adm-growth-stats { grid-template-columns: repeat(7, minmax(130px, 1fr)); } }
 @media (max-width: 760px) {
-  .adm .adm-ov-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm .adm-ov-cards .adm-project-stat:first-child { grid-column: 1 / -1; }
-  .adm .adm-ov-cards .adm-project-stat:last-child:nth-child(odd) { grid-column: auto; }
+  .adm .adm-growth-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm .adm-growth-stats .adm-growth-metric:first-child { grid-column: 1 / -1; }
 }
