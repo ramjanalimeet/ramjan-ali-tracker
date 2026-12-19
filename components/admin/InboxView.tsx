@@ -76,6 +76,12 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
     return [...keys].sort().reverse();
   }, [items, thisMonth, month]);
 
+  const monthCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const m of items ?? []) counts[monthKey(m.created_at)] = (counts[monthKey(m.created_at)] ?? 0) + 1;
+    return counts;
+  }, [items]);
+
   const shown = useMemo(() => {
     let list = filter === "spam" ? spamItems : items ?? [];
     if (filter === "this-month" || filter === "month") {
@@ -133,21 +139,29 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
         ))}
       </div>
 
-      <div className="adm-contact-toolbar">
+      <div className="adm-contact-toolbar adm-lead-toolbar">
         <div className="adm-chips" role="group" aria-label="Filter leads">
-          <button type="button" className={`adm-chip${filter === "this-month" ? " on" : ""}`} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>Current month</button>
-          <select className={`adm-chip adm-lead-month${filter === "month" ? " on" : ""}`} aria-label="Choose a month" value={filter === "month" ? month : ""}
-            onChange={(e) => { setMonth(e.target.value); setFilter("month"); }}>
-            <option value="" disabled>Month</option>
-            {months.map((key) => <option key={key} value={key}>{monthLabel(key)}</option>)}
-          </select>
-          <button type="button" className={`adm-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>All</button>
-          <button type="button" className={`adm-chip${filter === "spam" ? " on" : ""}`} aria-pressed={filter === "spam"} onClick={() => setFilter("spam")}>Spam</button>
+          <button type="button" className={`adm-chip${filter === "this-month" ? " on" : ""}`} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>
+            {monthLabel(thisMonth)}<span>{stats.thisMonth}</span>
+          </button>
+          <button type="button" className={`adm-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
+            All<span>{stats.all}</span>
+          </button>
+          <button type="button" className={`adm-chip${filter === "spam" ? " on" : ""}`} aria-pressed={filter === "spam"} onClick={() => setFilter("spam")}>
+            Spam<span>{stats.spam}</span>
+          </button>
         </div>
-        <label className="adm-project-search">
-          <Icon name="search" size={16} />
-          <input type="search" aria-label="Search leads" placeholder="Search name, email or service" value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
+        <div className="adm-lead-tools">
+          <label className="adm-project-search">
+            <Icon name="search" size={16} />
+            <input type="search" aria-label="Search leads" placeholder="Search leads" value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+          <select className={`adm-lead-month${filter === "month" ? " on" : ""}`} aria-label="Leads by month" value={filter === "month" ? month : ""}
+            onChange={(e) => { setMonth(e.target.value); setFilter("month"); }}>
+            <option value="" disabled>Leads by month</option>
+            {months.map((key) => <option key={key} value={key}>{monthLabel(key)} · {monthCounts[key] ?? 0} {(monthCounts[key] ?? 0) === 1 ? "lead" : "leads"}</option>)}
+          </select>
+        </div>
       </div>
 
       {!items ? (

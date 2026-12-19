@@ -4267,36 +4267,46 @@ html:has(.adm-modal[open]) {
 }
 .adm-lead-card small.up { color: var(--a-green); }
 .adm-lead-card small.down { color: var(--a-amber); }
-.adm select.adm-chip.adm-lead-month {
-  width: auto;
-  min-height: 0;
-  height: auto;
+.adm-lead-toolbar .adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.adm-lead-toolbar .adm-chip span {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
   border-radius: 999px;
-  padding: 3px 26px 3px 11px;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: inherit;
-  color: var(--a-ink-2);
-  background-color: #fff;
-  box-shadow: none;
+  background: #eef0eb;
+  color: #5f665a;
+  font-size: 11px;
+  font-weight: 650;
 }
-.adm select.adm-chip.adm-lead-month.on {
-  background-color: var(--a-ink);
-  border-color: var(--a-ink);
-  color: #fff;
+.adm-lead-toolbar .adm-chip.on span { background: #c8f437; color: #171916; }
+.adm-lead-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
 }
-select.adm-chip.adm-lead-month {
+.adm-contact-toolbar.adm-lead-toolbar .adm-project-search { flex: 0 1 220px; }
+.adm .adm-lead-month {
+  width: auto;
+  min-width: 190px;
   appearance: none;
   -webkit-appearance: none;
-  padding-right: 26px;
+  padding-right: 30px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a86' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 9px center;
-  font: inherit;
+  background-position: right 10px center;
   cursor: pointer;
 }
-select.adm-chip.adm-lead-month.on {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+.adm .adm-lead-month.on {
+  border-color: var(--a-ink);
+  box-shadow: 0 0 0 1px var(--a-ink);
+  font-weight: 600;
 }
 .adm-lead-table tr.unread b { font-weight: 700; }
 .adm-lead-dot {
@@ -4318,6 +4328,8 @@ select.adm-chip.adm-lead-month.on {
   .adm-lead-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .adm-lead-card { padding: 10px 12px; }
   .adm-lead-card b { font-size: 20px; }
-  .adm .adm-leads .adm-chip,
-  .adm .adm-leads select.adm-chip.adm-lead-month { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+  .adm .adm-leads .adm-chip { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+  .adm-lead-tools { width: 100%; flex-wrap: wrap; }
+  .adm-contact-toolbar.adm-lead-toolbar .adm-project-search { flex: 1 1 100%; }
+  .adm .adm-lead-month { min-width: 0; flex: 1 1 100%; }
 }
