@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { Ext } from "@/components/Ext";
 import { getPost, postMeta } from "@/lib/posts";
-import { AI_PLAN } from "@/lib/pricing";
 import { type FaqItem } from "@/lib/site";
 
 const post = getPost("check-if-ai-recommends-your-business")!;
@@ -209,7 +208,7 @@ export default function CheckIfAiRecommendsYourBusinessPage() {
       <li>Do not ignore Google. Most local customers still search there, and many AI answers draw on the same signals.</li>
       </ul>
       <h2 id="next">Let me track it for you</h2>
-      <p>Running these checks every month takes time, and turning the results into fixes is the real work. <Link href="/seo-services/ai-visibility">GEO and AI visibility</Link> is included from the {AI_PLAN.name} plan, which tracks 25 AI questions for your business monthly, alongside your Local SEO. See the <Link href="/pricing">pricing page</Link> for details, or book a <Link href="/?book">free strategy call</Link> and I&apos;ll show you what AI tools say about your business today.</p>
+      <p>Running these checks every month takes time, and turning the results into fixes is the real work. <Link href="/seo-services/ai-visibility">GEO and AI visibility</Link> tracks a fixed set of AI questions for your business every month, alongside your Local SEO. <Link href="/contact">Get a free quote</Link>, or book a <Link href="/?book">free strategy call</Link> and I&apos;ll show you what AI tools say about your business today.</p>
     </ArticleLayout>
   );
 }

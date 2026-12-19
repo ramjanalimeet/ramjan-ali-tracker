@@ -1,5 +1,5 @@
 /**
- * Client testimonials, shown on the home and pricing pages once at least one
+ * Client testimonials, shown on the home and contact pages once at least one
  * real quote is added. The section stays hidden while this list is empty.
  *
  * Only add real quotes, with the client's permission, worded exactly as they

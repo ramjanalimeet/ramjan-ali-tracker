@@ -25,7 +25,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
     [
       { path: "/", lastmod: PROFILE_UPDATED, images: [PORTRAIT] },
       { path: "/about", lastmod: PROFILE_UPDATED, images: [PORTRAIT] },
-      { path: "/pricing" },
+      { path: "/contact" },
       { path: "/industries" },
       { path: "/locations", lastmod: LOCATION_UPDATED },
       { path: "/case-studies" },

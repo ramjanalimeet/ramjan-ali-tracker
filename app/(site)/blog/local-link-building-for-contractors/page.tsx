@@ -192,7 +192,7 @@ export default function LocalLinkBuildingForContractorsPage() {
       </ol>
       <p>Two to four genuine local links a month, kept up all year, is enough to pull ahead in many local markets.</p>
       <h2 id="next">Get help building local links</h2>
-      <p>Local links are slow to earn by hand, which is why most competitors skip them, and why they work. <Link href="/seo-services/link-building">Link building</Link> is included in the Growth and Pro plans on the <Link href="/pricing">pricing page</Link>. To see how your links compare with the businesses ranking above you, book a <Link href="/?book">free strategy call</Link>.</p>
+      <p>Local links are slow to earn by hand, which is why most competitors skip them, and why they work. <Link href="/seo-services/link-building">Link building</Link> can be part of your monthly plan; <Link href="/contact">get a free quote</Link>. To see how your links compare with the businesses ranking above you, book a <Link href="/?book">free strategy call</Link>.</p>
     </ArticleLayout>
   );
 }

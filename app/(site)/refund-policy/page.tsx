@@ -34,7 +34,7 @@ export default function RefundPolicyPage() {
     >
       <h2 id="plans">Month-to-month plans</h2>
       <p>
-        Every plan on the <Link href="/pricing">pricing page</Link> is billed monthly in advance, with no setup fee and
+        Every monthly plan is billed monthly in advance, with no setup fee and
         no minimum term. You can move between plans at the start of any billing month.
       </p>
 

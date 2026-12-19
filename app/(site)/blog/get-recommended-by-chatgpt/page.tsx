@@ -418,8 +418,8 @@ export default function GetRecommendedByChatGptPage() {
         your marketing, read <Link href="/blog/geo-vs-seo-home-services">GEO vs SEO for home service businesses</Link>.
       </p>
       <p>
-        If you would rather have it done for you, <Link href="/seo-services/ai-visibility">GEO &amp; AI Visibility</Link> is included in
-        my Growth and Pro <Link href="/pricing">plans</Link>, alongside the local SEO work it depends on. Or{" "}
+        If you would rather have it done for you, <Link href="/seo-services/ai-visibility">GEO &amp; AI Visibility</Link> is part of
+        my monthly plans, alongside the local SEO work it depends on. <Link href="/contact">Get a free quote</Link>, or{" "}
         <Link href="/?book">book a free call</Link> and I will show you what AI tools currently say about your
         business.
       </p>

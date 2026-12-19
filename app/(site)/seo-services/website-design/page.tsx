@@ -4,12 +4,11 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { WEBSITE_DESIGN } from "@/lib/services";
-import { usd } from "@/lib/pricing";
 import { SITE_URL, faqSchema, pageMeta, type FaqItem } from "@/lib/site";
 
 const TITLE = "Website Design for Local Businesses | Ramjan Ali Akash";
 const description =
-  "SEO-friendly website design for local businesses: custom-coded, WordPress or Shopify, built for calls, bookings and sales. $600 one-time, ready in 7–15 days.";
+  "SEO-friendly website design for local businesses: custom-coded, WordPress or Shopify, built for calls, bookings and sales. Custom quote, ready in 7–15 days.";
 const url = SITE_URL + WEBSITE_DESIGN.href;
 
 export const metadata = pageMeta({ title: TITLE, description, path: WEBSITE_DESIGN.href });
@@ -85,7 +84,7 @@ const NOT_INCLUDED = ["Hosting and domain", "Platform subscriptions", "Paid them
 const FAQ: FaqItem[] = [
   {
     q: "How much does Website Design cost?",
-    a: `Website Design is ${usd(WEBSITE_DESIGN.price)} USD as a one-time project. We agree on the pages, features and launch work in writing. Any hosting, platform subscriptions, paid themes or apps are separate.`,
+    a: "Website Design is a one-time project, quoted after we agree on the pages, features and platform you need. You get the price and scope in writing before work starts. Any hosting, platform subscriptions, paid themes or apps are separate.",
   },
   {
     q: "How long does a website take?",
@@ -140,13 +139,6 @@ const SCHEMA = {
       url,
       provider: { "@id": `${SITE_URL}/#business` },
       areaServed: "Worldwide",
-      offers: {
-        "@type": "Offer",
-        price: WEBSITE_DESIGN.price,
-        priceCurrency: "USD",
-        url,
-        seller: { "@id": `${SITE_URL}/#business` },
-      },
     },
     faqSchema(FAQ),
   ],
@@ -181,8 +173,8 @@ export default function WebsiteDesignPage() {
               </p>
               <ul className="wd-meta" aria-label="Project at a glance">
                 <li>
-                  <b>{usd(WEBSITE_DESIGN.price)}</b>
-                  <span>USD · one-time</span>
+                  <b>One-time</b>
+                  <span>custom quote</span>
                 </li>
                 <li>
                   <b>7–15 days</b>
@@ -331,8 +323,8 @@ export default function WebsiteDesignPage() {
         <div className="wrap">
           <div className="wd-offer rv">
             <div className="wd-offer-body">
-              <span className="eyebrow">One project, one price</span>
-              <h2 id="wd-price">What the {usd(WEBSITE_DESIGN.price)} website project covers.</h2>
+              <span className="eyebrow">One project, one quote</span>
+              <h2 id="wd-price">What a website project covers.</h2>
               <ul className="ticks two">
                 {INCLUDED.map((x) => (
                   <li key={x}>{x}</li>
@@ -345,8 +337,8 @@ export default function WebsiteDesignPage() {
             </div>
             <div className="wd-offer-card">
               <p className="wd-offer-price">
-                <strong>{usd(WEBSITE_DESIGN.price)}</strong>
-                <span>USD · one-time</span>
+                <strong>Custom quote</strong>
+                <span>one-time · within 24 hours</span>
               </p>
               <ul>
                 <li>Ready in 7–15 days</li>
@@ -356,8 +348,8 @@ export default function WebsiteDesignPage() {
               <a className="btn btn-accent" href="?hire=website-design" data-hire="website-design">
                 Request website design <span className="arr">→</span>
               </a>
-              <Link className="wd-offer-link" href="/pricing">
-                See SEO plans <span aria-hidden="true">→</span>
+              <Link className="wd-offer-link" href="/seo-services/local-seo">
+                See Local SEO <span aria-hidden="true">→</span>
               </Link>
             </div>
           </div>

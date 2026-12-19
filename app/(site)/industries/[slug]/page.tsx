@@ -9,7 +9,6 @@ import { JsonLd } from "@/components/JsonLd";
 import { AiMock, MapMock } from "@/components/Mocks";
 import { ALL_INDUSTRIES, INDUSTRIES, getIndustry, type Industry } from "@/lib/industries";
 import { getDeep } from "@/lib/industries/deep-all";
-import { fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 import { industrySeo } from "@/lib/industry-seo";
@@ -61,7 +60,7 @@ function faqFor(ind: Industry): FaqItem[] {
     },
     {
       q: `How much does ${lower(ind.short)} SEO cost?`,
-      a: `Local SEO for ${lower(ind.name)} starts at ${usd(fromPrice())}/month, month to month, with no setup fees. GEO & AI Visibility is included from the Growth plan up. The right plan depends on how many service areas you cover and how competitive your market is; the pricing page lists every plan.`,
+      a: `It depends on how many service areas you cover and how competitive your market is, so local SEO for ${lower(ind.name)} is quoted after a free review of your profile, website and competitors. You get a plan and monthly price in writing within 24 hours. Month to month, no setup fees.`,
     },
   ];
 }
@@ -156,7 +155,7 @@ export default async function IndustryPage({ params }: Props) {
                 <li>
                   <b>Price</b>
                   <span>
-                    From {usd(fromPrice())}/month. <Link href="/pricing">See plans</Link>
+                    Custom quote within 24 hours. <Link href="/contact">Get a quote</Link>
                   </span>
                 </li>
                 <li>
@@ -364,22 +363,22 @@ export default async function IndustryPage({ params }: Props) {
       <section className="sec tight alt" id="pricing">
         <div className="wrap split">
           <div className="body rv">
-            <span className="eyebrow">Plans</span>
+            <span className="eyebrow">Pricing</span>
             <h2>One plan, everything included.</h2>
             <p>
               Every plan covers your Google Business Profile, new {lower(ind.short)} service and area pages each month,
-              reviews, listings and a plain-English monthly report. Plans start at {usd(fromPrice())}/month, month to
-              month, with no setup fees.
+              reviews, listings and a plain-English monthly report. Each plan is quoted for your market after a free
+              review, month to month, with no setup fees.
             </p>
           </div>
           <div className="panel rv">
-            <h3>Compare the three plans</h3>
+            <h3>Get a quote for your market</h3>
             <p className="muted" style={{ margin: "8px 0 16px" }}>
-              Starter, Growth and Pro, with what each includes and who it suits.
+              Tell me your service area and goals. You get a plan and monthly price in writing within 24 hours.
             </p>
-            <Link className="btn btn-dark btn-sm" href="/pricing">
-              See pricing <span className="arr">→</span>
-            </Link>
+            <a className="btn btn-dark btn-sm" href="/contact" data-hire="">
+              Get a free quote <span className="arr">→</span>
+            </a>
           </div>
         </div>
       </section>

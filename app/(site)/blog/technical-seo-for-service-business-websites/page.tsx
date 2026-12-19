@@ -505,7 +505,7 @@ export default function TechnicalSeoPostPage() {
         If you would rather someone check all of this for you, my{" "}
         <Link href="/seo-services/technical-seo">Technical SEO service</Link> covers it, and an{" "}
         <Link href="/seo-services/seo-audits">SEO audit</Link> gives you a prioritized fix list. Technical work is also
-        included in every <Link href="/pricing">monthly plan</Link>, alongside the rest of the{" "}
+        included in every <Link href="/seo-services/local-seo">monthly local SEO plan</Link>, alongside the rest of the{" "}
         <Link href="/blog/local-seo-checklist-for-contractors">local SEO checklist</Link>.
       </p>
     </ArticleLayout>

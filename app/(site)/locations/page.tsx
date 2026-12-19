@@ -232,11 +232,11 @@ export default function LocationsPage() {
           <div className="panel rv">
             <h3>Serving more than one location?</h3>
             <p className="muted" style={{ marginBottom: 16 }}>
-              The Pro plan covers up to 3 Google Business Profiles, each with its own pages, listings and tracking.
+              Plans can cover several Google Business Profiles, each with its own pages, listings and tracking.
             </p>
-            <Link className="btn btn-dark btn-sm" href="/pricing">
-              See pricing <span className="arr">→</span>
-            </Link>
+            <a className="btn btn-dark btn-sm" href="/contact" data-hire="">
+              Get a free quote <span className="arr">→</span>
+            </a>
           </div>
         </div>
       </section>

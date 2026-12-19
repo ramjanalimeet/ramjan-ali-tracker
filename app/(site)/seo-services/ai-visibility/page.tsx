@@ -3,8 +3,7 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
-import { AI_PLAN, usd } from "@/lib/pricing";
-import { PricingSection } from "@/components/PricingPlans";
+import { QuoteSection } from "@/components/QuoteSection";
 import { RelatedLinks } from "@/components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
@@ -49,7 +48,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "Can I buy GEO & AI Visibility without local SEO?",
-    a: `No. AI tools lean on the same profile, reviews, listings and pages that local SEO builds, so selling one without the other would waste your money. It is included from the ${AI_PLAN.name} plan up, alongside local SEO.`,
+    a: `No. AI tools lean on the same profile, reviews, listings and pages that local SEO builds, so selling one without the other would waste your money. It is quoted together with local SEO, in one plan.`,
   },
 ];
 
@@ -191,7 +190,7 @@ export default function AiVisibilityPage() {
                 <li>
                   <b>Price</b>
                   <span>
-                    Included from {usd(AI_PLAN.price)}/month. <Link href="#pricing">See plans</Link>
+                    Quoted with Local SEO in one plan. <Link href="/contact">Get a quote</Link>
                   </span>
                 </li>
                 <li>
@@ -615,7 +614,7 @@ export default function AiVisibilityPage() {
         </div>
       </section>
       <HowItWorks alt steps={AI_STEPS} />
-      <PricingSection id="pricing" showAllLink />
+      <QuoteSection id="pricing" />
       <Faq items={FAQ} />
       <section className="sec tight">
         <div className="wrap rv">

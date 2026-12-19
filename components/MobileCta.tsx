@@ -11,7 +11,7 @@ const HirePopup = dynamic(() => import("./HirePopup").then((mod) => mod.HirePopu
 
 const HIDE_KEY = "mcta-hidden";
 /** Pages where the bar stays out of the way: contact and every legal page. */
-const NO_BAR = new Set(["/contact", "/pricing", ...LEGAL_PAGES.map((p) => p.href)]);
+const NO_BAR = new Set(["/contact", ...LEGAL_PAGES.map((p) => p.href)]);
 
 /**
  * Sticky contact bar on every page (a wide pill on desktop, a slim one-row
@@ -130,7 +130,7 @@ export function MobileCta() {
         )}
       </div>
       )}
-      {hire && <HirePopup initialPlan={designFirst ? WEBSITE_DESIGN.id : undefined} onClose={() => setHire(false)} />}
+      {hire && <HirePopup initialService={designFirst ? "website-design" : undefined} onClose={() => setHire(false)} />}
     </>
   );
 }

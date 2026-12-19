@@ -60,7 +60,7 @@ export const SITE_SCHEMA = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      // ProfessionalService (a LocalBusiness) rather than plain Organization, so priceRange is a valid property.
+      // ProfessionalService (a LocalBusiness): the person-led SEO business. Prices are quoted, not published.
       "@type": "ProfessionalService",
       "@id": `${SITE_URL}/#business`,
       name: "Ramjan Ali Akash",
@@ -85,7 +85,6 @@ export const SITE_SCHEMA = {
         addressLocality: "Dhaka",
         addressCountry: "BD",
       },
-      priceRange: "$349 - $1,250 per month",
       founder: {
         "@id": `${SITE_URL}/#person`,
       },

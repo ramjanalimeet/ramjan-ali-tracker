@@ -3,8 +3,7 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
-import { fromPrice, usd } from "@/lib/pricing";
-import { PricingSection } from "@/components/PricingPlans";
+import { QuoteSection } from "@/components/QuoteSection";
 import { TRADE_COUNT } from "@/lib/industries";
 import { RelatedLinks } from "@/components/RelatedLinks";
 import { JsonLd } from "@/components/JsonLd";
@@ -31,7 +30,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "How much does local SEO cost?",
-    a: `Plans start at ${usd(fromPrice())}/month, with no setup fees and no long-term contract. See the plans above. Growth and Pro also include GEO & AI Visibility.`,
+    a: "Every plan is quoted for your business after a free review of your market, with no setup fees and no long-term contract. GEO & AI Visibility can be included in the same plan.",
   },
   {
     q: "Will you post fake reviews or create extra listings?",
@@ -174,7 +173,7 @@ export default function LocalSeoPage() {
                 <li>
                   <b>Price</b>
                   <span>
-                    From {usd(fromPrice())}/month. <Link href="#pricing">See plans</Link>
+                    Custom quote within 24 hours. <Link href="/contact">Get a quote</Link>
                   </span>
                 </li>
                 <li>
@@ -582,7 +581,7 @@ export default function LocalSeoPage() {
         </div>
       </section>
       <HowItWorks alt />
-      <PricingSection id="pricing" showAllLink />
+      <QuoteSection id="pricing" />
       <section className="sec alt">
         <div className="wrap">
           <div className="sec-head rv">

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArticleLayout } from "@/components/ArticleLayout";
 import { Ext } from "@/components/Ext";
 import { getPost, postMeta } from "@/lib/posts";
-import { PLANS, fromPrice, usd } from "@/lib/pricing";
 import { type FaqItem } from "@/lib/site";
 
 const post = getPost("how-much-does-local-seo-cost")!;
@@ -37,7 +36,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: "What are your prices?",
-    a: `My plans start at ${usd(fromPrice())} a month for one location in a smaller market. Every plan is month to month. See the pricing page for what each plan includes.`,
+    a: "I quote each business after a free review of its market, because the work needed varies so much between trades and towns. Every plan is month to month with no setup fees. Request a quote on the contact page and you get it in writing within 24 hours.",
   },
 ];
 
@@ -65,7 +64,7 @@ export default function HowMuchDoesLocalSeoCostPage() {
       <li><a href="#models">Pricing models you will see</a></li>
       <li><a href="#ranges">Typical monthly ranges</a></li>
       <li><a href="#factors">What drives the price</a></li>
-      <li><a href="#my-plans">What my plans cost and include</a></li>
+      <li><a href="#my-plans">How I price my own work</a></li>
       <li><a href="#roi">Will it pay for itself? A simple check</a></li>
       <li><a href="#by-trade">How cost differs by trade and market</a></li>
       <li><a href="#one-off">One-off costs to expect</a></li>
@@ -116,21 +115,14 @@ export default function HowMuchDoesLocalSeoCostPage() {
       <li><strong>Extras:</strong> link building, AI search visibility, content volume, call tracking.</li>
       </ul>
       <p>The fastest way to estimate your own level is to look at your market. A <Link href="/seo-services/seo-audits">SEO audit</Link> compares you with the businesses already winning and shows how much work the gap needs.</p>
-      <h2 id="my-plans">What my plans cost and include</h2>
-      <p>For transparency, here is how my own plans compare. All are month to month.</p>
-      <div className="table-wrap">
-      <table>
-      <thead>
-      <tr><th>Plan</th><th>Price per month</th><th>Best for</th><th>Highlights</th></tr>
-      </thead>
-      <tbody>
-      <tr><td>{PLANS[0].name}</td><td>{usd(PLANS[0].price)}</td><td>{PLANS[0].tagline}</td><td>Profile optimization, 2 new pages a month, citations, review system, monthly report</td></tr>
-      <tr><td>{PLANS[1].name}</td><td>{usd(PLANS[1].price)}</td><td>{PLANS[1].tagline}</td><td>4 new pages a month, local links, map rank grid, GEO and AI visibility, strategy call</td></tr>
-      <tr><td>{PLANS[2].name}</td><td>{usd(PLANS[2].price)}</td><td>{PLANS[2].tagline}</td><td>Up to 3 profiles, 8 pages a month, more links and PR, full AI visibility, calls every two weeks</td></tr>
-      </tbody>
-      </table>
-      </div>
-      <p>The full list of what is included is on the <Link href="/pricing">pricing page</Link>.</p>
+      <h2 id="my-plans">How I price my own work</h2>
+      <p>I don&apos;t publish a fixed price list, for the reasons above: the same plan would be too much for septic in a rural county and too little for roofing in a large metro. Instead, every quote follows the same steps:</p>
+      <ol>
+      <li><strong>You tell me about the business:</strong> trade, service area, locations and what you want more of.</li>
+      <li><strong>I review your market:</strong> your Google Business Profile, website, reviews and the top three map competitors.</li>
+      <li><strong>You get a plan and monthly price in writing</strong> within 24 hours, with what each part of the work is for.</li>
+      </ol>
+      <p>Every plan is month to month with no setup fees, and most land within the market ranges in the table above. <Link href="/contact">Get a free quote</Link> for your business.</p>
       <h2 id="roi">Will it pay for itself? A simple check</h2>
       <p>You do not need a complicated model. Work out three numbers:</p>
       <ArticleGraphic post={post} />
@@ -232,7 +224,7 @@ export default function HowMuchDoesLocalSeoCostPage() {
       <h2 id="diy">Can you do it yourself?</h2>
       <p>Yes, partly. A motivated owner can handle the basics with the <Link href="/blog/local-seo-checklist-for-contractors">local SEO checklist for contractors</Link>: profile setup, reviews and accurate listings. The parts that are hardest to do yourself are consistent content, technical fixes, local link building and tracking, mostly because they take steady time every month.</p>
       <h2 id="next">Get a straight number for your business</h2>
-      <p>The best way to know what SEO should cost you is to look at your actual market. On a <Link href="/?book">free strategy call</Link> I review your profile, website and top competitors, then tell you which plan fits, or whether you should wait. Plans start at {usd(fromPrice())} a month, month to month.</p>
+      <p>The best way to know what SEO should cost you is to look at your actual market. On a <Link href="/?book">free strategy call</Link> I review your profile, website and top competitors, then tell you which plan fits, or whether you should wait. Or <Link href="/contact">get a free quote</Link> in writing.</p>
     </ArticleLayout>
   );
 }

@@ -1,6 +1,6 @@
 # Ramjan Ali Akash
 
-> Local SEO & AI visibility for home service businesses (plumbing, HVAC, roofing, septic) and other local businesses. The site explains services, industries, locations, pricing, case studies, and practical search-marketing guidance.
+> Local SEO & AI visibility for home service businesses (plumbing, HVAC, roofing, septic) and other local businesses. The site explains services, industries, locations, case studies, and practical search-marketing guidance.
 
 ## Primary pages
 
@@ -10,7 +10,7 @@
 - [AI visibility](https://ramjanaliakash.com/seo-services/ai-visibility): Visibility in AI-assisted search experiences.
 - [Industries](https://ramjanaliakash.com/industries): Local-business industries served.
 - [Locations](https://ramjanaliakash.com/locations): Country and city service coverage.
-- [Pricing](https://ramjanaliakash.com/pricing): Service plans and pricing.
+- [Get a quote](https://ramjanaliakash.com/contact): Prices are quoted per business after a free review; request one here.
 - [Case studies](https://ramjanaliakash.com/case-studies): Case-study and playbook library.
 - [Blog](https://ramjanaliakash.com/blog): Local SEO and AI search guides.
 - [About](https://ramjanaliakash.com/about): Information about Ramjan Ali Akash.
@@ -41,5 +41,5 @@
 ## Usage notes
 
 - Prefer canonical URLs from the XML sitemap.
-- Treat service descriptions, pricing, and availability on their linked pages as authoritative.
+- Prices are not published. Treat service descriptions and availability on their linked pages as authoritative.
 - Do not access `/admin` or `/api` routes.

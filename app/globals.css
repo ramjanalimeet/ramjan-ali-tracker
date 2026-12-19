@@ -5384,3 +5384,70 @@ table.cmp {
     box-shadow: none;
   }
 }
+
+/* Contact / quote page: intro on the left, the quote form in a card on the right. */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 560px);
+  grid-template-areas: "intro form" "more form";
+  grid-template-rows: auto 1fr;
+  column-gap: 48px;
+  align-items: start;
+  margin-top: 8px;
+}
+.contact-grid > :first-child {
+  grid-area: intro;
+}
+.contact-more {
+  grid-area: more;
+}
+.contact-form {
+  grid-area: form;
+  background: var(--card);
+  border-radius: 28px;
+  box-shadow: 0 30px 80px -40px rgba(17, 18, 16, 0.45);
+  overflow: hidden;
+}
+.contact-steps {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.contact-steps li {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.contact-steps li > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+}
+.contact-steps b {
+  display: block;
+  font-weight: 600;
+}
+.contact-steps small {
+  color: var(--mute);
+  font-size: 15px;
+}
+.contact-alt {
+  margin-top: 28px;
+}
+@media (max-width: 960px) {
+  /* Phones: the form comes straight after the intro, the steps after the form. */
+  .contact-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas: "intro" "form" "more";
+    row-gap: 32px;
+  }
+}

@@ -12,7 +12,6 @@ export const WEBSITE_DESIGN = {
   href: "/seo-services/website-design",
   name: "Website Design",
   blurb: "Custom-coded websites, WordPress, Shopify and more",
-  price: 600,
 } as const;
 
 /** Every service on the site, grouped the way the Services menu shows them. */

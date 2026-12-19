@@ -8,7 +8,7 @@ import { AVATAR, SITE_NAME } from "@/lib/site";
 
 const LINKS = [
   { href: "/case-studies", label: "Case Studies" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/contact", label: "Get a Quote" },
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
 ];
