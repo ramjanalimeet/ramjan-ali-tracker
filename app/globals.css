@@ -5385,17 +5385,37 @@ table.cmp {
   }
 }
 
-/* Contact / quote page: intro on the left, the quote form in a card on the right. */
+/* Contact / quote page. Desktop: intro and steps on the left, the form card on the right
+   (sticky while the left column scrolls). Phones: intro, form, then steps. */
+.ct-hero {
+  position: relative;
+  overflow: hidden;
+}
+.ct-hero::before {
+  content: "";
+  position: absolute;
+  top: 80px;
+  right: -160px;
+  width: 640px;
+  height: 640px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 65%);
+  pointer-events: none;
+}
+.ct-hero .wrap {
+  position: relative;
+}
 .contact-grid {
   display: grid;
   grid-template-columns: 1fr minmax(0, 560px);
   grid-template-areas: "intro form" "more form";
   grid-template-rows: auto 1fr;
-  column-gap: 48px;
+  column-gap: 56px;
+  row-gap: 36px;
   align-items: start;
   margin-top: 8px;
 }
-.contact-grid > :first-child {
+.ct-intro {
   grid-area: intro;
 }
 .contact-more {
@@ -5403,52 +5423,285 @@ table.cmp {
 }
 .contact-form {
   grid-area: form;
+  position: sticky;
+  top: 96px;
   background: var(--card);
   border-radius: 28px;
-  box-shadow: 0 30px 80px -40px rgba(17, 18, 16, 0.45);
+  box-shadow:
+    0 1px 0 rgba(17, 18, 16, 0.04),
+    0 40px 90px -40px rgba(17, 18, 16, 0.45);
   overflow: hidden;
 }
-.contact-steps {
+.ct-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  background: var(--dark);
+  color: #fff;
+}
+.ct-form-head b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ct-form-head span {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.ct-form-head .ct-badge {
+  flex: none;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ct-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ct-person img {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.ct-person b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ct-person span {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.ct-person .ct-live {
+  flex: none;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ct-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2fbf5b;
+  box-shadow: 0 0 0 3px rgba(47, 191, 91, 0.18);
+}
+/* Steps as a vertical timeline. */
+.ct-steps {
   list-style: none;
-  margin: 28px 0 0;
+  margin: 0;
   padding: 0;
   display: grid;
-  gap: 16px;
+  gap: 0;
 }
-.contact-steps li {
+.ct-steps li {
+  position: relative;
   display: flex;
-  gap: 14px;
-  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 22px;
 }
-.contact-steps li > span {
+.ct-steps li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 17px;
+  top: 38px;
+  bottom: 4px;
+  width: 2px;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 4px, transparent 4px 8px);
+}
+.ct-step-n {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--accent);
-  color: var(--ink);
-  font-weight: 600;
+  background: var(--ink);
+  color: var(--accent);
+  font-weight: 700;
   font-size: 14px;
 }
-.contact-steps b {
+.ct-steps b {
   display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+}
+.ct-steps small {
+  color: var(--mute);
+  font-size: 14.5px;
+}
+.ct-alts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 8px;
+}
+.ct-alt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+.ct-alt:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.ct-alt svg {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--accent);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ct-alt > span:not(.arr) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ct-alt b {
+  font-size: 14.5px;
   font-weight: 600;
 }
-.contact-steps small {
+.ct-alt small {
   color: var(--mute);
-  font-size: 15px;
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.contact-alt {
-  margin-top: 28px;
+.ct-alt .arr {
+  margin-left: auto;
+  color: var(--mute);
+}
+/* "What you get back" row: three cards and the proof card. */
+.ct-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.1fr;
+  gap: 16px;
+}
+.ct-q-ic {
+  width: 44px;
+  height: 44px;
+  padding: 11px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ct-proof {
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-radius: 24px;
+  background: var(--dark);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.2s;
+}
+.ct-proof:hover {
+  transform: translateY(-3px);
+}
+.ct-proof-tag {
+  align-self: flex-start;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ct-proof strong {
+  margin-top: 18px;
+  font-size: 56px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+}
+.ct-proof-label {
+  margin-top: 6px;
+  font-weight: 600;
+}
+.ct-proof p {
+  margin: 6px 0 18px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 14px;
+}
+.ct-proof-link {
+  margin-top: auto;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .ct-quote-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 @media (max-width: 960px) {
-  /* Phones: the form comes straight after the intro, the steps after the form. */
   .contact-grid {
     grid-template-columns: 1fr;
     grid-template-areas: "intro" "form" "more";
     row-gap: 32px;
+  }
+  .contact-form {
+    position: static;
+  }
+  .ct-hero::before {
+    top: 360px;
+    right: -260px;
+  }
+}
+@media (max-width: 560px) {
+  .ct-alts,
+  .ct-quote-grid {
+    grid-template-columns: 1fr;
+  }
+  .ct-person .ct-live {
+    display: none;
   }
 }
 

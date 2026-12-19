@@ -21,7 +21,7 @@ import { api, Icon, PageBoundary } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
-  { id: "inbox", label: "Inbox", icon: "inbox" },
+  { id: "inbox", label: "Leads", icon: "inbox" },
   { id: "meetings", label: "Meetings", icon: "calendar" },
   { id: "blogs", label: "Blogs", icon: "book" },
   { id: "contacts", label: "Contacts", icon: "users" },
@@ -196,14 +196,14 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
         const previous = unreadRef.current;
         if (previous !== null && o.unread > previous) {
           const added = o.unread - previous;
-          toast(`${added === 1 ? "New message" : `${added} new messages`} in Inbox`);
+          toast(`${added === 1 ? "New message" : `${added} new messages`} in Leads`);
           if (document.visibilityState !== "visible" && "Notification" in window && Notification.permission === "granted") {
-            new Notification("New inbox message", { body: added === 1 ? "A client sent you a new message." : `${added} clients sent new messages.`, icon: "/assets/ramjan-ali-avatar.webp" });
+            new Notification("New lead", { body: added === 1 ? "A client sent you a new message." : `${added} clients sent new messages.`, icon: "/assets/ramjan-ali-avatar.webp" });
           }
         }
         unreadRef.current = o.unread;
         setUnread(o.unread);
-        document.title = o.unread ? `(${o.unread}) Inbox · Ramjan Ali` : "Ramjan Ali · Admin";
+        document.title = o.unread ? `(${o.unread}) Leads · Ramjan Ali` : "Ramjan Ali · Admin";
       })
       .catch(() => {});
   }, [toast]);
