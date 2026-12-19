@@ -4230,46 +4230,6 @@ html:has(.adm-modal[open]) {
 
 
 /* ---------- leads ---------- */
-.adm-leads {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-.adm-lead-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-.adm-lead-card {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  padding: 10px 14px;
-  border: 1px solid var(--a-line);
-  border-radius: 12px;
-  background: #fff;
-}
-.adm-lead-card span {
-  color: var(--a-mute);
-  font-size: 12.5px;
-}
-.adm-lead-card b {
-  font-size: 22px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.25;
-  font-variant-numeric: tabular-nums;
-}
-.adm-lead-card small {
-  overflow: hidden;
-  color: var(--a-mute);
-  font-size: 11.5px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.adm-lead-card small.up { color: var(--a-green); }
-.adm-lead-card small.down { color: var(--a-amber); }
 .adm-lead-toolbar .adm-chip {
   display: inline-flex;
   align-items: center;
@@ -4328,10 +4288,7 @@ html:has(.adm-modal[open]) {
 .adm-lead-body { white-space: pre-wrap; }
 
 @media (max-width: 760px) {
-  .adm-lead-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .adm-lead-card { padding: 10px 12px; }
-  .adm-lead-card b { font-size: 20px; }
-  .adm .adm-leads .adm-chip { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
+        .adm .adm-leads .adm-chip { font-size: 14px; padding-top: 6px; padding-bottom: 6px; }
   .adm-lead-tools { width: 100%; flex-wrap: wrap; }
   .adm-contact-toolbar.adm-lead-toolbar .adm-project-search { flex: 1 1 100%; }
   .adm .adm-lead-month { min-width: 0; flex: 1 1 100%; }
