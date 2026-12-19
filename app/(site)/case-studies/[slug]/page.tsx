@@ -293,6 +293,11 @@ export default async function CaseStudyPage({ params }: Props) {
             {c.businessImpact.map(({ title, text }) => (
               <div key={title}><h3>{title}</h3><p>{text}</p></div>
             ))}
+            {c.locationPage && (
+              <p>
+                Run a business in the same market? See <Link href={c.locationPage.href}>{c.locationPage.label}</Link>.
+              </p>
+            )}
           </article>
         </div>
       </section>

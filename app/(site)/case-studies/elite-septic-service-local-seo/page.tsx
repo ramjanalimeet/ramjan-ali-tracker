@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CaseStudyHero, CaseStudySections, CaseStudyResults } from "@/components/CaseStudySections";
 import { ELITE_SEPTIC_METRICS, ELITE_SEPTIC_PATH, ELITE_SEPTIC_WEBSITE } from "@/lib/elite-septic";
 import { pageMeta } from "@/lib/site";
@@ -33,6 +34,21 @@ export default function EliteSepticCaseStudy() {
 
             <h2>Measure what happens after the call</h2>
             <p>Track calls by source and record which ones turn into quotes and booked jobs. That gives a septic company a way to compare the profile and website as lead sources and decide where to spend time next.</p>
+
+            <h2>What to check on a septic company’s Business Profile</h2>
+            <ul>
+              <li>The primary category matches the main job, usually septic system service, with secondary categories only for work the company really does.</li>
+              <li>Each service is listed separately, such as pumping, inspections, repairs, drain field work and new installations, so the profile can match the exact search.</li>
+              <li>The service area lists the towns and counties the trucks actually reach, and the website names the same places.</li>
+              <li>Photos show real trucks, crews and job sites, added regularly rather than all at once.</li>
+              <li>Reviews get a reply, and customers are asked to mention the work done and their town in their own words.</li>
+            </ul>
+
+            <h2>Which numbers to review each month</h2>
+            <p>Look at calls, website clicks, direction requests and booking clicks from the profile side by side, and compare each month with the one before and the same month last year. Septic work is seasonal, so a single month can mislead. The number that matters most is booked jobs, so note in the job log how each new customer found the business.</p>
+
+            <h2>Apply this to your own septic business</h2>
+            <p>The same pattern works for most service areas: one clear page for each main service, a profile that matches it, proof from real jobs and a simple way to call. My <Link href="/industries/septic-seo">septic SEO service</Link> covers that setup, and the guide on <Link href="/blog/how-to-get-more-septic-pumping-customers">getting more septic pumping customers</Link> walks through the first steps you can take yourself.</p>
           </article>
         </div>
       </section>

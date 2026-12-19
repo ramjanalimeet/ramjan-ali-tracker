@@ -9,6 +9,7 @@ import { CountryDepth } from "@/components/CountryDepth";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
 import { AiMock, MapMock } from "@/components/Mocks";
 import { GLOBAL_COUNTRIES, getGlobalCountry, slugifyPlace } from "@/lib/global-locations";
+import { isIndexedCountry } from "@/lib/index-policy";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titleFor(country.name),
     description: descriptionFor(country.name),
     path: `/locations/countries/${country.slug}`,
+    noindex: !isIndexedCountry(country.slug),
   });
 }
 
