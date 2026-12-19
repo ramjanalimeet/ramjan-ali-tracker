@@ -274,7 +274,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const ctx: AppCtx = { accounts, reloadAccounts, openSettings: (t) => setSettings(t ?? "email"), go, toast, refreshBadge };
   const current = NAV.find((n) => n.id === view);
   const workspacePage = WORKSPACE_PAGES.find((page): page is WorkspacePage => page === view);
-  const widePage = view === "blogs" || view === "contacts" || view === "goals" || view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
+  const widePage = view === "inbox" || view === "blogs" || view === "contacts" || view === "goals" || view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
     <div className={`adm${navOpen ? " nav-open" : ""}`}>

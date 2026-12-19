@@ -23,6 +23,11 @@ function monthLabel(key: string): string {
   return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }
 
+function monthName(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("en-US", { month: "long" });
+}
+
 const leadName = (m: Message) => m.from_name || m.contact_name || m.from_addr;
 const leadKey = (m: Message) => m.contact_id || m.id;
 
@@ -108,16 +113,17 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
   };
 
   const cards = [
-    { label: "This month", value: stats.thisMonth, note: change === 0 ? "Same as last month" : `${change > 0 ? "+" : "−"}${Math.abs(change)} vs last month`, tone: change > 0 ? "up" : change < 0 ? "down" : "" },
-    { label: "Last month", value: stats.lastMonth, note: monthLabel(lastMonth), tone: "" },
-    { label: "New (unread)", value: stats.unread, note: "Not opened yet", tone: "" },
-    { label: "All leads", value: stats.all, note: `${stats.spam} in spam`, tone: "" },
+    { label: monthName(thisMonth), value: stats.thisMonth, icon: "calendar", tone: "green", hint: change === 0 ? `Same as ${monthName(lastMonth)}` : `${change > 0 ? "+" : "−"}${Math.abs(change)} vs ${monthName(lastMonth)}` },
+    { label: monthName(lastMonth), value: stats.lastMonth, icon: "clock", tone: "neutral", hint: "Last month" },
+    { label: "New (unread)", value: stats.unread, icon: "mail", tone: "amber", hint: "Not opened yet" },
+    { label: "All leads", value: stats.all, icon: "users", tone: "blue", hint: "All time" },
+    { label: "Spam", value: stats.spam, icon: "x", tone: "red", hint: "Filtered out" },
   ];
 
   return (
-    <div className="adm-leads">
+    <div className="adm-stack adm-project-page adm-leads">
       <header className="adm-head">
-        <div><h1>Leads</h1><p className="adm-hint">Enquiries from your website form, bookings and email</p></div>
+        <h1>Leads</h1>
         <div className="adm-head-actions">
           <button className="adm-btn" onClick={async () => {
             try { await api("inbox/read-all", { body: {} }); }
@@ -129,12 +135,13 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
         </div>
       </header>
 
-      <div className="adm-lead-cards">
-        {cards.map((c) => (
-          <div key={c.label} className="adm-lead-card">
-            <span>{c.label}</span>
-            <b>{items ? c.value : "–"}</b>
-            <small className={c.tone}>{items ? c.note : "\u00a0"}</small>
+      <div className="adm-project-summary adm-compact-stats" aria-label="Lead summary">
+        {cards.map(({ label, value, icon, tone, hint }) => (
+          <div className="adm-project-stat" key={label}>
+            <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
+            <span>{label}</span>
+            <strong>{items ? value : "—"}</strong>
+            <small>{items ? hint : "\u00a0"}</small>
           </div>
         ))}
       </div>
@@ -142,7 +149,7 @@ export function InboxView({ ctx }: { ctx: AppCtx }) {
       <div className="adm-contact-toolbar adm-lead-toolbar">
         <div className="adm-chips" role="group" aria-label="Filter leads">
           <button type="button" className={`adm-chip${filter === "this-month" ? " on" : ""}`} aria-pressed={filter === "this-month"} onClick={() => setFilter("this-month")}>
-            {new Date().toLocaleDateString("en-US", { month: "long" })}<span>{stats.thisMonth}</span>
+            {monthName(thisMonth)}<span>{stats.thisMonth}</span>
           </button>
           <button type="button" className={`adm-chip${filter === "all" ? " on" : ""}`} aria-pressed={filter === "all"} onClick={() => setFilter("all")}>
             All<span>{stats.all}</span>
