@@ -1732,7 +1732,7 @@ export class AdminStore extends DurableObject<Env> {
 
   private async sendFormMail(sender: EmailConfig | undefined, mail: { to: string; subject: string; body: string; replyTo?: string }) {
     const email = this.cloudflareLeadMail();
-    if (email) return sendCloudflareMail(email, { ...mail, formNotification: true });
+    if (email) return sendCloudflareMail(email, mail);
     if (!sender) throw new Error("Notification sending account is unavailable");
     return sendMail(sender, mail);
   }
