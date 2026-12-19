@@ -172,6 +172,13 @@ export class AdminStore extends DurableObject<Env> {
           this.setSetting("email_marketing_retired", "done");
         });
       }
+      if (!this.setting("resend_retired_v1")) {
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec("DELETE FROM accounts WHERE kind='email' AND json_valid(config) AND json_extract(config, '$.provider')='resend'");
+          this.sql.exec("DELETE FROM settings WHERE key='lead_notify_account'");
+          this.setSetting("resend_retired_v1", "done");
+        });
+      }
       if (!this.setting("session_secret")) this.setSetting("session_secret", uid() + uid() + uid());
       if (!this.setting("hook_key")) this.setSetting("hook_key", uid() + uid());
     });
@@ -262,13 +269,10 @@ export class AdminStore extends DurableObject<Env> {
     const url = new URL(req.url);
     const path = url.pathname;
     try {
-      if (!this.setting("resend_inbox_connected_v1")) this.ctx.waitUntil(this.ensureResendInbox(url));
-      else if (!this.setting("resend_self_test_sent_at")) this.ctx.waitUntil(this.sendResendSelfTest());
       if (req.method === "GET" && (path === "/api/blog-entries" || path.startsWith("/api/blog-entries/"))) return this.publicBlogs(path);
       if (path === "/api/marketing/unsubscribe") return this.marketingUnsubscribe(req, url);
       if (path === "/api/lead") return await this.lead(req);
       if (path === "/api/hooks/cal") return await this.calHook(req, url);
-      if (path === "/api/hooks/resend") return await this.resendHook(req, url);
       if (!path.startsWith("/api/admin")) return err("Not found", 404);
       const route = path.slice("/api/admin".length) || "/";
       if (route === "/login" && req.method === "POST") return await this.login(req);
@@ -991,7 +995,8 @@ export class AdminStore extends DurableObject<Env> {
     }
     cfg.email = String(cfg.email ?? "").toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cfg.email))) throw new Error("Enter a valid email address");
-    cfg.provider = cfg.provider === "resend" ? "resend" : "smtp";
+    if (cfg.provider === "resend") throw new Error("Resend has been retired; use Cloudflare Email Sending for form notifications");
+    cfg.provider = "smtp";
     cfg.dailyLimit = Math.max(1, Math.min(500, Number(cfg.dailyLimit) || 40));
     if (cfg.smtpPort) cfg.smtpPort = Number(cfg.smtpPort);
     if (cfg.imapPort) cfg.imapPort = Number(cfg.imapPort);
@@ -1375,14 +1380,6 @@ export class AdminStore extends DurableObject<Env> {
     if (message.channel === "email" && message.contact_id && selected && this.one(
       "SELECT id FROM marketing_jobs WHERE contact_id=? AND account_id=? AND status='sent' LIMIT 1", message.contact_id, selected.id,
     )) return { email: selected.cfg.email, account: selected };
-    const resendInbox = selected?.cfg.provider === "resend" && selected.cfg.resendInboundAddress
-      ? selected
-      : accounts.find((a) => a.status === "ok" && a.cfg.provider === "resend" && a.cfg.resendInboundAddress);
-    // Keep the whole conversation on Resend once its inbound address is
-    // connected. A client's reply changes the message channel from `form` to
-    // `email`; falling back to the Cloudflare binding at that point can reject
-    // arbitrary recipients as unverified destinations and split the thread.
-    if (resendInbox) return { email: resendInbox.cfg.email, account: resendInbox };
     const cloud = this.cloudflareLeadMail();
     if (cloud && (message.channel === "form" || (message.contact_id && this.one(
       "SELECT id FROM messages WHERE contact_id=? AND direction='out' AND from_addr=? LIMIT 1", message.contact_id, CLOUDFLARE_FROM,
@@ -1741,7 +1738,7 @@ export class AdminStore extends DurableObject<Env> {
   }
 
   private leadNotificationSettings() {
-    const email = this.setting("lead_notify_email") ?? this.env.LEAD_NOTIFY_EMAIL ?? "";
+    const email = this.env.LEAD_NOTIFY_EMAIL ?? this.setting("lead_notify_email") ?? "";
     const explicitAccount = this.setting("lead_notify_account");
     const connected = email ? this.emailAccounts().filter((a) => a.status === "ok") : [];
     const account = explicitAccount || connected.find((a) => a.cfg.email.toLowerCase() === email.toLowerCase())?.id || connected[0]?.id;

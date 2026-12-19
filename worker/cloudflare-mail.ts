@@ -3,7 +3,7 @@ import { EMAIL_PORTRAIT } from "./email-portrait";
 export const CLOUDFLARE_FROM = "hello@ramjanaliakash.com";
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>]/g, (char) => char === "&" ? "&amp;" : char === "<" ? "&lt;" : "&gt;");
+  return value.replace(/[&<>"\']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "\'": "&#39;" })[char]!);
 }
 
 export async function sendCloudflareMail(
@@ -31,7 +31,7 @@ export async function sendCloudflareMail(
     ...(html ? { html } : {}),
     ...((html || mail.attachments?.length) ? {
       attachments: [
-        ...(html ? [{
+        ...(mail.portrait ? [{
         disposition: "inline",
         filename: "ramjan-ali-akash.jpg",
         type: "image/jpeg",
