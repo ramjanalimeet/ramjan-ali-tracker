@@ -65,11 +65,11 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
         </div>
       </div>
     </div>
-    <div className="adm-project-summary adm-compact-stats adm-overview-stats" aria-label="Overview summary">
-      <Metric icon="checklist" tone="green" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
+    <div className="adm-project-summary adm-compact-stats adm-ov-cards" aria-label="Overview summary">
+      <Metric icon="checklist" tone="green" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Projects + sponsorships" />
       <Metric icon="folder" tone="blue" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
       <Metric icon="calendar" tone="amber" label="Meetings" value={String(selected.meetings)} detail={`In ${periodLabel}`} />
-      <Metric icon="users" tone="green" label="New clients" value={String(selected.clients)} detail="From project start dates" />
+      <Metric icon="users" tone="green" label="New clients" value={String(selected.clients)} detail="Projects started" />
       <Metric icon="inbox" tone="blue" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
       <Metric icon="sparkle" tone="amber" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
       <Metric icon="video" tone="red" label="Videos published" value={String(selected.published)} detail="Published content" />
