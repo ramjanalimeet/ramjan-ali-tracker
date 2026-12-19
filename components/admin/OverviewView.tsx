@@ -42,6 +42,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   const max = Math.max(1, ...chart.map((m) => m.amountCents));
   const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const periodLabel = yearMode ? String(selectedYear) : monthLabel;
+  const incomeLabel = yearMode ? String(selectedYear) : new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const shiftMonth = (offset: number) => {
     const [currentYear, currentMonth] = selectedMonth.split("-").map(Number);
     const date = new Date(Date.UTC(currentYear, currentMonth - 1 + offset, 1));
@@ -65,8 +66,7 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       </div>
     </div>
     <div className="adm-growth-stats">
-      <Metric icon="checklist" label="Total income" value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
-      <Metric icon="sparkle" label="Monthly recurring" value={money(g.monthlyRecurringCents)} detail="Current active monthly projects" />
+      <Metric icon="checklist" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
       <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
       <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
       <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
