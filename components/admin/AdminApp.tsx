@@ -67,6 +67,8 @@ function preload<T>(path: string) {
   return request;
 }
 
+const UNTITLED_VIEWS: string[] = ["loans", "banks", "documents"];
+
 export function AdminApp() {
   const [authed, setAuthed] = useState<boolean | null>(null);
 
@@ -175,6 +177,8 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const [navOpen, setNavOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
+  // Phone layout: the compact top bar fades in once the large page title scrolls away.
+  const [scrolled, setScrolled] = useState(false);
   const unreadRef = useRef<number | null>(null);
   const badgeRequest = useRef(0);
 
@@ -256,6 +260,13 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   }, [view]);
 
   useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     if (!more) return;
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") setMore(false); };
     document.addEventListener("keydown", key);
@@ -277,7 +288,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
   const widePage = view === "inbox" || view === "blogs" || view === "contacts" || view === "goals" || view === "loans" || view === "banks" || view === "documents" || view === "projects" || view === "earnings" || view === "meetings" || workspacePage;
 
   return (
-    <div className={`adm${navOpen ? " nav-open" : ""}`}>
+    <div className={`adm${navOpen ? " nav-open" : ""}${scrolled ? " scrolled" : ""}`}>
       <aside className="adm-side" inert={!ready}>
         <div className="adm-ws-wrap">
           <button className="adm-ws" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>
@@ -337,7 +348,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
           </button>;
         })}
         <button type="button" className={more || (view && !TABS.includes(view)) ? "active" : ""} aria-expanded={more} onClick={() => setMore((m) => !m)}>
-          <Icon name="menu" /><span>{view && !TABS.includes(view) && !more ? current?.label ?? "More" : "More"}</span>
+          <Icon name="menu" /><span>More</span>
         </button>
       </nav>
       {more && <div className="adm-sheet-backdrop" onClick={() => setMore(false)}>
@@ -372,6 +383,8 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
         </div>
         <div className={`adm-page${widePage ? " adm-project-page-wrap" : ""}`}>
           {!ready && <span className="adm-boot-label" role="status">Loading workspace…</span>}
+          {/* These pages have no heading of their own; on phones they get the same large title as the rest. */}
+          {ready && current && UNTITLED_VIEWS.includes(current.id) && <h1 className="adm-m-title">{current.label}</h1>}
           {ready && <PageBoundary page={view ?? ""}>
             {view === "overview" && <OverviewView ctx={ctx} initial={initial?.view === "overview" ? initial.overview : undefined} />}
             {view === "inbox" && <InboxView key="inbox" ctx={ctx} />}
