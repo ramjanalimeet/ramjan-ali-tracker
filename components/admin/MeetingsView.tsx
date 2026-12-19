@@ -41,7 +41,7 @@ function MeetingRows({ meetings }: { meetings: Booking[] }) {
   </ul>;
 }
 
-export function MeetingsView() {
+export function MeetingsView({ onSetup }: { onSetup?: () => void } = {}) {
   const [result, setResult] = useState<{ data?: Meetings; error?: string } | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [syncNote, setSyncNote] = useState("");
@@ -85,8 +85,8 @@ export function MeetingsView() {
     e.preventDefault();
     setBooking(true); setBooked("");
     try {
-      const response = await api<{ booking: { start?: string }; confirmation: string }>("meetings", { body: { name: form.name, email: form.email, start: form.start, notes: form.notes } });
-      setBooked(`Booked for ${meetingTime.format(Date.parse(response.booking.start || form.start))}. ${response.confirmation}`);
+      const response = await api<{ booking: { start?: string } }>("meetings", { body: { name: form.name, email: form.email, start: form.start, notes: form.notes } });
+      setBooked(`Booked ${form.name} for ${meetingTime.format(Date.parse(response.booking.start || form.start))} (Dhaka time). Cal.com is emailing ${form.email} the confirmation and meeting link.`);
       setForm({ name: "", email: "", date: "", start: "", notes: "" });
       await load();
     } catch (error) { setBooked((error as Error).message); }
@@ -107,7 +107,14 @@ export function MeetingsView() {
     </header>
     {bookingOpen && <Modal title="Add Booking" onClose={() => setBookingOpen(false)} wide className="adm-booking-modal">
       <p className="adm-hint">Choose an available Cal.com time and enter your client details. Times are shown in Dhaka time.</p>
-      {!data?.calReady ? <p className="adm-meeting-setup-notice">To book here, add your Cal.com API key and event type ID in <b>Settings → Website & bookings</b>.</p> :
+      {!data?.calReady ? <div className="adm-meeting-setup-notice">
+        <p><b>Connect Cal.com once to add bookings here.</b> When you book a client from this page, Cal.com books the call and emails the client the confirmation and meeting link.</p>
+        <ol>
+          <li>In Cal.com, open <a href="https://app.cal.com/settings/developer/api-keys" target="_blank" rel="noopener">Settings → Developer → API keys</a> and create a key.</li>
+          <li>Paste it in <b>Settings → Website & bookings → Cal.com API key</b> and save.</li>
+        </ol>
+        {onSetup && <button type="button" className="adm-btn primary sm" onClick={() => { setBookingOpen(false); onSetup(); }}>Open Settings</button>}
+      </div> :
         <form onSubmit={submit} className="adm-meeting-form">
           <label>Client name<input required maxLength={120} placeholder="Client name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
           <label>Client email<input required type="email" placeholder="client@example.com" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
