@@ -60,24 +60,26 @@ export const SITE_SCHEMA = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "Organization",
+      // ProfessionalService (a LocalBusiness) rather than plain Organization, so priceRange is a valid property.
+      "@type": "ProfessionalService",
       "@id": `${SITE_URL}/#business`,
       name: "Ramjan Ali Akash",
-      slogan: "Local SEO & AI Visibility for Local Businesses",
+      slogan: "Local SEO & AI Visibility for Home Service Businesses",
       alternateName: "Ramjan Ali",
       url: `${SITE_URL}/`,
       image: { "@id": PORTRAIT_SCHEMA["@id"] },
       logo: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/#logo`,
-        url: `${SITE_URL}/favicon.png`,
-        contentUrl: `${SITE_URL}/favicon.png`,
-        width: 192,
-        height: 192,
+        // The brand mark is the portrait (also the favicon); use the full-size file, not the 192px icon.
+        url: `${SITE_URL}${PROFILE_IMAGE.url}`,
+        contentUrl: `${SITE_URL}${PROFILE_IMAGE.url}`,
+        width: PROFILE_IMAGE.width,
+        height: PROFILE_IMAGE.height,
         caption: "Ramjan Ali Akash",
       },
       email: "mailto:raakash.meet@gmail.com",
-      description: "Local SEO and AI visibility for local businesses.",
+      description: "Local SEO and AI visibility for home service businesses and other local businesses.",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Dhaka",

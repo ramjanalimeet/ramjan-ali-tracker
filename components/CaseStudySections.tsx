@@ -90,7 +90,7 @@ export function CaseStudySections({ quote }: { quote?: { text: string; name: str
           <h2 id="case-audit">Get a Free SEO Audit</h2>
           <p>Find out which changes could help more customers find your business in search.</p>
           <div className="cta-row">
-            <Link className="btn btn-hire" href="/book-a-call">Get a Free SEO Audit <span aria-hidden="true">→</span></Link>
+            <Link className="btn btn-hire" href="/?book">Get a Free SEO Audit <span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </div>

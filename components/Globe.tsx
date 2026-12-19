@@ -61,6 +61,9 @@ export function Globe({ pins, label }: { pins: GlobePin[]; label: string }) {
       canvas.height = Math.round(size * dpr);
     };
 
+    // Nothing to draw or highlight without pins (pins[active] would be undefined).
+    if (pins.length === 0) return;
+
     Promise.all([import("d3-geo"), import("topojson-client"), import("world-atlas/land-110m.json")]).then(
       ([d3, topo, atlas]) => {
         if (!alive) return;

@@ -6,7 +6,7 @@
 export function MainCta({ onDark = false, short = false }: { onDark?: boolean; short?: boolean }) {
   return (
     <>
-      <a className={`btn btn-call${onDark ? " on-dark" : ""}`} href="/book-a-call">
+      <a className={`btn btn-call${onDark ? " on-dark" : ""}`} href="/?book">
         <svg className="ph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path
             fill="currentColor"

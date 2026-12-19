@@ -420,7 +420,7 @@ export default function GetRecommendedByChatGptPage() {
       <p>
         If you would rather have it done for you, <Link href="/seo-services/ai-visibility">GEO &amp; AI Visibility</Link> is included in
         my Growth and Pro <Link href="/pricing">plans</Link>, alongside the local SEO work it depends on. Or{" "}
-        <Link href="/book-a-call">book a free call</Link> and I will show you what AI tools currently say about your
+        <Link href="/?book">book a free call</Link> and I will show you what AI tools currently say about your
         business.
       </p>
     </ArticleLayout>

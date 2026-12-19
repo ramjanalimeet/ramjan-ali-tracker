@@ -465,7 +465,7 @@ export default function HowLongLocalSeoPage() {
         </p>
       </div>
       <p>
-        Want a timeline for your own market? <Link href="/book-a-call">Book a free strategy call</Link> and I will look
+        Want a timeline for your own market? <Link href="/?book">Book a free strategy call</Link> and I will look
         at your competitors and tell you what is realistic. Plans are month to month; see{" "}
         <Link href="/pricing">pricing</Link>.
       </p>

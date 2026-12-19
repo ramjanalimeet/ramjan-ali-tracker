@@ -180,7 +180,7 @@ export function HirePopup({
             <h2>Thanks, {f.name.split(" ")[0] || "there"}!</h2>
             <p>Your project details are with me. I’ll reply to {f.email} within 24 hours. Want to talk sooner? Pick a time for a free call.</p>
             <div className="hire-row">
-              <a className="btn btn-dark" href="/book-a-call" onClick={close}>
+              <a className="btn btn-dark" href="/?book" onClick={close}>
                 Book a free call <span className="arr">→</span>
               </a>
               <button type="button" className="btn btn-ghost" onClick={close}>

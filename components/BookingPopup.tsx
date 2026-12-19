@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { BOOKING_URL } from "@/lib/site";
 
-const BOOKING_PATH = "/book-a-call";
+/** Old booking URL, still matched for links in older content; it redirects to /?book. */
+const LEGACY_BOOKING_PATH = "/book-a-call";
 
 /**
- * The site's booking calendar. Every link to /book-a-call (Book a call, Book Now,
- * Get started) opens it as a popup; there is no separate booking page. Visiting
- * /book-a-call directly redirects to /?book, which opens the popup on arrival.
+ * The site's booking calendar. Every link to /?book (Book a call, Book Now,
+ * Get started) opens it as a popup; there is no separate booking page. Links point
+ * at /?book directly, so crawlers never follow a redirect. Opening /?book without
+ * JavaScript, or from another page, lands on the home page with the popup open.
  *
  * Cal.com is loaded only after someone points at, touches, tabs to or clicks a
  * booking link. This keeps its third-party JavaScript out of the initial page load.
@@ -28,7 +30,10 @@ export function BookingPopup() {
       const link = (target as Element | null)?.closest?.("a");
       if (!link) return null;
       const url = new URL(link.href, location.href);
-      return url.origin === location.origin && url.pathname === BOOKING_PATH ? link : null;
+      if (url.origin !== location.origin) return null;
+      const isBooking =
+        (url.pathname === "/" && url.searchParams.has("book")) || url.pathname === LEGACY_BOOKING_PATH;
+      return isBooking ? link : null;
     };
     const warm = (e: Event) => {
       if (bookingLink(e.target)) setOpened(true);
@@ -44,7 +49,7 @@ export function BookingPopup() {
     const warmEvents = ["pointerover", "touchstart", "focusin"] as const;
     for (const type of warmEvents) document.addEventListener(type, warm, { passive: true });
 
-    // Arrived from /book-a-call (redirected to /?book): open straight away and tidy the URL.
+    // Arrived on /?book (directly or redirected from /book-a-call): open straight away and tidy the URL.
     const params = new URLSearchParams(location.search);
     if (params.has("book")) {
       open();

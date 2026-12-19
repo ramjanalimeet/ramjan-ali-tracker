@@ -708,6 +708,10 @@ a.chip:hover {
   grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
 }
+/* No globe (no active city pages): let the text use the full width instead of leaving an empty column. */
+.phero-grid.globe-grid:not(:has(> :nth-child(2))) {
+  grid-template-columns: minmax(0, 820px);
+}
 .globe {
   margin: 0;
   width: 100%;

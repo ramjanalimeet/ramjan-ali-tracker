@@ -10,7 +10,7 @@ const post = getPost("service-area-pages-that-rank")!;
 export const metadata = postMeta(post, {
   title: "Service Area Pages That Rank (Without Doorway Spam)",
   description:
-    "How home service businesses can build location pages for the towns they serve that rank and convert without breaking Google's doorway rules, with a template.",
+    "How home service businesses can build pages for the towns they serve that rank and convert without breaking Google's doorway rules, with a template.",
 });
 
 const FAQ: FaqItem[] = [
@@ -440,7 +440,7 @@ export default function ServiceAreaPagesPost() {
       </div>
       <p>
         Need help planning or writing them? Area pages are part of every <Link href="/seo-services/local-seo">Local SEO plan</Link>.{" "}
-        <Link href="/book-a-call">Book a free call</Link> and I will tell you which towns are worth a page for your
+        <Link href="/?book">Book a free call</Link> and I will tell you which towns are worth a page for your
         business, or start with the full{" "}
         <Link href="/blog/local-seo-checklist-for-contractors">local SEO checklist</Link>.
       </p>

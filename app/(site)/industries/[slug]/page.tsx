@@ -57,11 +57,11 @@ function faqFor(ind: Industry): FaqItem[] {
     ...ind.faq,
     {
       q: `How long does ${lower(ind.short)} SEO take?`,
-      a: "Profile and technical fixes often show movement in 4 to 8 weeks. Competitive searches in large cities usually take 4 to 9 months of steady work. AI answers tend to follow as your profile, reviews and listings get stronger.",
+      a: `For ${lower(ind.name)}, profile and technical fixes often show movement in 4 to 8 weeks. Competitive searches in large cities usually take 4 to 9 months of steady work. AI answers tend to follow as your profile, reviews and listings get stronger.`,
     },
     {
-      q: "How much does it cost?",
-      a: `Plans start at ${usd(fromPrice())}/month, month to month, with no setup fees. GEO & AI Visibility is included from the Growth plan up. See the pricing page for every plan.`,
+      q: `How much does ${lower(ind.short)} SEO cost?`,
+      a: `Local SEO for ${lower(ind.name)} starts at ${usd(fromPrice())}/month, month to month, with no setup fees. GEO & AI Visibility is included from the Growth plan up. The right plan depends on how many service areas you cover and how competitive your market is; the pricing page lists every plan.`,
     },
   ];
 }

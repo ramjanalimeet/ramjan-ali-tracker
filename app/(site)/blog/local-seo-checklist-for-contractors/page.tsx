@@ -520,7 +520,7 @@ export default function LocalSeoChecklistPage() {
       </div>
 
       <p>
-        If you want a second pair of eyes, <Link href="/book-a-call">book a free strategy call</Link>. I will go through
+        If you want a second pair of eyes, <Link href="/?book">book a free strategy call</Link>. I will go through
         your profile, website and top competitors and tell you which items on this list matter most for your business.
         Plans start at the prices on my <Link href="/pricing">pricing page</Link>.
       </p>

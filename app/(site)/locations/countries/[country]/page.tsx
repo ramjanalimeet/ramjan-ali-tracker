@@ -51,6 +51,8 @@ export default async function CountryLocationPage({ params }: Props) {
   const title = titleFor(country.name);
   const description = descriptionFor(country.name);
   const deep = COUNTRY_DEEP[country.slug];
+  // Same-region countries, so every country hub is linked from its neighbours and not only from /locations.
+  const neighbours = GLOBAL_COUNTRIES.filter((c) => c.region === country.region && c.slug !== country.slug);
   const faqs: FaqItem[] = [
     ...(deep?.faqs ?? []),
     {
@@ -191,6 +193,30 @@ export default async function CountryLocationPage({ params }: Props) {
       </section>
 
       {deep && <CountryDepth deep={deep} country={country.name} />}
+
+      {neighbours.length > 0 && (
+        <section className="sec tight">
+          <div className="wrap">
+            <div className="sec-head rv">
+              <div>
+                <span className="eyebrow">{country.region}</span>
+                <h2>Other markets in {country.region}.</h2>
+              </div>
+              <p>Local search works differently in each country. These guides cover the platforms and search habits nearby.</p>
+            </div>
+            <div className="ind-grid">
+              {neighbours.map((c) => (
+                <Link className="ind-card rv" href={`/locations/countries/${c.slug}`} key={c.slug}>
+                  <b>{c.name}</b>
+                  <small>Local SEO &amp; AI visibility in {c.name}</small>
+                  <span className="arr" aria-hidden="true">→</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
 
       <section className="sec alt">
         <div className="wrap">

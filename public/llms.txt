@@ -1,6 +1,6 @@
 # Ramjan Ali Akash
 
-> Local SEO & AI visibility for local businesses. The site explains services, industries, locations, pricing, case studies, and practical search-marketing guidance.
+> Local SEO & AI visibility for home service businesses (plumbing, HVAC, roofing, septic) and other local businesses. The site explains services, industries, locations, pricing, case studies, and practical search-marketing guidance.
 
 ## Primary pages
 
@@ -14,7 +14,24 @@
 - [Case studies](https://ramjanaliakash.com/case-studies): Case-study and playbook library.
 - [Blog](https://ramjanaliakash.com/blog): Local SEO and AI search guides.
 - [About](https://ramjanaliakash.com/about): Information about Ramjan Ali Akash.
-- [Contact](https://ramjanaliakash.com/book-a-call): Project enquiry and call booking.
+- [Contact](https://ramjanaliakash.com/?book): Project enquiry and call booking.
+
+## Industries
+
+- [Plumbing SEO](https://ramjanaliakash.com/industries/plumbing-seo): Local SEO and AI visibility for plumbing companies.
+- [HVAC SEO](https://ramjanaliakash.com/industries/hvac-seo): Local SEO and AI visibility for heating and cooling companies.
+- [Roofing SEO](https://ramjanaliakash.com/industries/roofing-seo): Local SEO and AI visibility for roofing contractors.
+- [Septic SEO](https://ramjanaliakash.com/industries/septic-seo): Local SEO and AI visibility for septic services.
+- [Home services SEO](https://ramjanaliakash.com/industries/home-services-seo): Local SEO for other home service trades.
+
+## Key guides
+
+- [How to rank in the Google map pack](https://ramjanaliakash.com/blog/how-to-rank-in-google-map-pack)
+- [Local SEO checklist for contractors](https://ramjanaliakash.com/blog/local-seo-checklist-for-contractors)
+- [How much does local SEO cost?](https://ramjanaliakash.com/blog/how-much-does-local-seo-cost)
+- [How long does local SEO take?](https://ramjanaliakash.com/blog/how-long-does-local-seo-take)
+- [How to get recommended by ChatGPT](https://ramjanaliakash.com/blog/get-recommended-by-chatgpt)
+- [Service area pages that rank](https://ramjanaliakash.com/blog/service-area-pages-that-rank)
 
 ## Discovery
 

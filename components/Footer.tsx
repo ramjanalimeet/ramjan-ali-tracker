@@ -71,7 +71,7 @@ export function Footer() {
                 <Link href="/blog">Blog</Link>
               </li>
               <li>
-                <Link href="/book-a-call">Book a Call</Link>
+                <Link href="/?book">Book a Call</Link>
               </li>
               <li>
                 <a href={`mailto:${EMAIL}`}>{EMAIL}</a>

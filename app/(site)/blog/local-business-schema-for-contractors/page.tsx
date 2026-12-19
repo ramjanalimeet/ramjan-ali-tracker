@@ -224,7 +224,7 @@ export default function LocalBusinessSchemaForContractorsPage() {
       <li>Re-test whenever you change hours, phone, address or website platform.</li>
       </ol>
       <h2 id="next">Get your technical foundations right</h2>
-      <p>Schema is one part of the technical work that lets Google trust your site, along with speed, indexing and site structure. <Link href="/seo-services/technical-seo">Technical SEO</Link> covers all of it, and schema set up for AI answers is included from the Growth plan on the <Link href="/pricing">pricing page</Link>. Want me to check your current setup? Book a <Link href="/book-a-call">free strategy call</Link>.</p>
+      <p>Schema is one part of the technical work that lets Google trust your site, along with speed, indexing and site structure. <Link href="/seo-services/technical-seo">Technical SEO</Link> covers all of it, and schema set up for AI answers is included from the Growth plan on the <Link href="/pricing">pricing page</Link>. Want me to check your current setup? Book a <Link href="/?book">free strategy call</Link>.</p>
     </ArticleLayout>
   );
 }

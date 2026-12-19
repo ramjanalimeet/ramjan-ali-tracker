@@ -39,16 +39,6 @@ const SCHEMA = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: `${SITE_URL}/`,
-      name: "Ramjan Ali Akash",
-      inLanguage: "en",
-      publisher: {
-        "@id": `${SITE_URL}/#business`,
-      },
-    },
-    {
       "@type": "WebPage",
       "@id": `${SITE_URL}/industries/home-services-seo#webpage`,
       url: `${SITE_URL}/industries/home-services-seo`,

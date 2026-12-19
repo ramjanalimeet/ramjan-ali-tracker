@@ -14,9 +14,9 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
 export const metadata = pageMeta({
-  title: "Ramjan Ali Akash | Local SEO & AI Visibility Specialist",
+  title: "Local SEO for Home Service Businesses | Ramjan Ali Akash",
   description:
-    "Ramjan Ali Akash is a Local SEO and AI visibility specialist based in Dhaka, Bangladesh, helping local businesses get found on Google, Maps and in AI search.",
+    "Local SEO and AI visibility for plumbers, HVAC, roofing, septic and other home service businesses: rank in the Google map pack and get recommended by AI.",
   path: "/",
   image: PROFILE_IMAGE,
 });
@@ -59,9 +59,9 @@ const SCHEMA = {
       "@type": "WebPage",
       "@id": `${SITE_URL}/#webpage`,
       url: `${SITE_URL}/`,
-      name: "Local SEO & AI Visibility for Local Businesses | Ramjan Ali Akash",
+      name: "Local SEO for Home Service Businesses | Ramjan Ali Akash",
       description:
-        "Ramjan Ali Akash is a Local SEO and AI visibility specialist based in Dhaka, Bangladesh, helping local businesses get found on Google, Maps and in AI search.",
+        "Local SEO and AI visibility for plumbers, HVAC, roofing, septic and other home service businesses: rank in the Google map pack and get recommended by AI.",
       isPartOf: {
         "@id": `${SITE_URL}/#website`,
       },
@@ -84,14 +84,14 @@ export default function HomePage() {
         <div className="wrap hero-grid">
           <div>
             <span className="pill">
-              <span className="dot"></span>Local SEO &amp; AI Visibility for Local Businesses
+              <span className="dot"></span>Local SEO &amp; AI Visibility for Home Service Businesses
             </span>
             <h1>
               Get found first on <span className="hl">Google + Maps</span> and in AI search.
             </h1>
             <p className="lead">
-              I&apos;m <strong>Ramjan Ali Akash</strong>, a Local SEO and AI visibility specialist for local businesses. I
-              help service companies, clinics, law firms, restaurants and other location-based brands
+              I&apos;m <strong>Ramjan Ali Akash</strong>, a Local SEO and AI visibility specialist for home service
+              businesses. I help plumbers, HVAC companies, roofers, septic services and other local service brands
               rank in the <strong>Google map pack</strong> and get recommended by <strong>ChatGPT, Gemini and AI
               Overviews</strong>, so more local searches become qualified enquiries.
             </p>
@@ -357,7 +357,7 @@ export default function HomePage() {
                 Learn more <span>→</span>
               </span>
             </Link>
-            <Link className="card rv" href="/book-a-call">
+            <Link className="card rv" href="/?book">
               <span className="ic" aria-hidden="true">
                 06
               </span>
