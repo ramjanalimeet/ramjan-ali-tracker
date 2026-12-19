@@ -4293,3 +4293,19 @@ html:has(.adm-modal[open]) {
   .adm-contact-toolbar.adm-lead-toolbar .adm-project-search { flex: 1 1 100%; }
   .adm .adm-lead-month { min-width: 0; flex: 1 1 100%; }
 }
+
+/* ---------- Desktop zoom ----------
+   Like the public site, the dashboard is shown at 80% on laptop and desktop
+   screens. Viewport units shrink with zoom, so full-height parts (sidebar,
+   inbox, modals, side panel) divide by the zoom to still fill the screen. */
+@media (min-width: 1024px) {
+  html:has(.adm, .adm-login) { zoom: 0.8; }
+  .adm, .adm-login { min-height: calc(100dvh / 0.8); }
+  .adm-side { height: calc(100dvh / 0.8); }
+  .adm-inbox { height: calc(100dvh / 0.8 - 44px); }
+  .adm-modal { width: min(600px, calc(100vw / 0.8 - 32px)); max-height: calc(100dvh / 0.8 - 48px); }
+  .adm-modal.wide { width: min(900px, calc(100vw / 0.8 - 32px)); }
+  .adm-modal-box { max-height: calc(100dvh / 0.8 - 48px); }
+  .adm-modal.adm-project-panel { width: min(655px, calc(100vw / 0.8)); height: calc(100dvh / 0.8); }
+  .adm-toasts { max-width: calc(100vw / 0.8 - 32px); }
+}
