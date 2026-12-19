@@ -172,6 +172,13 @@ export class AdminStore extends DurableObject<Env> {
           this.setSetting("email_marketing_retired", "done");
         });
       }
+      if (!this.setting("resend_retired_v1")) {
+        this.ctx.storage.transactionSync(() => {
+          this.sql.exec("DELETE FROM accounts WHERE kind='email' AND json_valid(config) AND json_extract(config, '$.provider')='resend'");
+          this.sql.exec("DELETE FROM settings WHERE key='lead_notify_account'");
+          this.setSetting("resend_retired_v1", "done");
+        });
+      }
       if (!this.setting("session_secret")) this.setSetting("session_secret", uid() + uid() + uid());
       if (!this.setting("hook_key")) this.setSetting("hook_key", uid() + uid());
     });
@@ -988,7 +995,8 @@ export class AdminStore extends DurableObject<Env> {
     }
     cfg.email = String(cfg.email ?? "").toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(cfg.email))) throw new Error("Enter a valid email address");
-    cfg.provider = cfg.provider === "resend" ? "resend" : "smtp";
+    if (cfg.provider === "resend") throw new Error("Resend has been retired; use Cloudflare Email Sending for form notifications");
+    cfg.provider = "smtp";
     cfg.dailyLimit = Math.max(1, Math.min(500, Number(cfg.dailyLimit) || 40));
     if (cfg.smtpPort) cfg.smtpPort = Number(cfg.smtpPort);
     if (cfg.imapPort) cfg.imapPort = Number(cfg.imapPort);
