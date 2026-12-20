@@ -37,7 +37,7 @@ export function ContentEarningsView() {
   const [editor, setEditor] = useState<WorkspaceRecord | "new" | null>(null);
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(() => dhakaDay().slice(0, 7));
-  const [yearMode, setYearMode] = useState(false);
+  const [yearMode, setYearMode] = useState(true); // opens on the whole year; clicking the month switches to monthly
   const [selectedYear, setSelectedYear] = useState(() => Number(dhakaDay().slice(0, 4)));
 
   useEffect(() => {
