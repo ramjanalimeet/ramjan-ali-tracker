@@ -7,6 +7,7 @@ const sans = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600", "70
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  other: { "p:domain_verify": "3b7b807cd9fa75153ec2122e2f994ea0" },
   authors: [{ name: SITE_NAME }],
   robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   icons: {
