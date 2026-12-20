@@ -4465,3 +4465,17 @@ html:has(.adm-modal[open]) {
   .adm .adm-growth-stats .adm-growth-metric:first-child { grid-column: auto; }
   .adm .adm-growth-stats .adm-growth-metric:nth-child(5) { grid-column: 1 / -1; }
 }
+/* Money cards: a stronger lime so income reads first; long Taka figures never spill out of the card */
+.adm-growth-metric b { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.adm-growth-metric.money { background: linear-gradient(160deg, #e6fb93 0%, #d4f56a 100%); border-color: #c4e85a; }
+.adm-growth-metric.money .adm-growth-metric-icon { background: #1d211b; color: #dafa72; }
+.adm-growth-metric.money .adm-growth-metric-label { color: #3d4a2a; }
+.adm-growth-metric.money b { color: #141a0e; font-size: clamp(17px, 1.55vw, 24px); }
+.adm-growth-metric-note { margin-top: auto; color: #55663a; font-size: 10px; font-style: normal; font-weight: 600; }
+@media (max-width: 760px) {
+  .adm .adm-growth-metric-note { display: none; }
+}
+.adm-growth-metric-note { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 760px) {
+  .adm .adm-growth-metric.money .adm-growth-metric-label { white-space: normal; line-height: 1.2; }
+}
