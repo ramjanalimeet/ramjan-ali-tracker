@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import type { AppCtx } from "./AdminApp";
 import type { Overview } from "./types";
 import { api, Icon } from "./ui";
+import { BDT_PER_USD } from "@/lib/projects";
 
 const money = (cents: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(cents / 100);
+const taka = (cents: number) => `৳${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(cents / 100 * BDT_PER_USD)}`;
 const monthName = (month: number) => new Date(Date.UTC(2020, month, 1)).toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
 const todayDhaka = () => new Date(Date.now() + 6 * 3600_000).toISOString().slice(0, 7);
 
@@ -66,13 +68,13 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       </div>
     </div>
     <div className="adm-growth-stats">
-      <Metric icon="checklist" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
       <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
       <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
       <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
       <Metric icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
-      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
       <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
+      <Metric money icon="checklist" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" note="Projects + sponsors" />
+      <Metric money icon="swap" label={`${incomeLabel} income (Taka)`} value={taka(selected.incomeCents)} detail={`Fixed rate · ৳${BDT_PER_USD} per USD`} note={`৳${BDT_PER_USD} = $1`} />
     </div>
     <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
@@ -83,6 +85,6 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   </div>;
 }
 
-function Metric({ icon, label, value, detail }: { icon: string; label: string; value: string; detail: string }) {
-  return <div className="adm-growth-metric" title={detail}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b></div>;
+function Metric({ icon, label, value, detail, note, money }: { icon: string; label: string; value: string; detail: string; note?: string; money?: boolean }) {
+  return <div className={`adm-growth-metric${money ? " money" : ""}`} title={`${label}: ${value} · ${detail}`}><span className="adm-growth-metric-icon"><Icon name={icon} size={17} /></span><span className="adm-growth-metric-label">{label}</span><b>{value}</b>{note && <em className="adm-growth-metric-note">{note}</em>}</div>;
 }
