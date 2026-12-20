@@ -25,9 +25,9 @@ const SOURCE_STYLE: Record<EarningSource, { tone: string; mark: string }> = {
 };
 const STATE_TONE = { Received: "done", Partial: "working", Pending: "idea" } as const;
 
-function SourceMark({ source }: { source: EarningSource }) {
+function SourceMark({ source, card }: { source: EarningSource; card?: boolean }) {
   const { tone, mark } = SOURCE_STYLE[source];
-  return <span className={`adm-earn-mark tone-${tone}`} aria-hidden>{mark}</span>;
+  return <span className={`${card ? "adm-project-stat-icon " : ""}adm-earn-mark tone-${tone}`} aria-hidden>{mark}</span>;
 }
 
 export function ContentEarningsView() {
@@ -37,8 +37,9 @@ export function ContentEarningsView() {
   const [refresh, setRefresh] = useState(0);
   const [editor, setEditor] = useState<WorkspaceRecord | "new" | null>(null);
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
-  const [source, setSource] = useState<EarningSource | "">("");
-  const [query, setQuery] = useState("");
+  const [selectedMonth, setSelectedMonth] = useState(() => dhakaDay().slice(0, 7));
+  const [yearMode, setYearMode] = useState(false);
+  const [selectedYear, setSelectedYear] = useState(() => Number(dhakaDay().slice(0, 4)));
 
   useEffect(() => {
     let active = true;
@@ -47,35 +48,22 @@ export function ContentEarningsView() {
     return () => { active = false; };
   }, [refresh]);
 
-  const today = dhakaDay();
-  const thisMonth = today.slice(0, 7);
-  const thisYear = today.slice(0, 4);
-  const term = query.trim().toLowerCase();
   const sourceOf = (row: WorkspaceRecord) => earningSource(row.format);
+  const inPeriod = (row: WorkspaceRecord) => yearMode ? row.date.startsWith(`${selectedYear}-`) : row.date.startsWith(`${selectedMonth}-`);
+  const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const periodLabel = yearMode ? String(selectedYear) : monthLabel;
+  const shiftMonth = (offset: number) => {
+    const [year, month] = selectedMonth.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1 + offset, 1));
+    setSelectedMonth(date.toISOString().slice(0, 7));
+    setSelectedYear(date.getUTCFullYear());
+  };
 
-  const totals = records?.reduce((t, row) => {
-    if (row.date.slice(0, 7) === thisMonth) t.month += row.received;
-    if (row.date.slice(0, 4) === thisYear) t.year += row.received;
-    t.all += row.received;
-    t.due += Math.max(0, row.amount - row.received);
-    if (row.date.slice(0, 4) === thisYear) t.bySource[sourceOf(row)] = (t.bySource[sourceOf(row)] ?? 0) + row.received;
-    return t;
-  }, { month: 0, year: 0, all: 0, due: 0, bySource: {} as Partial<Record<EarningSource, number>> });
-  const breakdown = EARNING_SOURCES.map((name) => ({ name, cents: totals?.bySource[name] ?? 0 }))
-    .filter((item) => item.cents > 0).sort((a, b) => b.cents - a.cents);
-  const breakdownMax = Math.max(1, ...breakdown.map((item) => item.cents));
-
-  const cards = [
-    { label: `${monthName.format(new Date(today))} earnings`, value: totals && money(totals.month), icon: "calendar", tone: "green" },
-    { label: `${thisYear} earnings`, value: totals && money(totals.year), icon: "sparkle", tone: "green" },
-    { label: "All-time earnings", value: totals && money(totals.all), icon: "form", tone: "neutral" },
-    { label: "Still to receive", value: totals && money(totals.due), icon: "clock", tone: "amber" },
-  ];
-
-  const count = (name: EarningSource) => records?.filter((row) => sourceOf(row) === name).length ?? 0;
-  const visible = records?.filter((row) => (!source || sourceOf(row) === source)
-    && (!term || [row.title, row.notes, sourceOf(row)].some((value) => value.toLowerCase().includes(term))))
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const bySource = records?.reduce((totals, row) => {
+    if (inPeriod(row)) totals[sourceOf(row)] = (totals[sourceOf(row)] ?? 0) + row.received;
+    return totals;
+  }, {} as Partial<Record<EarningSource, number>>);
+  const visible = records?.filter(inPeriod).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   function put(record: WorkspaceRecord) {
     setRecords((current) => current?.some((item) => item.id === record.id)
@@ -94,51 +82,41 @@ export function ContentEarningsView() {
     <div className="adm-stack adm-project-page adm-yt adm-earn">
       <header className="adm-head">
         <div><h1>Content Earnings</h1><p className="adm-hint">YouTube AdSense, sponsorships, Facebook and every other content income</p></div>
-        <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}><Icon name="plus" size={15} /> Add earning</button>
+        <div className="adm-earn-head-actions">
+          <div className="adm-growth-period-controls">
+            <div className={`adm-growth-month-nav${yearMode ? " inactive" : ""}`} aria-label="Select month">
+              <button type="button" aria-label="Previous month" disabled={yearMode} onClick={() => shiftMonth(-1)}>←</button>
+              <button type="button" className="adm-growth-period-label" aria-pressed={!yearMode} onClick={() => setYearMode(false)}>{monthLabel}</button>
+              <button type="button" aria-label="Next month" disabled={yearMode} onClick={() => shiftMonth(1)}>→</button>
+            </div>
+            <div className={`adm-growth-year-nav${yearMode ? " active" : ""}`} aria-label="Select year">
+              <button type="button" aria-label="Previous year" disabled={!yearMode} onClick={() => setSelectedYear((value) => value - 1)}>←</button>
+              <button type="button" className="adm-growth-period-label" aria-pressed={yearMode} onClick={() => { setSelectedYear(Number(selectedMonth.slice(0, 4))); setYearMode(true); }}>Year · {selectedYear}</button>
+              <button type="button" aria-label="Next year" disabled={!yearMode} onClick={() => setSelectedYear((value) => value + 1)}>→</button>
+            </div>
+          </div>
+          <button type="button" className="adm-btn primary" disabled={!records} onClick={() => setEditor("new")}><Icon name="plus" size={15} /> Add earning</button>
+        </div>
       </header>
 
-      <div className="adm-project-summary adm-compact-stats adm-yt-stats" aria-label="Content earnings summary">
-        {cards.map(({ label, value, icon, tone }) => <div className="adm-project-stat" key={label}>
-          <span className={`adm-project-stat-icon tone-${tone}`}><Icon name={icon} size={16} /></span>
-          <span>{label}</span><strong>{value ?? "—"}</strong>
+      <div className="adm-project-summary adm-compact-stats adm-earn-cards" aria-label={`${periodLabel} earnings by source`}>
+        {EARNING_SOURCES.map((name) => <div className="adm-project-stat" key={name} title={`${name} · received in ${periodLabel}`}>
+          <SourceMark source={name} card />
+          <span>{name}</span><strong>{bySource ? money(bySource[name] ?? 0) : "—"}</strong>
         </div>)}
-      </div>
-
-      {breakdown.length > 0 && <section className="adm-card adm-earn-sources" aria-label={`${thisYear} earnings by source`}>
-        <h2>{thisYear} by source</h2>
-        <ul>{breakdown.map(({ name, cents }) => <li key={name}>
-          <SourceMark source={name} />
-          <span className="adm-earn-source-name">{name}</span>
-          <i className="adm-earn-bar" aria-hidden><i className={`tone-${SOURCE_STYLE[name].tone}`} style={{ width: `${Math.max(3, cents / breakdownMax * 100)}%` }} /></i>
-          <b>{money(cents)}</b>
-          <small>{totals?.year ? Math.round(cents / totals.year * 100) : 0}%</small>
-        </li>)}</ul>
-      </section>}
-
-      <div className="adm-yt-toolbar">
-        <div className="adm-chips" role="group" aria-label="Filter by source">
-          <button type="button" className={`adm-chip${source === "" ? " on" : ""}`} aria-pressed={source === ""}
-            onClick={() => setSource("")}>All <span className="adm-sponsor-stage-count">{records?.length ?? 0}</span></button>
-          {EARNING_SOURCES.map((name) => <button type="button" key={name} className={`adm-chip${source === name ? " on" : ""}`}
-            aria-pressed={source === name} onClick={() => setSource(name)}>
-            {name} <span className="adm-sponsor-stage-count">{count(name)}</span></button>)}
-        </div>
-        <label className="adm-project-search"><Icon name="search" size={16} />
-          <input type="search" aria-label="Search earnings" placeholder="Search earnings" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
       </div>
 
       {actionError && <p className="adm-error" role="alert">{actionError}</p>}
 
-      <section className="adm-card flush" aria-label="Earnings list">
+      <section className="adm-card flush" aria-label={`${periodLabel} transactions`}>
         {error ? <div className="adm-project-empty">
           <p className="adm-error" role="alert">{error}</p>
           <button type="button" className="adm-btn sm" onClick={() => { setError(""); setRefresh((n) => n + 1); }}>Retry</button>
         </div> : !visible ? <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading" /></div>
-          : !visible.length ? <Empty icon="form" title={records?.length ? (term ? "Nothing matches your search" : `No ${source} earnings yet`) : "No earnings yet"}>
+          : !visible.length ? <Empty icon="form" title={records?.length ? `No earnings in ${periodLabel}` : "No earnings yet"}>
             {!records?.length && "Add your first AdSense payout, sponsorship or Facebook payment."}
           </Empty>
-          : <div className="adm-project-table adm-sponsor-table adm-stack-table" tabIndex={0} role="region" aria-label="Content earnings">
+          : <div className="adm-project-table adm-sponsor-table adm-stack-table" tabIndex={0} role="region" aria-label={`${periodLabel} transactions`}>
             <table>
               <thead><tr>
                 <th scope="col">Earning</th><th scope="col">Source</th><th scope="col">Date</th>
@@ -175,8 +153,8 @@ export function ContentEarningsView() {
         setRecords((current) => current?.filter((item) => item.id !== deleting.id) ?? null);
         setDeleting(null);
       }}>This removes <b>{deleting.title}</b>.</ConfirmDelete>}
-      {editor && <EarningEditor record={editor === "new" ? undefined : editor} defaultSource={source || undefined}
-        close={() => setEditor(null)} save={(record) => { put(record); setQuery(""); setEditor(null); }} />}
+      {editor && <EarningEditor record={editor === "new" ? undefined : editor} 
+        close={() => setEditor(null)} save={(record) => { put(record); setEditor(null); }} />}
     </div>
   );
 }

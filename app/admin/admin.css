@@ -4505,39 +4505,29 @@ html:has(.adm-modal[open]) {
   .adm .adm-overview-summary { grid-template-columns: repeat(7, minmax(145px, 1fr)); }
 }
 
-/* Content Earnings: source marks, by-source breakdown, source picker */
+/* Content Earnings: source marks, source cards, period filter, source picker */
 .adm-earn-mark { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
-.adm-earn-mark.tone-youtube, .adm-earn-bar i.tone-youtube { background: #ffe4e2; color: #c4231b; }
-.adm-earn-mark.tone-sponsor, .adm-earn-bar i.tone-sponsor { background: var(--a-active); color: var(--a-active-ink); }
-.adm-earn-mark.tone-facebook, .adm-earn-bar i.tone-facebook { background: #e3ecff; color: #1d4fc4; }
-.adm-earn-mark.tone-tiktok, .adm-earn-bar i.tone-tiktok { background: #e9e9ec; color: #18181b; }
-.adm-earn-mark.tone-affiliate, .adm-earn-bar i.tone-affiliate { background: #f0e9ff; color: #5b34b0; }
-.adm-earn-mark.tone-other, .adm-earn-bar i.tone-other { background: #f1f2ee; color: #5f665a; }
-.adm-earn-bar i.tone-youtube { background: #f25a50; }
-.adm-earn-bar i.tone-sponsor { background: #bdf12b; }
-.adm-earn-bar i.tone-facebook { background: #4b7bec; }
-.adm-earn-bar i.tone-tiktok { background: #2b2b30; }
-.adm-earn-bar i.tone-affiliate { background: #8b6ad8; }
-.adm-earn-bar i.tone-other { background: #a3aa9c; }
-.adm-earn-sources { padding: 14px 16px; }
-.adm-earn-sources h2 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
-.adm-earn-sources ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.adm-earn-sources li { display: grid; grid-template-columns: 34px 130px minmax(0, 1fr) 90px 40px; align-items: center; gap: 12px; font-size: 13px; }
-.adm-earn-sources li .adm-earn-mark { width: 28px; height: 28px; border-radius: 8px; font-size: 10px; }
-.adm-earn-source-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.adm-earn-bar { display: block; height: 8px; border-radius: 99px; background: #f1f3ee; overflow: hidden; }
-.adm-earn-bar i { display: block; height: 100%; border-radius: 99px; }
-.adm-earn-sources li b { text-align: right; font-variant-numeric: tabular-nums; }
-.adm-earn-sources li small { color: var(--a-mute); text-align: right; font-size: 11.5px; }
+.adm-earn-mark.tone-youtube { background: #ffe4e2; color: #c4231b; }
+.adm-earn-mark.tone-sponsor { background: var(--a-active); color: var(--a-active-ink); }
+.adm-earn-mark.tone-facebook { background: #e3ecff; color: #1d4fc4; }
+.adm-earn-mark.tone-tiktok { background: #e9e9ec; color: #18181b; }
+.adm-earn-mark.tone-affiliate { background: #f0e9ff; color: #5b34b0; }
+.adm-earn-mark.tone-other { background: #f1f2ee; color: #5f665a; }
 .adm-earn-source-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .adm-earn-source-pick button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 8px; border: 1px solid var(--a-line); border-radius: 10px; background: #fff; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; }
 .adm-earn-source-pick button .adm-earn-mark { width: 26px; height: 26px; border-radius: 7px; font-size: 9.5px; }
 .adm-earn-source-pick button:hover { border-color: var(--a-line-2); }
 .adm-earn-source-pick button.on { border-color: #9fcf3c; background: #f4fbdc; box-shadow: 0 0 0 1px #9fcf3c inset; }
-.adm-earn .adm-chips { flex-wrap: wrap; }
 @media (max-width: 640px) {
   .adm-earn-source-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .adm-earn-sources li { grid-template-columns: 28px minmax(0, 1fr) auto; row-gap: 4px; }
-  .adm-earn-sources li .adm-earn-bar { grid-column: 2 / -1; grid-row: 2; }
-  .adm-earn-sources li small { display: none; }
+}
+.adm-earn-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.adm .adm-earn-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.adm .adm-earn-cards .adm-earn-mark { font-size: 10px; }
+.adm .adm-earn-cards .adm-project-stat > span:not(.adm-project-stat-icon) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 1100px) { .adm .adm-earn-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .adm-earn-head-actions { justify-content: stretch; }
+  .adm .adm-earn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .adm .adm-earn-cards .adm-project-stat:last-child { grid-column: auto; }
 }
