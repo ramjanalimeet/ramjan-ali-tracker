@@ -1,5 +1,5 @@
 import { TASK_CATEGORIES, saturdayOf, shiftDay, type TaskInput, type WeekTask, type WeekMeeting } from "../lib/tasks";
-import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, WORKSPACE_PAGES, contentStage, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
+import { CONTENT_FORMATS, CONTENT_STAGES, EARNING_SOURCES, WORKSPACE_PAGES, contentStage, earningState, type WorkspaceEntry, type WorkspacePage } from "../lib/workspace-records";
 import { dhakaDay, CONTACT_FIELDS, FIELD_TYPES, PROJECT_STATUSES, PROJECT_TYPES, type ProjectContact, type EarningsEntry, type Project, type ProjectInput, type ProjectPayment } from "../lib/projects";
 import { EDITORIAL_QUEUE, RETIRED_QUEUE_SLUGS } from "../lib/editorial-queue";
 import { editorialSlots } from "../lib/editorial-slots";
@@ -720,12 +720,14 @@ export class AdminStore extends DurableObject<Env> {
       record.format = b.format!;
       record.link = b.link.trim();
     } else if (kind === "sponsorship") {
-      if (!SPONSOR_STAGES.some((value) => value === b.status) || !b.date || !money(b.amount) || !money(b.received)) {
-        return err("Enter a sponsorship date, stage and valid amounts", 400);
+      const source = b.format || "Sponsorship";
+      if (!EARNING_SOURCES.some((value) => value === source) || !b.date || !money(b.amount) || b.amount <= 0 || !money(b.received)) {
+        return err("Enter a source, date and an amount above zero", 400);
       }
-      record.status = b.status!;
+      record.format = source;
       record.amount = b.amount;
-      record.received = b.received;
+      record.received = Math.min(b.received, b.amount);
+      record.status = earningState(record);
     } else {
       if (!money(b.amount) || b.amount <= 0 || (destination === "money-paid" && (!b.date || b.date > dhakaDay()))) {
         return err("Enter a positive amount and, for payments, a valid payment date", 400);
