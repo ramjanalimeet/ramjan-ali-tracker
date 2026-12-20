@@ -4479,3 +4479,28 @@ html:has(.adm-modal[open]) {
 @media (max-width: 760px) {
   .adm .adm-growth-metric.money .adm-growth-metric-label { white-space: normal; line-height: 1.2; }
 }
+
+/* Overview summary: same simple white cards as Projects, all seven in one row */
+.adm .adm-overview-summary { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.adm .adm-overview-summary .adm-project-stat > span:not(.adm-project-stat-icon),
+.adm .adm-overview-summary .adm-project-stat strong { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+@media (max-width: 1250px) {
+  .adm .adm-overview-summary { grid-template-columns: repeat(7, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+}
+@media (max-width: 760px) {
+  .adm .adm-overview-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
+  .adm .adm-overview-summary .adm-project-stat:nth-child(5) { grid-column: 1 / -1; }
+}
+.adm .adm-overview-summary { gap: 8px; }
+.adm .adm-overview-summary .adm-project-stat { padding: 10px; column-gap: 9px; }
+@media (max-width: 760px) {
+  .adm .adm-overview-summary .adm-project-stat:last-child { grid-column: auto; }
+}
+@media (min-width: 761px) and (max-width: 1250px) {
+  .adm .adm-overview-summary { grid-template-columns: repeat(7, minmax(125px, 1fr)); }
+}
+/* Figures are never cut: the row scrolls sideways on mid-size screens instead */
+.adm .adm-overview-summary .adm-project-stat strong { overflow: visible; text-overflow: clip; }
+@media (min-width: 761px) and (max-width: 1250px) {
+  .adm .adm-overview-summary { grid-template-columns: repeat(7, minmax(145px, 1fr)); }
+}
