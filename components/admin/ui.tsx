@@ -6,7 +6,7 @@ import { Component, useEffect, useRef, type ReactNode } from "react";
 
 export class ApiError extends Error {}
 
-export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+async function request<T>(path: string, opts: { method?: string; body?: unknown }): Promise<T> {
   const res = await fetch(`/api/admin/${path}`, {
     method: opts.method ?? (opts.body !== undefined ? "POST" : "GET"),
     headers: opts.body !== undefined ? { "content-type": "application/json" } : undefined,
@@ -14,9 +14,62 @@ export async function api<T = unknown>(path: string, opts: { method?: string; bo
     credentials: "same-origin",
   });
   const data = await res.json().catch(() => ({ error: `Server error (${res.status})` }));
-  if (res.status === 401 && path !== "login") window.dispatchEvent(new Event("admin:logout"));
+  if (res.status === 401 && path !== "login") { clearApiCache(); window.dispatchEvent(new Event("admin:logout")); }
   if (!res.ok) throw new ApiError(data.error || `Request failed (${res.status})`);
   return data as T;
+}
+
+/*
+ * Page data cache. A page you have already opened shows its last data at once,
+ * while a fresh copy loads in the background for the next visit. Any save,
+ * edit or delete empties the cache, so changes are never hidden. Live data
+ * (session, inbox, activity, searches) always goes to the server.
+ */
+const CACHE_FOR = 5 * 60_000;
+const REVALIDATE_AFTER = 2_000;
+const cache = new Map<string, { data: unknown; at: number }>();
+const inflight = new Map<string, Promise<unknown>>();
+let generation = 0;
+const live = (path: string) => /^(me|login|logout|activity|inbox|meetings\/slots)\b/.test(path) || path.includes("?q=");
+
+export function clearApiCache() {
+  generation++;
+  cache.clear();
+  inflight.clear();
+}
+
+function load<T>(path: string): Promise<T> {
+  const pending = inflight.get(path);
+  if (pending) return pending as Promise<T>;
+  const started = generation;
+  const promise = request<T>(path, {}).then((data) => {
+    if (started === generation) cache.set(path, { data, at: Date.now() });
+    return data;
+  }).finally(() => { if (inflight.get(path) === promise) inflight.delete(path); });
+  inflight.set(path, promise);
+  return promise;
+}
+
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  const isGet = (opts.method ?? (opts.body !== undefined ? "POST" : "GET")) === "GET";
+  if (!isGet) {
+    clearApiCache();
+    try { return await request<T>(path, opts); } finally { clearApiCache(); }
+  }
+  if (live(path)) return request<T>(path, opts);
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < CACHE_FOR) {
+    if (Date.now() - hit.at > REVALIDATE_AFTER) void load(path).catch(() => {});
+    return hit.data as T;
+  }
+  return load<T>(path);
+}
+
+/** Start loading a page's data early (e.g. when the pointer rests on its link). */
+export function prefetch(path: string) {
+  if (live(path)) return;
+  const hit = cache.get(path);
+  if (!hit || Date.now() - hit.at > REVALIDATE_AFTER) void load(path).catch(() => {});
 }
 
 // ---------- formatting ----------
