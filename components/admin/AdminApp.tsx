@@ -6,6 +6,7 @@ import { ContactsView } from "./ContactsView";
 import { EarningsView } from "./EarningsView";
 import { ProjectsView } from "./ProjectsView";
 import { WorkspaceRecordsView } from "./WorkspaceRecordsView";
+import { ContentEarningsView } from "./ContentEarningsView";
 import { LoansView } from "./LoansView";
 import { GoalsView } from "./GoalsView";
 import { BanksView } from "./BanksView";
@@ -33,7 +34,7 @@ const NAV_GROUPS = [
   ] },
   { title: "YouTube Management", items: [
     { id: "youtube-content", label: "Content", icon: "book" },
-    { id: "sponsorship", label: "Sponsorship", icon: "sparkle" },
+    { id: "sponsorship", label: "Content Earnings", icon: "sparkle" },
   ] },
   { title: "Personal Information", items: [
     { id: "goals", label: "Goals", icon: "target" },
@@ -397,7 +398,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             {view === "documents" && <DocumentsView />}
             {view === "projects" && <ProjectsView initial={initial?.view === "projects" ? initial.projects : undefined} />}
             {view === "earnings" && <EarningsView initial={initial?.view === "earnings" ? initial : undefined} />}
-            {workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
+            {workspacePage === "sponsorship" ? <ContentEarningsView /> : workspacePage && <WorkspaceRecordsView key={workspacePage} page={workspacePage} />}
           </PageBoundary>}
         </div>
       </div>

@@ -74,10 +74,10 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       <Metric tone="neutral" icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
       <Metric tone="amber" icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
       <Metric tone="neutral" icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
-      <Metric tone="green" icon="form" label={`${shortLabel} income`} value={money(selected.incomeCents)} detail={`Total ${incomeLabel} income · project payments + sponsorships`} />
+      <Metric tone="green" icon="form" label={`${shortLabel} income`} value={money(selected.incomeCents)} detail={`Total ${incomeLabel} income · project payments + content earnings`} />
       <Metric tone="green" icon="swap" label={`${shortLabel} in Taka`} value={taka(selected.incomeCents)} detail={`${incomeLabel} income in Taka · fixed rate ৳${BDT_PER_USD} per USD`} />
     </div>
-    <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
+    <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and content earnings recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
         {chart.map((m, index) => <div className={`adm-growth-barcol${!yearMode && m.month === selectedMonth ? " selected" : ""}`} key={m.month}><span>{m.amountCents ? money(m.amountCents) : ""}</span><div className="adm-growth-track"><i style={{ height: `${m.amountCents ? Math.max(5, m.amountCents / max * 100) : 0}%` }} /></div><small>{monthName(index)}</small></div>)}
       </div>
