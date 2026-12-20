@@ -64,7 +64,8 @@ export function ContentEarningsView() {
     return totals;
   }, {} as Partial<Record<EarningSource, number>>);
   const periodTotal = bySource && Object.values(bySource).reduce((sum, cents) => sum + (cents ?? 0), 0);
-  const visible = records?.filter(inPeriod).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  // The period filter drives the cards only; the list always shows every transaction, newest first.
+  const visible = records?.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   function put(record: WorkspaceRecord) {
     setRecords((current) => current?.some((item) => item.id === record.id)
@@ -117,15 +118,15 @@ export function ContentEarningsView() {
 
       {actionError && <p className="adm-error" role="alert">{actionError}</p>}
 
-      <section className="adm-card flush" aria-label={`${periodLabel} transactions`}>
+      <section className="adm-card flush" aria-label="All transactions">
         {error ? <div className="adm-project-empty">
           <p className="adm-error" role="alert">{error}</p>
           <button type="button" className="adm-btn sm" onClick={() => { setError(""); setRefresh((n) => n + 1); }}>Retry</button>
         </div> : !visible ? <div className="adm-project-empty"><div className="adm-skel" role="status" aria-label="Loading" /></div>
-          : !visible.length ? <Empty icon="form" title={records?.length ? `No earnings in ${periodLabel}` : "No earnings yet"}>
+          : !visible.length ? <Empty icon="form" title="No earnings yet">
             {!records?.length && "Add your first AdSense payout, sponsorship or Facebook payment."}
           </Empty>
-          : <div className="adm-project-table adm-sponsor-table adm-stack-table" tabIndex={0} role="region" aria-label={`${periodLabel} transactions`}>
+          : <div className="adm-project-table adm-sponsor-table adm-stack-table" tabIndex={0} role="region" aria-label="All transactions">
             <table>
               <thead><tr>
                 <th scope="col">Earning</th><th scope="col">Source</th><th scope="col">Date</th>
