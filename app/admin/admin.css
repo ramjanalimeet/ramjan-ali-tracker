@@ -4458,3 +4458,24 @@ html:has(.adm-modal[open]) {
   .adm .adm-growth-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .adm .adm-growth-stats .adm-growth-metric:first-child { grid-column: 1 / -1; }
 }
+
+/* Overview: five lime cards (income + sponsorships moved out); Earnings card sits right of the income chart */
+.adm-growth-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 1150px) { .adm-growth-stats { grid-template-columns: repeat(5, minmax(130px, 1fr)); } }
+.adm-growth-main { grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: 12px; align-items: stretch; }
+.adm-growth-main > .adm-growth-chart { width: auto; min-width: 0; }
+.adm-growth-earnings { display: flex; flex-direction: column; gap: 16px; background: #f3facf; border-color: #e3eeac; }
+.adm-growth-earnings-head { display: flex; align-items: center; gap: 9px; }
+.adm-growth-earnings-hero { display: grid; gap: 4px; }
+.adm-growth-earnings-hero span { color: #5e675a; font-size: 12px; }
+.adm-growth-earnings-hero b { font-size: clamp(30px, 2.6vw, 40px); letter-spacing: -.05em; line-height: 1.05; }
+.adm-growth-earnings-hero small { color: #7b8477; font-size: 11px; }
+.adm-growth-earnings-hero small.up { color: #3f7a1c; }
+.adm-growth-earnings-hero small.down { color: #b2412f; }
+.adm-growth-earnings-rows { display: grid; margin: 0; border-top: 1px solid #e3eeac; }
+.adm-growth-earnings-rows div { display: flex; justify-content: space-between; gap: 10px; padding: 11px 0; border-bottom: 1px solid #e3eeac; font-size: 12px; }
+.adm-growth-earnings-rows dt { color: #5e675a; }
+.adm-growth-earnings-rows dd { margin: 0; font-weight: 700; }
+.adm-growth-earnings-link { margin-top: auto; align-self: flex-start; }
+@media (max-width: 1000px) { .adm-growth-main { grid-template-columns: 1fr; } }
+.adm .adm-growth-earnings { background: #f3facf; border-color: #e3eeac; }

@@ -43,6 +43,12 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
   const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const periodLabel = yearMode ? String(selectedYear) : monthLabel;
   const incomeLabel = yearMode ? String(selectedYear) : new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
+  const prevKey = yearMode ? String(selectedYear - 1)
+    : new Date(Date.UTC(Number(selectedMonth.slice(0, 4)), Number(selectedMonth.slice(5, 7)) - 2, 1)).toISOString().slice(0, 7);
+  const prevCents = g.periods.filter((p) => yearMode ? p.month.startsWith(`${prevKey}-`) : p.month === prevKey).reduce((sum, p) => sum + p.incomeCents, 0);
+  const yearCents = chart.reduce((sum, m) => sum + m.amountCents, 0);
+  const earnedMonths = chart.filter((m) => m.amountCents > 0).length;
+  const change = prevCents ? Math.round((selected.incomeCents - prevCents) / prevCents * 100) : null;
   const shiftMonth = (offset: number) => {
     const [currentYear, currentMonth] = selectedMonth.split("-").map(Number);
     const date = new Date(Date.UTC(currentYear, currentMonth - 1 + offset, 1));
@@ -66,20 +72,35 @@ export function OverviewView({ ctx, initial }: { ctx: AppCtx; initial?: Promise<
       </div>
     </div>
     <div className="adm-growth-stats">
-      <Metric icon="checklist" label={`Total ${incomeLabel} income`} value={money(selected.incomeCents)} detail="Project payments + sponsorships" />
       <Metric icon="folder" label="Active projects" value={String(g.activeProjects)} detail="Current status" />
       <Metric icon="calendar" label="Meetings" value={String(selected.meetings)} detail="Scheduled meetings" />
       <Metric icon="users" label="New clients" value={String(selected.clients)} detail="From project start dates" />
       <Metric icon="inbox" label="Website leads" value={String(selected.inbounds)} detail="Website form enquiries" />
-      <Metric icon="sparkle" label="Sponsorships" value={String(selected.sponsorships)} detail="Deals recorded" />
       <Metric icon="video" label="Videos published" value={String(selected.published)} detail="Published content" />
     </div>
-    <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div><strong className="adm-growth-chart-total">{periodLabel}: {money(selected.incomeCents)}</strong></div>
+    <div className="adm-growth-main">
+    <section className="adm-card adm-growth-chart"><div className="adm-growth-cardhead"><div><span className="adm-section-kicker">Income · {year}</span><h2>January to December</h2><p>Project payments and sponsorship income recorded by month</p></div></div>
       <div className="adm-growth-bars" role="img" aria-label={`${year} monthly income: ${chart.map((m, index) => `${monthName(index)} ${money(m.amountCents)}`).join(", ")}`}>
         {chart.map((m, index) => <div className={`adm-growth-barcol${!yearMode && m.month === selectedMonth ? " selected" : ""}`} key={m.month}><span>{m.amountCents ? money(m.amountCents) : ""}</span><div className="adm-growth-track"><i style={{ height: `${m.amountCents ? Math.max(5, m.amountCents / max * 100) : 0}%` }} /></div><small>{monthName(index)}</small></div>)}
       </div>
     </section>
-
+    <section className="adm-card adm-growth-earnings" aria-label="Earnings">
+      <div className="adm-growth-earnings-head"><span className="adm-growth-metric-icon"><Icon name="checklist" size={17} /></span><span className="adm-section-kicker">Earnings</span></div>
+      <div className="adm-growth-earnings-hero">
+        <span>Total {incomeLabel} income</span>
+        <b>{money(selected.incomeCents)}</b>
+        <small className={change ? change > 0 ? "up" : "down" : ""}>
+          {change === null ? `Nothing recorded in ${yearMode ? prevKey : "the previous month"}` : change === 0 ? `Same as ${yearMode ? prevKey : "previous month"}` : `${change > 0 ? "+" : ""}${change}% vs ${yearMode ? prevKey : "previous month"}`}
+        </small>
+      </div>
+      <dl className="adm-growth-earnings-rows">
+        <div><dt>{year} total</dt><dd>{money(yearCents)}</dd></div>
+        <div><dt>Monthly average</dt><dd>{money(earnedMonths ? yearCents / earnedMonths : 0)}</dd></div>
+        <div><dt>All-time earnings</dt><dd>{money(g.totalEarningsCents)}</dd></div>
+      </dl>
+      <button type="button" className="adm-btn sm adm-growth-earnings-link" onClick={() => ctx.go("earnings")}>View earnings →</button>
+    </section>
+    </div>
   </div>;
 }
 
