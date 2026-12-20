@@ -18,7 +18,7 @@ import { OverviewView } from "./OverviewView";
 import { SettingsModal, type SettingsTab } from "./SettingsModal";
 import type { EarningsEntry, Project } from "@/lib/projects";
 import type { Account, Overview, View } from "./types";
-import { api, Icon, PageBoundary } from "./ui";
+import { api, Icon, PageBoundary, prefetch } from "./ui";
 
 const MAIN_NAV: { id: View; label: string; icon: string }[] = [
   { id: "overview", label: "Overview", icon: "home" },
@@ -44,6 +44,13 @@ const NAV_GROUPS = [
   ] },
 ] as const;
 const NAV: { id: View; label: string; icon: string }[] = [...MAIN_NAV, ...NAV_GROUPS.flatMap(({ items }) => [...items])];
+/** Data each page opens with, loaded early when the pointer rests on its link. */
+const PAGE_DATA: Partial<Record<string, string[]>> = {
+  overview: ["overview"], projects: ["projects"], earnings: ["earnings", "earnings/recurring"], meetings: ["meetings"], blogs: ["blogs"],
+  goals: ["vault/goals"], loans: ["workspace/money-paid", "workspace/money-owed"], banks: ["vault/banks"],
+  documents: ["vault/documents", "vault/folders"], "youtube-content": ["workspace/youtube-content"], sponsorship: ["workspace/sponsorship"],
+};
+const warm = (id: string) => PAGE_DATA[id]?.forEach(prefetch);
 /** Pages that get their own tab on phones; everything else sits under More. */
 const TABS: View[] = ["overview", "inbox", "projects", "goals"];
 
@@ -249,10 +256,17 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
     if (!ready) return;
     reloadAccounts().catch(() => {});
     refreshBadge();
-    const t = setInterval(refreshBadge, 5_000);
+    // Check for new leads every 10s (every 30s while the tab is in the background), and at once on return.
+    let hiddenTicks = 0;
+    const t = setInterval(() => {
+      if (document.visibilityState === "visible" || ++hiddenTicks % 3 === 0) refreshBadge();
+    }, 10_000);
+    const onVisible = () => { if (document.visibilityState === "visible") refreshBadge(); };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       ++badgeRequest.current;
       clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [ready, reloadAccounts, refreshBadge]);
 
@@ -315,7 +329,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
         </div>
         <nav className="adm-nav">
           {MAIN_NAV.map((n) => (
-            <button key={n.id} className={`adm-nav-item${view === n.id ? " active" : ""}`} onClick={() => go(n.id)}>
+            <button key={n.id} className={`adm-nav-item${view === n.id ? " active" : ""}`} onPointerEnter={() => warm(n.id)} onFocus={() => warm(n.id)} onClick={() => go(n.id)}>
               <Icon name={n.icon} />
               <span>{n.label}</span>
               {n.id === "inbox" && unread > 0 && <span className="adm-badge">{unread > 99 ? "99+" : unread}</span>}
@@ -325,7 +339,7 @@ function Shell({ ready, initial, clearInitial }: { ready: boolean; initial?: Ini
             <div key={title} className="adm-project-nav" role="group" aria-label={title}>
               <p>{title}</p>
               {items.map((item) => <button key={item.id} className={`adm-nav-item${view === item.id ? " active" : ""}`}
-                aria-current={view === item.id ? "page" : undefined} onClick={() => go(item.id)}>
+                aria-current={view === item.id ? "page" : undefined} onPointerEnter={() => warm(item.id)} onFocus={() => warm(item.id)} onClick={() => go(item.id)}>
                 <Icon name={item.icon} /><span>{item.label}</span>
               </button>)}
             </div>
