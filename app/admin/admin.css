@@ -4510,10 +4510,8 @@ html:has(.adm-modal[open]) {
 .adm-earn-mark.tone-youtube { background: #ffe4e2; color: #c4231b; }
 .adm-earn-mark.tone-sponsor { background: var(--a-active); color: var(--a-active-ink); }
 .adm-earn-mark.tone-facebook { background: #e3ecff; color: #1d4fc4; }
-.adm-earn-mark.tone-tiktok { background: #e9e9ec; color: #18181b; }
 .adm-earn-mark.tone-affiliate { background: #f0e9ff; color: #5b34b0; }
-.adm-earn-mark.tone-other { background: #f1f2ee; color: #5f665a; }
-.adm-earn-source-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.adm-earn-source-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .adm-earn-source-pick button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 8px; border: 1px solid var(--a-line); border-radius: 10px; background: #fff; font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; }
 .adm-earn-source-pick button .adm-earn-mark { width: 26px; height: 26px; border-radius: 7px; font-size: 9.5px; }
 .adm-earn-source-pick button:hover { border-color: var(--a-line-2); }
@@ -4524,7 +4522,7 @@ html:has(.adm-modal[open]) {
 .adm-earn-head-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .adm .adm-earn-cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .adm .adm-earn-cards .adm-earn-mark { font-size: 10px; }
-.adm .adm-earn-cards .adm-project-stat > span:not(.adm-project-stat-icon) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.adm .adm-earn-cards .adm-project-stat > span:not(.adm-project-stat-icon) { min-width: 0; line-height: 1.25; overflow-wrap: anywhere; }
 @media (max-width: 1100px) { .adm .adm-earn-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
   .adm-earn-head-actions { justify-content: stretch; }

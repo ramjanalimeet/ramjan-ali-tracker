@@ -11,7 +11,7 @@ export const CONTENT_FORMATS = ["Video", "Short", "Live"] as const;
 export const SPONSOR_STAGES = ["In discussion", "Confirmed", "Delivered", "Closed"] as const;
 
 /** Content earnings live in the "sponsorship" records; `format` holds the source. Older rows have none: they were sponsorships. */
-export const EARNING_SOURCES = ["YouTube AdSense", "Sponsorship", "Facebook", "TikTok", "Affiliate", "Other"] as const;
+export const EARNING_SOURCES = ["YouTube AdSense", "Sponsorship", "Facebook", "Affiliate"] as const;
 export type EarningSource = (typeof EARNING_SOURCES)[number];
 export function earningSource(format: string): EarningSource {
   return EARNING_SOURCES.find((source) => source === format) ?? "Sponsorship";

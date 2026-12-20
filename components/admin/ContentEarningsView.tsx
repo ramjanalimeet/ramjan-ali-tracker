@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { dhakaDay } from "@/lib/projects";
+import { BDT_PER_USD, dhakaDay } from "@/lib/projects";
 import { EARNING_SOURCES, earningSource, earningState, type EarningSource, type WorkspaceRecord } from "@/lib/workspace-records";
 import { api, Empty, Field, Icon, Modal } from "./ui";
 import { ConfirmDelete } from "./ConfirmDelete";
@@ -12,6 +12,7 @@ const PAGE = "workspace/sponsorship";
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const usdExact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const money = (cents: number) => (cents % 100 ? usdExact : usd).format(cents / 100);
+const taka = (cents: number) => `৳${new Intl.NumberFormat("en-BD", { maximumFractionDigits: 0 }).format(cents / 100 * BDT_PER_USD)}`;
 const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const monthName = new Intl.DateTimeFormat("en", { month: "long", timeZone: "UTC" });
 
@@ -19,9 +20,7 @@ const SOURCE_STYLE: Record<EarningSource, { tone: string; mark: string }> = {
   "YouTube AdSense": { tone: "youtube", mark: "YT" },
   Sponsorship: { tone: "sponsor", mark: "SP" },
   Facebook: { tone: "facebook", mark: "FB" },
-  TikTok: { tone: "tiktok", mark: "TT" },
   Affiliate: { tone: "affiliate", mark: "AF" },
-  Other: { tone: "other", mark: "•" },
 };
 const STATE_TONE = { Received: "done", Partial: "working", Pending: "idea" } as const;
 
@@ -52,6 +51,7 @@ export function ContentEarningsView() {
   const inPeriod = (row: WorkspaceRecord) => yearMode ? row.date.startsWith(`${selectedYear}-`) : row.date.startsWith(`${selectedMonth}-`);
   const monthLabel = new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
   const periodLabel = yearMode ? String(selectedYear) : monthLabel;
+  const periodName = yearMode ? String(selectedYear) : new Date(`${selectedMonth}-01T00:00:00Z`).toLocaleDateString("en-US", { month: "long", timeZone: "UTC" });
   const shiftMonth = (offset: number) => {
     const [year, month] = selectedMonth.split("-").map(Number);
     const date = new Date(Date.UTC(year, month - 1 + offset, 1));
@@ -63,6 +63,7 @@ export function ContentEarningsView() {
     if (inPeriod(row)) totals[sourceOf(row)] = (totals[sourceOf(row)] ?? 0) + row.received;
     return totals;
   }, {} as Partial<Record<EarningSource, number>>);
+  const periodTotal = bySource && Object.values(bySource).reduce((sum, cents) => sum + (cents ?? 0), 0);
   const visible = records?.filter(inPeriod).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   function put(record: WorkspaceRecord) {
@@ -104,6 +105,14 @@ export function ContentEarningsView() {
           <SourceMark source={name} card />
           <span>{name}</span><strong>{bySource ? money(bySource[name] ?? 0) : "—"}</strong>
         </div>)}
+        <div className="adm-project-stat" title={`All content income received in ${periodLabel}`}>
+          <span className="adm-project-stat-icon tone-green"><Icon name="form" size={16} /></span>
+          <span>Total {periodName} income</span><strong>{periodTotal === undefined ? "—" : money(periodTotal)}</strong>
+        </div>
+        <div className="adm-project-stat" title={`${periodLabel} income in Taka · fixed rate ৳${BDT_PER_USD} per USD`}>
+          <span className="adm-project-stat-icon tone-green"><Icon name="swap" size={16} /></span>
+          <span>{periodName} in BDT</span><strong>{periodTotal === undefined ? "—" : taka(periodTotal)}</strong>
+        </div>
       </div>
 
       {actionError && <p className="adm-error" role="alert">{actionError}</p>}
