@@ -125,7 +125,8 @@ CREATE TABLE IF NOT EXISTS workspace_records (
 CREATE INDEX IF NOT EXISTS workspace_records_kind ON workspace_records(kind, updated_at);
 CREATE TABLE IF NOT EXISTS research_links (
   id TEXT PRIMARY KEY, url TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, site TEXT NOT NULL,
-  image TEXT NOT NULL, created_at INTEGER NOT NULL);
+  image TEXT NOT NULL, created_at INTEGER NOT NULL, video_id TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS research_links_video ON research_links(video_id);
 CREATE TABLE IF NOT EXISTS archived_projects (project_id TEXT PRIMARY KEY, archived_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
@@ -167,6 +168,10 @@ export class AdminStore extends DurableObject<Env> {
       this.sql.exec(VAULT_SCHEMA);
       if (!this.q<{ name: string }>("PRAGMA table_info(weekly_tasks)").some(({ name }) => name === "daily")) {
         this.sql.exec("ALTER TABLE weekly_tasks ADD COLUMN daily INTEGER NOT NULL DEFAULT 0");
+      }
+      if (!this.q<{ name: string }>("PRAGMA table_info(research_links)").some(({ name }) => name === "video_id")) {
+        this.sql.exec("ALTER TABLE research_links ADD COLUMN video_id TEXT NOT NULL DEFAULT ''");
+        this.sql.exec("CREATE INDEX IF NOT EXISTS research_links_video ON research_links(video_id)");
       }
       if (!this.setting("email_marketing_retired")) {
         this.ctx.storage.transactionSync(() => {
@@ -381,13 +386,24 @@ export class AdminStore extends DurableObject<Env> {
         const b = await this.body<{ revision?: number }>(req);
         if (!Number.isSafeInteger(b.revision) || Number(b.revision) < 1) return err("Reload this entry before deleting", 400);
         const removed = this.sql.exec("DELETE FROM workspace_records WHERE kind=? AND id=? AND revision=?", kind, action, b.revision!).rowsWritten;
+        if (removed && kind === "youtube-content") this.sql.exec("DELETE FROM research_links WHERE video_id=?", action);
         return removed ? json({ ok: true }) : err("This entry changed. Reload it before deleting.", 409);
       }
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
     }
 
     if (res === "research") {
-      if (m === "GET" && !id) return json(this.q("SELECT id,url,kind,title,site,image,created_at AS createdAt FROM research_links ORDER BY created_at DESC,id"));
+      if (m === "GET" && !id) {
+        const video = url.searchParams.get("video");
+        return json(this.q(`SELECT r.id,r.url,r.kind,r.title,r.site,r.image,r.created_at AS createdAt,r.video_id AS videoId,
+          COALESCE(json_extract(w.content,'$.title'),'') AS videoTitle
+          FROM research_links r LEFT JOIN workspace_records w ON w.id=r.video_id AND w.kind='youtube-content'
+          ${video ? "WHERE r.video_id=?" : ""} ORDER BY r.created_at DESC,r.id`, ...(video ? [video] : [])));
+      }
+      if (m === "POST" && id === "preview" && !action) {
+        const link = researchUrl((await this.body<{ link?: unknown }>(req)).link);
+        return link ? json({ url: link.toString(), ...(await linkPreview(link)) }) : err("Paste a valid link", 400);
+      }
       if (m === "POST" && !id) return this.addResearchLink(req);
       if (m === "DELETE" && id && !action) {
         this.sql.exec("DELETE FROM research_links WHERE id=?", id);
@@ -717,14 +733,16 @@ export class AdminStore extends DurableObject<Env> {
 
   /** Saves an inspiration link from Content > Research, with its title and thumbnail or cover image. */
   private async addResearchLink(req: Request) {
-    const b = await this.body<{ link?: unknown }>(req);
-    const raw = typeof b.link === "string" ? b.link.trim() : "";
-    let link: URL;
-    try { link = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`); } catch { return err("Paste a valid link", 400); }
-    if (!raw || raw.length > 1000 || !/^https?:$/.test(link.protocol) || !link.hostname.includes(".")) return err("Paste a valid link", 400);
+    const b = await this.body<{ link?: unknown; video?: unknown }>(req);
+    const link = researchUrl(b.link);
+    if (!link) return err("Paste a valid link", 400);
+    const videoId = typeof b.video === "string" ? b.video : "";
+    const video = videoId ? this.one<{ title: string }>("SELECT json_extract(content,'$.title') AS title FROM workspace_records WHERE id=? AND kind='youtube-content'", videoId) : null;
+    if (videoId && !video) return err("This video no longer exists", 404);
     const meta = await linkPreview(link);
-    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now() };
-    this.sql.exec("INSERT INTO research_links VALUES(?,?,?,?,?,?,?)", item.id, item.url, item.kind, item.title, item.site, item.image, item.createdAt);
+    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now(), videoId, videoTitle: video?.title ?? "" };
+    this.sql.exec("INSERT INTO research_links(id,url,kind,title,site,image,created_at,video_id) VALUES(?,?,?,?,?,?,?,?)",
+      item.id, item.url, item.kind, item.title, item.site, item.image, item.createdAt, videoId);
     return json(item, 201);
   }
 
@@ -2037,6 +2055,15 @@ const decodeEntities = (s: string) => s
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
   .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
   .replace(/\s+/g, " ").trim();
+
+function researchUrl(value: unknown) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || raw.length > 1000) return null;
+  try {
+    const link = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return /^https?:$/.test(link.protocol) && link.hostname.includes(".") ? link : null;
+  } catch { return null; }
+}
 
 function youtubeId(link: URL) {
   const host = link.hostname.replace(/^(www\.|m\.|music\.)/, "");

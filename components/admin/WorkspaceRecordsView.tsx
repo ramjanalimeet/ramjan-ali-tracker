@@ -6,7 +6,7 @@ import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, contentStage, type Wor
 import { api, Empty, Field, Icon, Modal } from "./ui";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { RowMenu } from "./LoansView";
-import { ResearchBoard } from "./ResearchBoard";
+import { ResearchBoard, VideoResearch, saveVideoResearch, type ResearchPreview } from "./ResearchBoard";
 
 const INFO = {
   "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New video", icon: "video" },
@@ -261,6 +261,7 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
   const isContent = page === "youtube-content";
   const isSponsor = page === "sponsorship";
   const [markPaid, setMarkPaid] = useState(record?.status === "Repaid");
+  const [pendingResearch, setPendingResearch] = useState<ResearchPreview[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = dhakaDay();
@@ -281,6 +282,10 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
           revision: record?.revision,
         },
       });
+      if (isContent && !record && pendingResearch.length) {
+        try { await saveVideoResearch(saved.id, pendingResearch); }
+        catch { /* the video is saved; its research can be added again from the popup */ }
+      }
       save(saved);
     } catch (e) {
       setError((e as Error).message);
@@ -320,6 +325,7 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
         {isContent && <Field label="YouTube link"><input name="link" type="url" maxLength={500} defaultValue={record?.link} placeholder="https://youtube.com/watch?v=…" /></Field>}
         <Field label="Notes"><textarea name="notes" aria-label="Notes" rows={4} maxLength={12000}
           placeholder={isContent ? "Hook, outline or production notes" : isSponsor ? "Deliverables or payment terms" : "Reason or reference"} defaultValue={record?.notes} /></Field>
+        {isContent && <VideoResearch videoId={record?.id} pending={pendingResearch} setPending={setPendingResearch} />}
         {error && <p className="adm-error" role="alert">{error}</p>}
         <div className="adm-task-nav">
           <button type="button" className="adm-btn" onClick={close}>Cancel</button>
