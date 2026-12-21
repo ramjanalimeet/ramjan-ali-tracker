@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { dhakaDay } from "@/lib/projects";
 import { CONTENT_FORMATS, CONTENT_STAGES, SPONSOR_STAGES, contentStage, type WorkspacePage, type WorkspaceRecord } from "@/lib/workspace-records";
 import { api, Empty, Field, Icon, Modal } from "./ui";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { RowMenu } from "./LoansView";
+import { ResearchBoard, VideoResearch, saveVideoResearch, type ResearchPreview } from "./ResearchBoard";
 
 const INFO = {
   "youtube-content": { title: "Content", name: "Video title", date: "Publish date", create: "New video", icon: "video" },
@@ -59,6 +60,9 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState(isContent ? "Ideas" : "");
   const [deleting, setDeleting] = useState<WorkspaceRecord | null>(null);
+  const [research, setResearch] = useState(false);
+  const [researchCount, setResearchCount] = useState<number | null>(null);
+  const countResearch = useCallback((n: number) => setResearchCount(n), []);
   const money = (amount: number) => isSponsor ? (amount % 100 ? usdExact : usd).format(amount / 100) : `৳${taka.format(amount / 100)}`;
 
   useEffect(() => {
@@ -69,6 +73,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
     api<WorkspaceRecord[]>(`workspace/${page}`).then((rows) => {
       if (active) { setRecords(rows.map((row) => isContent ? { ...row, status: contentStage(row.status) } : row)); setError(""); }
     }).catch((e: Error) => { if (active) setError(e.message); });
+    if (page === "youtube-content") api<unknown[]>("research").then((rows) => { if (active) setResearchCount(rows.length); }).catch(() => {});
     return () => { active = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, refresh]);
@@ -146,20 +151,25 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
 
       <div className="adm-yt-toolbar">
         <div className="adm-chips" role="group" aria-label={`Filter ${info.title.toLowerCase()} by stage`}>
-          {stages.map((stage) => <button type="button" key={stage} className={`adm-chip${status === stage ? " on" : ""}`}
-            aria-pressed={status === stage} onClick={() => setStatus(stage)}>
+          {stages.map((stage) => <button type="button" key={stage} className={`adm-chip${!research && status === stage ? " on" : ""}`}
+            aria-pressed={!research && status === stage} onClick={() => { setResearch(false); setStatus(stage); }}>
             <i className={`adm-yt-dot tone-${STAGE_TONE[stage]}`} />{stage} <span className="adm-sponsor-stage-count">{count(stage)}</span></button>)}
-          <button type="button" className={`adm-chip${status === "" ? " on" : ""}`} aria-pressed={status === ""}
-            onClick={() => setStatus("")}>All <span className="adm-sponsor-stage-count">{records?.length ?? 0}</span></button>
+          <button type="button" className={`adm-chip${!research && status === "" ? " on" : ""}`} aria-pressed={!research && status === ""}
+            onClick={() => { setResearch(false); setStatus(""); }}>All <span className="adm-sponsor-stage-count">{records?.length ?? 0}</span></button>
+          {isContent && <>
+            <i className="adm-chip-sep" aria-hidden />
+            <button type="button" className={`adm-chip${research ? " on" : ""}`} aria-pressed={research} onClick={() => setResearch(true)}>
+              <Icon name="link" size={13} /> Research {researchCount !== null && <span className="adm-sponsor-stage-count">{researchCount}</span>}</button>
+          </>}
         </div>
         <label className="adm-project-search"><Icon name="search" size={16} />
-          <input type="search" aria-label={`Search ${info.title.toLowerCase()}`} placeholder={isContent ? "Search videos" : "Search brands"} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label={`Search ${info.title.toLowerCase()}`} placeholder={research ? "Search research" : isContent ? "Search videos" : "Search brands"} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </div>
 
       {actionError && <p className="adm-error" role="alert">{actionError}</p>}
 
-      <section className="adm-card flush" aria-label={`${info.title} list`}>
+      {research ? <ResearchBoard query={query} onCount={countResearch} /> : <section className="adm-card flush" aria-label={`${info.title} list`}>
         {error ? <div className="adm-project-empty">
           <p className="adm-error" role="alert">{error}</p>
           <button type="button" className="adm-btn sm" onClick={() => { setError(""); setRefresh((n) => n + 1); }}>Retry</button>
@@ -228,7 +238,7 @@ export function WorkspaceRecordsView({ page }: { page: WorkspacePage }) {
               </li>;
             })}
           </ul>}
-      </section>
+      </section>}
 
       {deleting && <ConfirmDelete title={`Delete ${isSponsor ? "sponsorship" : "video"}?`} close={() => setDeleting(null)} onConfirm={async () => {
         await api(`workspace/${page}/${deleting.id}`, { method: "DELETE", body: { revision: deleting.revision } });
@@ -251,6 +261,7 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
   const isContent = page === "youtube-content";
   const isSponsor = page === "sponsorship";
   const [markPaid, setMarkPaid] = useState(record?.status === "Repaid");
+  const [pendingResearch, setPendingResearch] = useState<ResearchPreview[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const today = dhakaDay();
@@ -271,6 +282,10 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
           revision: record?.revision,
         },
       });
+      if (isContent && !record && pendingResearch.length) {
+        try { await saveVideoResearch(saved.id, pendingResearch); }
+        catch { /* the video is saved; its research can be added again from the popup */ }
+      }
       save(saved);
     } catch (e) {
       setError((e as Error).message);
@@ -310,6 +325,7 @@ function RecordEditor({ page, record, defaultStage, save, close }: {
         {isContent && <Field label="YouTube link"><input name="link" type="url" maxLength={500} defaultValue={record?.link} placeholder="https://youtube.com/watch?v=…" /></Field>}
         <Field label="Notes"><textarea name="notes" aria-label="Notes" rows={4} maxLength={12000}
           placeholder={isContent ? "Hook, outline or production notes" : isSponsor ? "Deliverables or payment terms" : "Reason or reference"} defaultValue={record?.notes} /></Field>
+        {isContent && <VideoResearch videoId={record?.id} pending={pendingResearch} setPending={setPendingResearch} />}
         {error && <p className="adm-error" role="alert">{error}</p>}
         <div className="adm-task-nav">
           <button type="button" className="adm-btn" onClick={close}>Cancel</button>

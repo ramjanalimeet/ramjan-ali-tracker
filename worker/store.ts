@@ -123,6 +123,10 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE TABLE IF NOT EXISTS workspace_records (
   id TEXT PRIMARY KEY, kind TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS workspace_records_kind ON workspace_records(kind, updated_at);
+CREATE TABLE IF NOT EXISTS research_links (
+  id TEXT PRIMARY KEY, url TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, site TEXT NOT NULL,
+  image TEXT NOT NULL, created_at INTEGER NOT NULL, video_id TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS research_links_video ON research_links(video_id);
 CREATE TABLE IF NOT EXISTS archived_projects (project_id TEXT PRIMARY KEY, archived_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
@@ -164,6 +168,10 @@ export class AdminStore extends DurableObject<Env> {
       this.sql.exec(VAULT_SCHEMA);
       if (!this.q<{ name: string }>("PRAGMA table_info(weekly_tasks)").some(({ name }) => name === "daily")) {
         this.sql.exec("ALTER TABLE weekly_tasks ADD COLUMN daily INTEGER NOT NULL DEFAULT 0");
+      }
+      if (!this.q<{ name: string }>("PRAGMA table_info(research_links)").some(({ name }) => name === "video_id")) {
+        this.sql.exec("ALTER TABLE research_links ADD COLUMN video_id TEXT NOT NULL DEFAULT ''");
+        this.sql.exec("CREATE INDEX IF NOT EXISTS research_links_video ON research_links(video_id)");
       }
       if (!this.setting("email_marketing_retired")) {
         this.ctx.storage.transactionSync(() => {
@@ -378,9 +386,28 @@ export class AdminStore extends DurableObject<Env> {
         const b = await this.body<{ revision?: number }>(req);
         if (!Number.isSafeInteger(b.revision) || Number(b.revision) < 1) return err("Reload this entry before deleting", 400);
         const removed = this.sql.exec("DELETE FROM workspace_records WHERE kind=? AND id=? AND revision=?", kind, action, b.revision!).rowsWritten;
+        if (removed && kind === "youtube-content") this.sql.exec("DELETE FROM research_links WHERE video_id=?", action);
         return removed ? json({ ok: true }) : err("This entry changed. Reload it before deleting.", 409);
       }
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
+    }
+
+    if (res === "research") {
+      if (m === "GET" && !id) {
+        const video = url.searchParams.get("video");
+        // The Research tab and each video's popup keep separate lists: the tab holds the links with no video.
+        return json(this.q(`SELECT id,url,kind,title,site,image,created_at AS createdAt,video_id AS videoId
+          FROM research_links WHERE video_id=? ORDER BY created_at DESC,id`, video ?? ""));
+      }
+      if (m === "POST" && id === "preview" && !action) {
+        const link = researchUrl((await this.body<{ link?: unknown }>(req)).link);
+        return link ? json({ url: link.toString(), ...(await linkPreview(link)) }) : err("Paste a valid link", 400);
+      }
+      if (m === "POST" && !id) return this.addResearchLink(req);
+      if (m === "DELETE" && id && !action) {
+        this.sql.exec("DELETE FROM research_links WHERE id=?", id);
+        return json({ ok: true });
+      }
     }
 
     if (res === "tasks") return this.weeklyTasks(req, url, id, action);
@@ -701,6 +728,20 @@ export class AdminStore extends DurableObject<Env> {
       return updated;
     });
     return changed ? json(task) : err("This task changed. Reopen the week and try again.", 409);
+  }
+
+  /** Saves an inspiration link from Content > Research, with its title and thumbnail or cover image. */
+  private async addResearchLink(req: Request) {
+    const b = await this.body<{ link?: unknown; video?: unknown }>(req);
+    const link = researchUrl(b.link);
+    if (!link) return err("Paste a valid link", 400);
+    const videoId = typeof b.video === "string" ? b.video : "";
+    if (videoId && !this.one("SELECT 1 FROM workspace_records WHERE id=? AND kind='youtube-content'", videoId)) return err("This video no longer exists", 404);
+    const meta = await linkPreview(link);
+    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now(), videoId };
+    this.sql.exec("INSERT INTO research_links(id,url,kind,title,site,image,created_at,video_id) VALUES(?,?,?,?,?,?,?,?)",
+      item.id, item.url, item.kind, item.title, item.site, item.image, item.createdAt, videoId);
+    return json(item, 201);
   }
 
   private async saveWorkspaceRecord(req: Request, kind: WorkspacePage, id?: string) {
@@ -2005,4 +2046,62 @@ function parseCsv(text: string): Record<string, string>[] {
   const hasHeader = !clean[0].some((c) => /@/.test(c));
   const header = hasHeader ? clean[0].map((h) => h.trim().toLowerCase()) : ["email", "name", "company", "website"];
   return (hasHeader ? clean.slice(1) : clean).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? "").trim()])));
+}
+
+const decodeEntities = (s: string) => s
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+  .replace(/\s+/g, " ").trim();
+
+function researchUrl(value: unknown) {
+  const raw = typeof value === "string" ? value.trim() : "";
+  if (!raw || raw.length > 1000) return null;
+  try {
+    const link = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+    return /^https?:$/.test(link.protocol) && link.hostname.includes(".") ? link : null;
+  } catch { return null; }
+}
+
+function youtubeId(link: URL) {
+  const host = link.hostname.replace(/^(www\.|m\.|music\.)/, "");
+  if (host === "youtu.be") return link.pathname.slice(1).split("/")[0];
+  if (host !== "youtube.com" && host !== "youtube-nocookie.com") return "";
+  return link.searchParams.get("v") || link.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{6,})/)?.[1] || "";
+}
+
+/** Title, site and thumbnail for a link: YouTube's own thumbnail for videos, the page's og:image for articles. */
+async function linkPreview(link: URL): Promise<{ kind: "youtube" | "article"; title: string; site: string; image: string }> {
+  const site = link.hostname.replace(/^www\./, "");
+  const video = youtubeId(link);
+  if (video && /^[\w-]{6,20}$/.test(video)) {
+    type OEmbed = { title?: string; author_name?: string };
+    const oembed: OEmbed = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${video}`)}`,
+      { signal: AbortSignal.timeout(6000) }).then((r) => r.ok ? r.json() as Promise<OEmbed> : {}).catch(() => ({}));
+    return { kind: "youtube", title: (oembed.title || "YouTube video").slice(0, 300), site: (oembed.author_name || "YouTube").slice(0, 120),
+      image: `https://i.ytimg.com/vi/${video}/hqdefault.jpg` };
+  }
+  let html = "";
+  try {
+    const r = await fetch(link.toString(), {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; LinkPreview/1.0)", accept: "text/html,application/xhtml+xml" },
+      redirect: "follow", signal: AbortSignal.timeout(8000),
+    });
+    if (r.ok && (r.headers.get("content-type") || "").includes("html")) html = (await r.text()).slice(0, 600_000);
+  } catch { /* save the link without a preview */ }
+  const meta = (...names: string[]) => {
+    for (const name of names) {
+      for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+        const key = tag.match(/\b(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+        const value = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        if (key === name && value) { const text = decodeEntities(value[1] ?? value[2] ?? ""); if (text) return text; }
+      }
+    }
+    return "";
+  };
+  let image = meta("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src", "image");
+  try { image = image ? new URL(image, link).toString() : ""; } catch { image = ""; }
+  if (image && !/^https?:/i.test(image)) image = "";
+  const title = meta("og:title", "twitter:title") || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "") || site;
+  return { kind: "article", title: title.slice(0, 300), site: (meta("og:site_name") || site).slice(0, 120), image: image.slice(0, 1000) };
 }
