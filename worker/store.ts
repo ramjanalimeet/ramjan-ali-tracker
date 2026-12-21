@@ -123,6 +123,9 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE TABLE IF NOT EXISTS workspace_records (
   id TEXT PRIMARY KEY, kind TEXT NOT NULL, content TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS workspace_records_kind ON workspace_records(kind, updated_at);
+CREATE TABLE IF NOT EXISTS research_links (
+  id TEXT PRIMARY KEY, url TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, site TEXT NOT NULL,
+  image TEXT NOT NULL, created_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS archived_projects (project_id TEXT PRIMARY KEY, archived_at INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS project_payments (
   id TEXT PRIMARY KEY, project_id TEXT NOT NULL, amount_cents INTEGER NOT NULL, paid_on TEXT NOT NULL,
@@ -381,6 +384,15 @@ export class AdminStore extends DurableObject<Env> {
         return removed ? json({ ok: true }) : err("This entry changed. Reload it before deleting.", 409);
       }
       if (m === "POST") return this.saveWorkspaceRecord(req, kind, action);
+    }
+
+    if (res === "research") {
+      if (m === "GET" && !id) return json(this.q("SELECT id,url,kind,title,site,image,created_at AS createdAt FROM research_links ORDER BY created_at DESC,id"));
+      if (m === "POST" && !id) return this.addResearchLink(req);
+      if (m === "DELETE" && id && !action) {
+        this.sql.exec("DELETE FROM research_links WHERE id=?", id);
+        return json({ ok: true });
+      }
     }
 
     if (res === "tasks") return this.weeklyTasks(req, url, id, action);
@@ -701,6 +713,19 @@ export class AdminStore extends DurableObject<Env> {
       return updated;
     });
     return changed ? json(task) : err("This task changed. Reopen the week and try again.", 409);
+  }
+
+  /** Saves an inspiration link from Content > Research, with its title and thumbnail or cover image. */
+  private async addResearchLink(req: Request) {
+    const b = await this.body<{ link?: unknown }>(req);
+    const raw = typeof b.link === "string" ? b.link.trim() : "";
+    let link: URL;
+    try { link = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`); } catch { return err("Paste a valid link", 400); }
+    if (!raw || raw.length > 1000 || !/^https?:$/.test(link.protocol) || !link.hostname.includes(".")) return err("Paste a valid link", 400);
+    const meta = await linkPreview(link);
+    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now() };
+    this.sql.exec("INSERT INTO research_links VALUES(?,?,?,?,?,?,?)", item.id, item.url, item.kind, item.title, item.site, item.image, item.createdAt);
+    return json(item, 201);
   }
 
   private async saveWorkspaceRecord(req: Request, kind: WorkspacePage, id?: string) {
@@ -2005,4 +2030,53 @@ function parseCsv(text: string): Record<string, string>[] {
   const hasHeader = !clean[0].some((c) => /@/.test(c));
   const header = hasHeader ? clean[0].map((h) => h.trim().toLowerCase()) : ["email", "name", "company", "website"];
   return (hasHeader ? clean.slice(1) : clean).map((r) => Object.fromEntries(header.map((h, i) => [h, (r[i] ?? "").trim()])));
+}
+
+const decodeEntities = (s: string) => s
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+  .replace(/\s+/g, " ").trim();
+
+function youtubeId(link: URL) {
+  const host = link.hostname.replace(/^(www\.|m\.|music\.)/, "");
+  if (host === "youtu.be") return link.pathname.slice(1).split("/")[0];
+  if (host !== "youtube.com" && host !== "youtube-nocookie.com") return "";
+  return link.searchParams.get("v") || link.pathname.match(/^\/(?:shorts|embed|live|v)\/([\w-]{6,})/)?.[1] || "";
+}
+
+/** Title, site and thumbnail for a link: YouTube's own thumbnail for videos, the page's og:image for articles. */
+async function linkPreview(link: URL): Promise<{ kind: "youtube" | "article"; title: string; site: string; image: string }> {
+  const site = link.hostname.replace(/^www\./, "");
+  const video = youtubeId(link);
+  if (video && /^[\w-]{6,20}$/.test(video)) {
+    type OEmbed = { title?: string; author_name?: string };
+    const oembed: OEmbed = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${video}`)}`,
+      { signal: AbortSignal.timeout(6000) }).then((r) => r.ok ? r.json() as Promise<OEmbed> : {}).catch(() => ({}));
+    return { kind: "youtube", title: (oembed.title || "YouTube video").slice(0, 300), site: (oembed.author_name || "YouTube").slice(0, 120),
+      image: `https://i.ytimg.com/vi/${video}/hqdefault.jpg` };
+  }
+  let html = "";
+  try {
+    const r = await fetch(link.toString(), {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; LinkPreview/1.0)", accept: "text/html,application/xhtml+xml" },
+      redirect: "follow", signal: AbortSignal.timeout(8000),
+    });
+    if (r.ok && (r.headers.get("content-type") || "").includes("html")) html = (await r.text()).slice(0, 600_000);
+  } catch { /* save the link without a preview */ }
+  const meta = (...names: string[]) => {
+    for (const name of names) {
+      for (const tag of html.match(/<meta\b[^>]*>/gi) ?? []) {
+        const key = tag.match(/\b(?:property|name|itemprop)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+        const value = tag.match(/\bcontent\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+        if (key === name && value) { const text = decodeEntities(value[1] ?? value[2] ?? ""); if (text) return text; }
+      }
+    }
+    return "";
+  };
+  let image = meta("og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src", "image");
+  try { image = image ? new URL(image, link).toString() : ""; } catch { image = ""; }
+  if (image && !/^https?:/i.test(image)) image = "";
+  const title = meta("og:title", "twitter:title") || decodeEntities(html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] ?? "") || site;
+  return { kind: "article", title: title.slice(0, 300), site: (meta("og:site_name") || site).slice(0, 120), image: image.slice(0, 1000) };
 }
