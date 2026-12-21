@@ -395,10 +395,9 @@ export class AdminStore extends DurableObject<Env> {
     if (res === "research") {
       if (m === "GET" && !id) {
         const video = url.searchParams.get("video");
-        return json(this.q(`SELECT r.id,r.url,r.kind,r.title,r.site,r.image,r.created_at AS createdAt,r.video_id AS videoId,
-          COALESCE(json_extract(w.content,'$.title'),'') AS videoTitle
-          FROM research_links r LEFT JOIN workspace_records w ON w.id=r.video_id AND w.kind='youtube-content'
-          ${video ? "WHERE r.video_id=?" : ""} ORDER BY r.created_at DESC,r.id`, ...(video ? [video] : [])));
+        // The Research tab and each video's popup keep separate lists: the tab holds the links with no video.
+        return json(this.q(`SELECT id,url,kind,title,site,image,created_at AS createdAt,video_id AS videoId
+          FROM research_links WHERE video_id=? ORDER BY created_at DESC,id`, video ?? ""));
       }
       if (m === "POST" && id === "preview" && !action) {
         const link = researchUrl((await this.body<{ link?: unknown }>(req)).link);
@@ -737,10 +736,9 @@ export class AdminStore extends DurableObject<Env> {
     const link = researchUrl(b.link);
     if (!link) return err("Paste a valid link", 400);
     const videoId = typeof b.video === "string" ? b.video : "";
-    const video = videoId ? this.one<{ title: string }>("SELECT json_extract(content,'$.title') AS title FROM workspace_records WHERE id=? AND kind='youtube-content'", videoId) : null;
-    if (videoId && !video) return err("This video no longer exists", 404);
+    if (videoId && !this.one("SELECT 1 FROM workspace_records WHERE id=? AND kind='youtube-content'", videoId)) return err("This video no longer exists", 404);
     const meta = await linkPreview(link);
-    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now(), videoId, videoTitle: video?.title ?? "" };
+    const item = { id: uid(), url: link.toString(), ...meta, createdAt: now(), videoId };
     this.sql.exec("INSERT INTO research_links(id,url,kind,title,site,image,created_at,video_id) VALUES(?,?,?,?,?,?,?,?)",
       item.id, item.url, item.kind, item.title, item.site, item.image, item.createdAt, videoId);
     return json(item, 201);

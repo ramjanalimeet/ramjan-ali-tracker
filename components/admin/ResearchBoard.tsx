@@ -1,17 +1,16 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react";
 import { api, Empty, Icon } from "./ui";
 import { ConfirmDelete } from "./ConfirmDelete";
 
 export type ResearchPreview = { url: string; kind: "youtube" | "article"; title: string; site: string; image: string };
-export type ResearchLink = ResearchPreview & { id: string; createdAt: number; videoId: string; videoTitle: string };
+export type ResearchLink = ResearchPreview & { id: string; createdAt: number; videoId: string };
 
-function ResearchCard({ item, onRemove, removeLabel, children }: {
+function ResearchCard({ item, onRemove, removeLabel }: {
   item: ResearchPreview;
   onRemove: () => void;
   removeLabel: string;
-  children?: ReactNode;
 }) {
   const [broken, setBroken] = useState(false);
   return <li className="adm-research-card">
@@ -29,7 +28,6 @@ function ResearchCard({ item, onRemove, removeLabel, children }: {
           <span className={`adm-research-kind kind-${item.kind}`}>{item.kind === "youtube" ? "YouTube" : "Article"}</span>
           <span className="adm-research-site">{item.site}</span>
         </span>
-        {children}
       </span>
     </a>
     <button type="button" className="adm-research-del" aria-label={removeLabel} title="Remove" onClick={onRemove}>
@@ -51,7 +49,7 @@ function LinkInput({ value, setValue, busy, add, compact }: { value: string; set
   </div>;
 }
 
-/** Content > Research: every inspiration link, five cards to a row. */
+/** Content > Research: general inspiration links, five cards to a row. A video's own research stays in its popup. */
 export function ResearchBoard({ query, onCount }: { query: string; onCount?: (count: number) => void }) {
   const [links, setLinks] = useState<ResearchLink[] | null>(null);
   const [error, setError] = useState("");
@@ -84,7 +82,7 @@ export function ResearchBoard({ query, onCount }: { query: string; onCount?: (co
   }
 
   const term = query.trim().toLowerCase();
-  const visible = links?.filter((item) => !term || [item.title, item.site, item.url, item.videoTitle].some((v) => v.toLowerCase().includes(term)));
+  const visible = links?.filter((item) => !term || [item.title, item.site, item.url].some((v) => v.toLowerCase().includes(term)));
 
   return (
     <section className="adm-research" aria-label="Research">
@@ -101,9 +99,7 @@ export function ResearchBoard({ query, onCount }: { query: string; onCount?: (co
           {!links?.length && "Paste a YouTube video or article link to save it as inspiration."}
         </Empty>
       </div> : <ul className="adm-research-grid board">
-        {visible.map((item) => <ResearchCard key={item.id} item={item} removeLabel={`Remove ${item.title}`} onRemove={() => setDeleting(item)}>
-          {item.videoTitle && <span className="adm-research-for"><Icon name="video" size={12} /> {item.videoTitle}</span>}
-        </ResearchCard>)}
+        {visible.map((item) => <ResearchCard key={item.id} item={item} removeLabel={`Remove ${item.title}`} onRemove={() => setDeleting(item)} />)}
       </ul>}
 
       {deleting && <ConfirmDelete title="Remove this link?" close={() => setDeleting(null)} onConfirm={async () => {
