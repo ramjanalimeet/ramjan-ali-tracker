@@ -5,13 +5,25 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
 import { EMAIL, LOGO, SITE_NAME } from "@/lib/site";
+import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools";
 import { Icon } from "./Icon";
 
-const LINKS = [
-  { href: "/case-studies", label: "Case Studies" },
-  { href: "/contact", label: "Get a Quote" },
-  { href: "/blog", label: "Blog" },
+const CASES = { href: "/case-studies", label: "Case Studies" };
+/** Shown after Resources. */
+const LAST = [
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const MENU_TOOLS = TOOLS.filter((t) => t.menu);
+/** Blog topics, by the ids in lib/posts.ts, which is too large to load in the menu. */
+const MENU_TOPICS = [
+  { id: "google-maps", name: "Google Maps & Reviews", text: "Get into the map pack and earn reviews" },
+  { id: "local-seo", name: "Local SEO Strategy", text: "Plans, costs and how long it takes" },
+  { id: "ai-search", name: "AI Search", text: "Get named by ChatGPT and Gemini" },
+  { id: "website", name: "Website & On-Page", text: "Pages, titles, schema and speed" },
+  { id: "industries", name: "Industry Guides", text: "Advice for your kind of business" },
+  { id: "locations", name: "Location Guides", text: "How search works in your country" },
 ];
 
 function Caret() {
@@ -39,6 +51,7 @@ export function Header() {
 
   const page = (on: boolean) => (on ? ("page" as const) : undefined);
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const onResources = isCurrent(TOOLS_PATH) || isCurrent("/blog");
   const onServices = pathname === "/seo-services" || ALL_SERVICES.some((s) => pathname === s.href);
 
   return (
@@ -109,7 +122,57 @@ export function Header() {
                   </div>
                 </div>
               </li>
-              {LINKS.map((l) => (
+              <li>
+                <Link href={CASES.href} aria-current={page(isCurrent(CASES.href))}>
+                  {CASES.label}
+                </Link>
+              </li>
+              <li>
+                <Link href={TOOLS_PATH} aria-current={page(onResources)} aria-haspopup="true">
+                  Resources
+                  <Caret />
+                </Link>
+                <div className="dd mega mega-res">
+                  <div className="mega-box">
+                    <div className="mega-cols">
+                      <div className="mega-column">
+                        <p className="mega-title">Free Tools</p>
+                        <ul>
+                          {MENU_TOOLS.map((t) => (
+                            <li key={t.slug}>
+                              <Link href={toolPath(t.slug)}>
+                                {t.name}
+                                <small>{t.blurb}</small>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="all">
+                          <Link href={TOOLS_PATH}>All {TOOLS.length} free tools →</Link>
+                        </div>
+                      </div>
+                      <div className="mega-column">
+                        <p className="mega-title">Blog</p>
+                        <ul>
+                          {MENU_TOPICS.map((t) => (
+                            <li key={t.id}>
+                              {/* A plain link, so the topic also opens when the blog is already on screen. */}
+                              <a href={`/blog#topic-${t.id}`}>
+                                {t.name}
+                                <small>{t.text}</small>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="all">
+                          <Link href="/blog">All articles →</Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              {LAST.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} aria-current={page(isCurrent(l.href))}>
                     {l.label}
@@ -164,7 +227,33 @@ export function Header() {
             </li>
           </ul>
         </details>
-        {LINKS.map((l) => (
+        <Link href={CASES.href}>{CASES.label}</Link>
+        <details>
+          <summary>Resources</summary>
+          <ul>
+            <li>
+              <Link href={TOOLS_PATH}>
+                <b>Free Tools ({TOOLS.length})</b>
+              </Link>
+            </li>
+            {MENU_TOOLS.map((t) => (
+              <li key={t.slug}>
+                <Link href={toolPath(t.slug)}>{t.name}</Link>
+              </li>
+            ))}
+            <li>
+              <Link href="/blog">
+                <b>Blog</b>
+              </Link>
+            </li>
+            {MENU_TOPICS.map((t) => (
+              <li key={t.id}>
+                <a href={`/blog#topic-${t.id}`}>{t.name}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+        {LAST.map((l) => (
           <Link key={l.href} href={l.href}>
             {l.label}
           </Link>

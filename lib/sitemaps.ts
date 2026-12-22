@@ -7,6 +7,7 @@ import { INDEX_CASE_OVERVIEWS, INDEX_WOLFPIXEL_OVERVIEW, isIndexedIndustry } fro
 import { POSTS } from "./posts";
 import { ALL_SERVICES } from "./services";
 import { PROFILE_IMAGE, SITE_URL } from "./site";
+import { TOOLS, TOOLS_PATH, toolPath } from "./tools";
 
 /** Bump when site-wide page content changes. */
 const SITE_UPDATED = "2026-12-22";
@@ -24,6 +25,7 @@ const PAGES: SitemapEntry[] = [
   { path: "/about", lastmod: PROFILE_UPDATED, images: [PORTRAIT] },
   ...at(SITE_UPDATED, ["/contact", "/industries", "/locations", "/case-studies", "/blog", "/seo-services"]),
   ...at(SITE_UPDATED, ALL_SERVICES.map((s) => s.href)),
+  ...at(SITE_UPDATED, [TOOLS_PATH, ...TOOLS.map((t) => toolPath(t.slug))]),
   ...at(PROFILE_UPDATED, [
     "/privacy-policy",
     "/terms",

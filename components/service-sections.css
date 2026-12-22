@@ -570,13 +570,13 @@
 }
 @media (max-width: 660px) {
   /* The highlight may wrap here, so it is drawn on each line instead of as one bar */
-  .sv-hero h1 .hl {
+  :is(.sv-hero, .tl-hero) h1 .hl {
     white-space: normal;
     background: linear-gradient(transparent 66%, var(--accent) 66% 94%, transparent 94%);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
   }
-  .sv-hero h1 .hl::after {
+  :is(.sv-hero, .tl-hero) h1 .hl::after {
     display: none;
   }
   .sv-blog .blog-cats {
