@@ -64,7 +64,7 @@ export const SITE_SCHEMA = {
       "@type": "ProfessionalService",
       "@id": `${SITE_URL}/#business`,
       name: "Ramjan Ali Akash",
-      slogan: "Local SEO & AI Visibility for Home Service Businesses",
+      slogan: "Local SEO & AI Visibility for Local Businesses",
       alternateName: "Ramjan Ali",
       url: `${SITE_URL}/`,
       image: { "@id": PORTRAIT_SCHEMA["@id"] },
@@ -79,7 +79,7 @@ export const SITE_SCHEMA = {
         caption: "Ramjan Ali Akash",
       },
       email: "mailto:raakash.meet@gmail.com",
-      description: "Local SEO and AI visibility for home service businesses and other local businesses.",
+      description: "Local SEO and AI visibility for local businesses.",
       address: {
         "@type": "PostalAddress",
         addressLocality: "Dhaka",
