@@ -286,9 +286,6 @@ ol {
   font-size: 20px;
   white-space: nowrap;
 }
-.ftr .logo-img {
-  border-color: var(--panel-line);
-}
 .hdr .logo {
   display: inline-flex;
   align-items: center;
@@ -300,11 +297,6 @@ ol {
   flex: none;
   width: 40px;
   height: 40px;
-  border-radius: 12px;
-  object-fit: cover;
-  background: var(--card);
-  border: 1px solid var(--line);
-  box-shadow: 0 6px 16px -8px rgba(17, 18, 16, 0.35);
 }
 @media (max-width: 380px) {
   .hdr .logo {
@@ -313,7 +305,6 @@ ol {
   .logo-img {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
   }
 }
 .links {
@@ -707,13 +698,7 @@ a.chip:hover {
 .badge.b2 {
   right: -18px;
   top: -22px;
-  background: var(--panel);
-  color: var(--ink);
-  border-color: var(--panel-line);
   animation: float 7s ease-in-out -2s infinite;
-}
-.badge.b2 small {
-  color: var(--ink-2);
 }
 @keyframes float {
   50% {
@@ -730,6 +715,44 @@ a.chip:hover {
   flex: none;
   color: var(--accent-ink);
   font-weight: 700;
+}
+
+/* Desktop: a tighter hero, so the whole pitch fits the first screen at 100% browser zoom. */
+@media (min-width: 961px) {
+  .hero {
+    padding: 104px 0 28px;
+  }
+  .hero-grid {
+    align-items: start;
+  }
+  .hero .pill {
+    margin-bottom: 18px;
+    font-size: 13.5px;
+  }
+  .hero h1 {
+    font-size: clamp(44px, 4.6vw, 62px);
+  }
+  .hero .lead {
+    margin-top: 20px;
+    font-size: 17.5px;
+    max-width: 66ch;
+  }
+  .hero .cta-row {
+    margin-top: 24px;
+  }
+  .hero .fine {
+    margin-top: 10px;
+  }
+  .hero .trust {
+    margin-top: 20px;
+  }
+  .hero .chips {
+    margin-top: 20px;
+  }
+  .hero .portrait {
+    margin-top: 26px;
+    max-width: 430px;
+  }
 }
 
 /* Trust line under the hero buttons (TrustRow) */

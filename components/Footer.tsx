@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ALL_INDUSTRIES } from "@/lib/industries";
 import { LEGAL_PAGES } from "@/lib/legal";
-import { AVATAR, EMAIL, SITE_NAME, SOCIAL } from "@/lib/site";
+import { EMAIL, LOGO, SITE_NAME, SOCIAL } from "@/lib/site";
 import { ALL_SERVICES } from "@/lib/services";
 import { SocialIcon } from "./SocialIcon";
 
@@ -13,7 +13,7 @@ export function Footer() {
           <div>
             <Link className="logo" href="/" aria-label={`${SITE_NAME}, home`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="logo-img" src={AVATAR} alt="" width={40} height={40} loading="lazy" />
+              <img className="logo-img" src={LOGO} alt="" width={40} height={40} loading="lazy" />
               <span>{SITE_NAME}</span>
             </Link>
             <p>
