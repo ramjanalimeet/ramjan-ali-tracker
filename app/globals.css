@@ -736,13 +736,16 @@ a.chip:hover {
   color: var(--ink);
 }
 .trust .trust-rating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: fit-content;
   margin-bottom: 4px;
 }
 /* Five stars, filled in the brand lime up to the real rating */
 .trust-stars {
   --star: 21px;
-  display: block;
+  flex: none;
   width: calc(var(--star) * 5 + 8px);
   height: var(--star);
   background: #d3d5cd;

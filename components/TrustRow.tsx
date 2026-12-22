@@ -17,11 +17,12 @@ export function TrustRow() {
             href={REVIEW_SUMMARY.url}
             target="_blank"
             rel="noopener"
-            aria-label={`Rated ${REVIEW_SUMMARY.rating.toFixed(1)} out of 5 from ${REVIEW_SUMMARY.count} reviews on ${REVIEW_SUMMARY.source}`}
+            aria-label={`Rated ${REVIEW_SUMMARY.rating.toFixed(1)} out of 5 from ${REVIEW_SUMMARY.count} ${REVIEW_SUMMARY.count === 1 ? "review" : "reviews"} on ${REVIEW_SUMMARY.source}`}
           >
             <span className="trust-stars" aria-hidden="true">
               <span style={{ width: `${(REVIEW_SUMMARY.rating / 5) * 100}%` }} />
             </span>
+            {REVIEW_SUMMARY.rating.toFixed(1)} on {REVIEW_SUMMARY.source}
           </a>
         )}
         <b>Highly recommended by our clients</b>
