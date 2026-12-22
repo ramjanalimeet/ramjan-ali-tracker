@@ -1837,6 +1837,16 @@ a.card:hover .go span {
   color: var(--accent-ink);
   transform: translateY(-2px);
 }
+/* Six icons on one line in the narrow footer column */
+@media (min-width: 961px) {
+  .ftr .social {
+    gap: 6px;
+  }
+  .ftr .social a {
+    width: 34px;
+    height: 34px;
+  }
+}
 .social svg {
   width: 16px;
   height: 16px;
@@ -2406,6 +2416,20 @@ dialog.booking::backdrop {
 .about-social .social a {
   border-color: var(--line);
   color: var(--ink);
+}
+@media (max-width: 1099px) {
+  /* The photo is narrow here: six icons fill the pill, so the label goes. */
+  .about-social {
+    justify-content: center;
+    padding: 9px 10px;
+  }
+  .about-social > span {
+    display: none;
+  }
+  .about-social .social {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
 }
 .about-photo img {
   display: block;

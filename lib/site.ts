@@ -22,6 +22,8 @@ export const SOCIAL = [
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ramjanalimeet/" },
   { label: "Facebook", href: "https://www.facebook.com/RamjanaliMeet" },
   { label: "Instagram", href: "https://www.instagram.com/ramjanali_akash/" },
+  { label: "Upwork", href: "https://www.upwork.com/freelancers/~019f566407000563f8" },
+  { label: "Contra", href: "https://contra.com/ramjanaliakash/work" },
 ] as const;
 
 const OG_IMAGE = { url: "/assets/og-image.png", width: 1200, height: 630, alt: OG_ALT };
