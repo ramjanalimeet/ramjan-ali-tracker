@@ -5,13 +5,19 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
 import { EMAIL, LOGO, SITE_NAME } from "@/lib/site";
+import { TOOLS, TOOLS_PATH } from "@/lib/tools";
 import { Icon } from "./Icon";
 
-const LINKS = [
-  { href: "/case-studies", label: "Case Studies" },
-  { href: "/contact", label: "Get a Quote" },
-  { href: "/blog", label: "Blog" },
+const CASES = { href: "/case-studies", label: "Case Studies" };
+/** Shown after Resources. */
+const LAST = [
   { href: "/about", label: "About" },
+  { href: "/contact", label: "Contact" },
+];
+
+const RESOURCES = [
+  { href: TOOLS_PATH, label: "Free Tools", text: `${TOOLS.length} free tools for local SEO` },
+  { href: "/blog", label: "Blog", text: "Plain guides to local SEO" },
 ];
 
 function Caret() {
@@ -39,6 +45,7 @@ export function Header() {
 
   const page = (on: boolean) => (on ? ("page" as const) : undefined);
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const onResources = isCurrent(TOOLS_PATH) || isCurrent("/blog");
   const onServices = pathname === "/seo-services" || ALL_SERVICES.some((s) => pathname === s.href);
 
   return (
@@ -109,7 +116,30 @@ export function Header() {
                   </div>
                 </div>
               </li>
-              {LINKS.map((l) => (
+              <li>
+                <Link href={CASES.href} aria-current={page(isCurrent(CASES.href))}>
+                  {CASES.label}
+                </Link>
+              </li>
+              <li>
+                <Link href={TOOLS_PATH} aria-current={page(onResources)} aria-haspopup="true">
+                  Resources
+                  <Caret />
+                </Link>
+                <div className="dd">
+                  <ul>
+                    {RESOURCES.map((r) => (
+                      <li key={r.href}>
+                        <Link href={r.href} aria-current={page(isCurrent(r.href))}>
+                          {r.label}
+                          <small>{r.text}</small>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+              {LAST.map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} aria-current={page(isCurrent(l.href))}>
                     {l.label}
@@ -164,7 +194,18 @@ export function Header() {
             </li>
           </ul>
         </details>
-        {LINKS.map((l) => (
+        <Link href={CASES.href}>{CASES.label}</Link>
+        <details>
+          <summary>Resources</summary>
+          <ul>
+            {RESOURCES.map((r) => (
+              <li key={r.href}>
+                <Link href={r.href}>{r.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </details>
+        {LAST.map((l) => (
           <Link key={l.href} href={l.href}>
             {l.label}
           </Link>
