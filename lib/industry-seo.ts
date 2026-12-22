@@ -2,6 +2,7 @@ import type { Industry } from "@/lib/industries";
 
 /** Keep industry metadata concise while retaining a unique, high-intent primary query. */
 export function industrySeo(industry: Industry) {
+  if (industry.custom) return { title: industry.title, description: industry.description };
   const longTitle = `Local SEO & AI Visibility for ${industry.name}`;
   const title = longTitle.length <= 60 ? longTitle : `${industry.short} Local SEO & AI Visibility`;
   const audience = industry.name.toLowerCase();

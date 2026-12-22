@@ -1,6 +1,7 @@
 import { CLEANING } from "./cleaning";
 import { EXTERIOR } from "./exterior";
 import { INTERIOR } from "./interior";
+import { CORE_INDUSTRIES } from "./core";
 import { LOCAL_BUSINESS_INDUSTRIES } from "./local-businesses";
 import { OUTDOOR } from "./outdoor";
 import { SPECIALTY } from "./specialty";
@@ -25,6 +26,7 @@ export const CATEGORIES: { id: CategoryId; name: string }[] = [
 ];
 
 const ALL_TRADES: Industry[] = [
+  ...CORE_INDUSTRIES,
   ...EXTERIOR,
   ...SYSTEMS,
   ...INTERIOR,
@@ -42,28 +44,13 @@ const ALL_TRADES: Industry[] = [
  */
 export const INDUSTRIES: Industry[] = ALL_TRADES;
 
-/** Hand-written industry pages that live in their own folders under app/(site)/industries. */
-const CUSTOM: IndustryLink[] = [
-  { slug: "roofing-seo", name: "Roofers", blurb: "Roof repair, replacement and storm work", category: "exterior" },
-  { slug: "plumbing-seo", name: "Plumbers", blurb: "Emergency and high-value plumbing calls", category: "mechanical" },
-  { slug: "hvac-seo", name: "HVAC Companies", blurb: "AC, heating and system replacements", category: "mechanical" },
-  { slug: "septic-seo", name: "Septic Companies", blurb: "Pumping, inspections and installs", category: "mechanical" },
-  {
-    slug: "home-services-seo",
-    name: "Other Home Services",
-    blurb: "Any trade not listed here",
-    category: "specialty",
-  },
-];
-
 export type IndustryLink = { slug: string; name: string; blurb: string; category: CategoryId };
 
-/** Every industry page, hand-written and generated, for the hub, sitemap and related links. */
+/** Every industry page for the hub, sitemap and related links: the main trades first, the general page last. */
 export const ALL_INDUSTRIES: IndustryLink[] = [
-  ...CUSTOM.filter((c) => c.slug !== "home-services-seo"),
-  ...INDUSTRIES.map(({ slug, name, blurb, category }) => ({ slug, name, blurb, category })),
-  ...CUSTOM.filter((c) => c.slug === "home-services-seo"),
-];
+  ...INDUSTRIES.filter((i) => i.slug !== "home-services-seo"),
+  ...INDUSTRIES.filter((i) => i.slug === "home-services-seo"),
+].map(({ slug, name, blurb, category }) => ({ slug, name, blurb, category }));
 
 export const TRADE_COUNT = ALL_INDUSTRIES.length;
 

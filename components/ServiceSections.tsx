@@ -30,12 +30,16 @@ export function Section({ white, id, label, title, intro, link, children }: Head
   );
 }
 
+const SERVICES_PAGE = { name: "SEO Services", href: "/seo-services" };
+
 /** Breadcrumb, title, buttons and client trust on the left, a picture of the outcome on the right, key facts below. */
-export function ServiceHero({ name, top = false, title, lead, facts, cta = <MainCta />, children }: {
+export function ServiceHero({ name, top = false, parent = SERVICES_PAGE, title, lead, facts, cta = <MainCta />, children }: {
   /** The page name in the breadcrumb. */
   name: string;
   /** For pages directly under the home page. */
   top?: boolean;
+  /** The page above this one in the breadcrumb. */
+  parent?: { name: string; href: string };
   title: ReactNode;
   lead: ReactNode;
   facts: { label: string; value: ReactNode }[];
@@ -52,7 +56,7 @@ export function ServiceHero({ name, top = false, title, lead, facts, cta = <Main
             </li>
             {!top && (
               <li>
-                <Link href="/seo-services">SEO Services</Link>
+                <Link href={parent.href}>{parent.name}</Link>
               </li>
             )}
             <li aria-current="page">{name}</li>
@@ -158,14 +162,14 @@ export function ServiceSteps({ items, ...head }: HeadProps & Tone & { items: { t
 }
 
 /** What to expect and when, on one line. */
-export function Timeline({ items, ...head }: HeadProps & Tone & { items: { when: string; title: string; text: string }[] }) {
+export function Timeline({ items, ...head }: HeadProps & Tone & { items: { when: string; title?: string; text: string }[] }) {
   return (
     <Section {...head}>
       <ol className="sv-time">
         {items.map((t) => (
           <li className="rv" key={t.when}>
             <span>{t.when}</span>
-            <h3>{t.title}</h3>
+            {t.title && <h3>{t.title}</h3>}
             <p>{t.text}</p>
           </li>
         ))}
@@ -373,7 +377,7 @@ export function WorksWith({ items, white, title, intro }: {
 }
 
 /** The end of every main page: questions, three guides and the call to action. */
-export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, cta, ctaText, whiteFaq = false }: {
+export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, cta, ctaText, whiteFaq = false, children }: {
   faq: readonly FaqItem[];
   faqTitle: string;
   /** Three article slugs. Left out, no guides are shown. */
@@ -384,6 +388,8 @@ export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, ct
   ctaText?: string;
   /** Set when the section before the questions is grey. */
   whiteFaq?: boolean;
+  /** Shown just before the call to action. */
+  children?: ReactNode;
 }) {
   return (
     <>
@@ -395,6 +401,7 @@ export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, ct
           {guidesIntro}
         </GuideCards>
       )}
+      {children}
       <div className="hm-cta">
         <CtaBand title={cta} text={ctaText} />
       </div>

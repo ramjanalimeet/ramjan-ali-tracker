@@ -394,6 +394,56 @@
   border-color: #bfc4b5;
 }
 
+/* Industry pages: example searches and profile categories */
+.sv-searches ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-searches li {
+  padding: 8px 14px 8px 36px;
+  border-radius: 999px;
+  font-size: 15px;
+  line-height: 1.35;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234f6a00' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E")
+    13px 50% / 15px no-repeat;
+}
+.sv-panel > p {
+  margin: 18px 0 0;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.sv-panel > p a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.sv-cats {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+.sv-cats div {
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #fff;
+}
+.sv-cats dt {
+  font-size: 13.5px;
+  color: var(--mute);
+}
+.sv-cats dd {
+  margin: 4px 0 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
 /* Four cards in one row */
 .sv-four .hm-three {
   grid-template-columns: repeat(4, minmax(0, 1fr));
