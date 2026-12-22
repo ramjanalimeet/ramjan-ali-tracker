@@ -11,14 +11,15 @@ export function TrustRow() {
         ))}
       </span>
       <span>
-        {REVIEW_SUMMARY ? (
-          <a href={REVIEW_SUMMARY.url} target="_blank" rel="noopener">
-            <i aria-hidden="true">★</i> {REVIEW_SUMMARY.rating.toFixed(1)} on {REVIEW_SUMMARY.source} (
-            {REVIEW_SUMMARY.count} reviews)
+        {REVIEW_SUMMARY && (
+          <a className="trust-rating" href={REVIEW_SUMMARY.url} target="_blank" rel="noopener">
+            <span className="trust-stars" aria-hidden="true">
+              <span style={{ width: `${(REVIEW_SUMMARY.rating / 5) * 100}%` }} />
+            </span>
+            {REVIEW_SUMMARY.rating.toFixed(1)} on {REVIEW_SUMMARY.source} ({REVIEW_SUMMARY.count})
           </a>
-        ) : (
-          <b>Highly recommended by our clients</b>
         )}
+        <b>Highly recommended by our clients</b>
       </span>
     </div>
   );
