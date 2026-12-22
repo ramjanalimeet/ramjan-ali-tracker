@@ -26,3 +26,16 @@ export type Testimonial = {
 };
 
 export const TESTIMONIALS: Testimonial[] = [];
+
+/**
+ * The real rating on a public review profile, shown under the hero
+ * buttons. Copy the numbers from the profile and link to it. Example:
+ *   { rating: 4.9, count: 23, source: "Google", url: "https://g.page/r/..." }
+ */
+export const REVIEW_SUMMARY: { rating: number; count: number; source: string; url: string } | null = null;
+
+/** Real clients, photographed at work, shown as circles under the hero buttons. Never use stock photos here. */
+export const CLIENT_FACES = [
+  { photo: "/assets/clients/ecoverde.webp", name: "Ecoverde", alt: "Ecoverde valeter beside the company van" },
+  { photo: "/assets/clients/elite-septic.webp", name: "Elite Septic", alt: "Elite Septic team member beside the company truck" },
+];

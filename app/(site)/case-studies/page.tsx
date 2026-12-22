@@ -78,14 +78,14 @@ export default function CaseStudiesPage() {
           </nav>
           <div className="case-index-intro rv">
             <div>
-              <span className="eyebrow">Client work and industry examples</span>
+              <span className="eyebrow">Client work</span>
               <h1>
                 See our <span className="hl">case studies</span>.
               </h1>
             </div>
             <p>
               Explore the strategy, measurable search visibility and commercial thinking behind real Local SEO and AI
-              visibility work, including clearly labeled industry examples.
+              visibility work.
             </p>
           </div>
           <CaseStudyCards />

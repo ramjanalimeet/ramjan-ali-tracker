@@ -34,7 +34,7 @@ const PROJECT_CARDS = [
     category: "Septic Service (USA)",
     cover: "/assets/case-studies/elite-site-thumbnail.webp",
     alt: "Elite Septic Service homepage with a free estimate form",
-    summary: "An industry example of how a service website and Google Business Profile help East Texas homeowners find and call a septic company.",
+    summary: "How a service website and Google Business Profile help East Texas homeowners find and call a septic company.",
     highlights: ELITE_SEPTIC_METRICS,
     website: ELITE_SEPTIC_WEBSITE,
     href: ELITE_SEPTIC_PATH,

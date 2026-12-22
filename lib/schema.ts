@@ -71,7 +71,7 @@ export const SITE_SCHEMA = {
       logo: {
         "@type": "ImageObject",
         "@id": `${SITE_URL}/#logo`,
-        // The brand mark is the portrait (also the favicon); use the full-size file, not the 192px icon.
+        // The brand mark is the portrait ; use the full-size file.
         url: `${SITE_URL}${PROFILE_IMAGE.url}`,
         contentUrl: `${SITE_URL}${PROFILE_IMAGE.url}`,
         width: PROFILE_IMAGE.width,
