@@ -1,11 +1,18 @@
 import { CASE_OVERVIEWS, caseOverviewCover, caseOverviewPath, getCaseOverview } from "@/lib/case-overviews";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CaseStudyHero, CaseStudyResults, CaseStudySections } from "@/components/CaseStudySections";
+import {
+  CaseStudyArticle,
+  CaseStudyHero,
+  CaseStudyResults,
+  CaseStudySections,
+  CaseStudySite,
+} from "@/components/CaseStudySections";
 import { notFound } from "next/navigation";
 import { AiVisibilityCharts, MapGridCompare, SearchConsoleCharts } from "@/components/charts/CaseCharts";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
+import { FEATURED_PROJECTS, overviewImage } from "@/lib/case-projects";
 import { ALL_CASES, getCase, monthLabel } from "@/lib/case-studies";
 import { INDEX_CASE_OVERVIEWS } from "@/lib/index-policy";
 import { type Playbook, serviceOf } from "@/lib/playbooks";
@@ -194,26 +201,34 @@ export default async function CaseStudyPage({ params }: Props) {
         <CaseStudyHero
           name={overview.name}
           path={caseOverviewPath(slug)}
-          context={`Public website review · ${overview.category}`}
           title={overview.name}
           summary={overview.summary}
           website={overview.website}
-          image={{ src: caseOverviewCover(slug), alt: overview.alt }}
+          image={overviewImage(slug, overview.alt)}
+          facts={[
+            { label: "Type of business", value: overview.category },
+            { label: "About this page", value: "Public website review" },
+          ]}
         />
-        <section className="case-reading-body">
-          <div className="wrap">
-            <article className="prose case-reading-copy">
+        <section className="sec cs-white">
+          <div className="wrap cs-impact">
+            <h2>What the website does well, and what to add</h2>
+            <div className="cs-impact-grid">
               {overview.sections.map(({ title, text }) => (
-                <div key={title}><h2>{title}</h2><p>{text}</p></div>
+                <div key={title}>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               ))}
-            </article>
+            </div>
           </div>
         </section>
-        <CaseStudySections />
+        <CaseStudySections current={caseOverviewPath(slug)} />
       </>
     );
   }
   const url = `${SITE_URL}/case-studies/${c.slug}`;
+  const site = FEATURED_PROJECTS.find((p) => p.href === `/case-studies/${c.slug}`);
   const period = `${monthLabel(c.period.start, true)} to ${monthLabel(c.period.end, true)}`;
 
   const schema = {
@@ -272,33 +287,55 @@ export default async function CaseStudyPage({ params }: Props) {
       <JsonLd data={schema} />
       <CaseStudyHero
         name={c.client}
-        context={`${c.location} · ${c.services.map((service) => serviceOf(service).name).join(" + ")}`}
         title={c.title}
         summary={c.summary}
         website={c.website}
-        image={{ src: "/assets/case-studies/ecoverde-card.webp", alt: "A vehicle being foam washed by Ecoverde" }}
+        image={site?.photo ?? { src: c.image, alt: c.imageAlt }}
+        facts={[
+          { label: "Client", value: c.client },
+          { label: "Location", value: c.location },
+          { label: "Work", value: c.services.map((service) => serviceOf(service).name).join(", ") },
+          { label: "Period", value: period },
+        ]}
       />
       <CaseStudyResults
         source={`Google Search Console and supplied AI visibility checks · ${period}`}
         highlights={c.highlights.map(({ label, after, note }) => ({ label, value: after, note }))}
       />
-      <section className="case-reading-body">
+      <section className="sec cs-white">
         <div className="wrap">
-          <article className="prose case-reading-copy">
+          <div className="cs-split rv">
             <h2>The challenge</h2>
-            <ul>{c.challenge.map((item) => <li key={item}>{item}</li>)}</ul>
-            <h2>What changed</h2>
-            <ul>{c.work.map((item) => <li key={item}>{item}</li>)}</ul>
-            <h2>What the results tell us</h2>
+            <ul className="cs-lines">{c.challenge.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+          <div className="cs-split rv">
+            <div>
+              <h2>What changed</h2>
+              <CaseStudySite
+                website={c.website}
+                image={site ? { src: site.cover, alt: site.alt } : { src: c.image, alt: c.imageAlt }}
+              />
+            </div>
+            <ul className="cs-lines done">{c.work.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>
+        </div>
+      </section>
+      <section className="sec">
+        <div className="wrap cs-impact rv">
+          <h2>What the results tell us</h2>
+          <div className="cs-impact-grid">
             {c.businessImpact.map(({ title, text }) => (
-              <div key={title}><h3>{title}</h3><p>{text}</p></div>
+              <div key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
             ))}
-            {c.locationPage && (
-              <p>
-                Run a business in the same market? See <Link href={c.locationPage.href}>{c.locationPage.label}</Link>.
-              </p>
-            )}
-          </article>
+          </div>
+          {c.locationPage && (
+            <p className="cs-market">
+              Run a business in the same market? See <Link href={c.locationPage.href}>{c.locationPage.label}</Link>.
+            </p>
+          )}
         </div>
       </section>
 
@@ -350,7 +387,7 @@ export default async function CaseStudyPage({ params }: Props) {
         </section>
       )}
 
-      <CaseStudySections quote={c.quote} />
+      <CaseStudySections current={`/case-studies/${c.slug}`} quote={c.quote} />
     </>
   );
 }

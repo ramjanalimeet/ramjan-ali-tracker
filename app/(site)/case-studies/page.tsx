@@ -66,7 +66,7 @@ export default function CaseStudiesPage() {
   return (
     <>
       <JsonLd data={SCHEMA} />
-      <section className="sec alt case-index-top" id="results">
+      <section className="sec alt cs-index" id="results">
         <div className="wrap">
           <nav aria-label="Breadcrumb">
             <ol className="crumbs">
@@ -76,13 +76,10 @@ export default function CaseStudiesPage() {
               <li aria-current="page">Case Studies</li>
             </ol>
           </nav>
-          <div className="case-index-intro rv">
-            <div>
-              <span className="eyebrow">Client work</span>
-              <h1>
-                See our <span className="hl">case studies</span>.
-              </h1>
-            </div>
+          <div className="cs-intro">
+            <h1>
+              See our <span className="hl">case studies</span>.
+            </h1>
             <p>
               Explore the strategy, measurable search visibility and commercial thinking behind real Local SEO and AI
               visibility work.
@@ -92,10 +89,9 @@ export default function CaseStudiesPage() {
         </div>
       </section>
 
-      <section className="sec">
+      <section className="sec cs-white">
         <div className="wrap split">
           <div className="body rv">
-            <span className="eyebrow">Your monthly report</span>
             <h2>See exactly where you rank, town by town.</h2>
             <p>
               Every month you get a plain-English report: what I changed, why, and what it did. The centerpiece is a map
@@ -131,27 +127,17 @@ export default function CaseStudiesPage() {
             </div>
           </div>
         </div>
-      </section>
-
-      <section className="sec alt">
         <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">How results are measured</span>
-              <h2>Calls and jobs, not vanity metrics.</h2>
-            </div>
-            <p>The same six measures in every report, so you can see progress month over month.</p>
-          </div>
-          <div className="grid g3">
-            {METRICS.map((m, i) => (
-              <div className="card rv" key={m.t}>
-                <span className="ic" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3>{m.t}</h3>
-                <p>{m.d}</p>
-              </div>
-            ))}
+          <div className="cs-measures rv">
+            <h2>Calls and jobs, not vanity metrics.</h2>
+            <dl>
+              {METRICS.map((m) => (
+                <div key={m.t}>
+                  <dt>{m.t}</dt>
+                  <dd>{m.d}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>
@@ -159,7 +145,6 @@ export default function CaseStudiesPage() {
       <section className="sec">
         <div className="wrap split">
           <div className="body rv">
-            <span className="eyebrow">Client case studies</span>
             <h2>Your business could be the next one here.</h2>
             <p>
               When a client agrees, their results are written up here: the starting point, the work, and the numbers
