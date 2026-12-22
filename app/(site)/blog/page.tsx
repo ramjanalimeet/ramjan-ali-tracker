@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { BlogExplorer } from "@/components/BlogExplorer";
 import { CtaBand } from "@/components/CtaBand";
+import type { IconName } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
+import { CardGrid, Explain, Section, ServiceHero, TickPanel } from "@/components/ServiceSections";
 import { ALL_INDUSTRIES } from "@/lib/industries";
-import { POSTS, TOPICS, formatDate, topicOf } from "@/lib/posts";
+import { POSTS, TOPICS, type TopicId, formatDate, topicOf } from "@/lib/posts";
 import { blogArticles } from "@/lib/blog-articles";
 import { SITE_URL, pageMeta } from "@/lib/site";
 
@@ -16,6 +18,15 @@ export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path:
 const featured = POSTS.find((p) => p.featured) ?? POSTS[0];
 const latest = POSTS.reduce((a, b) => (a.date > b.date ? a : b)).date;
 const popularTrades = ALL_INDUSTRIES.slice(0, 12);
+
+const TOPIC_ICONS: Record<TopicId, IconName> = {
+  "google-maps": "pin",
+  "local-seo": "chart",
+  website: "code",
+  "ai-search": "chat",
+  industries: "store",
+  locations: "globe",
+};
 
 const SCHEMA = {
   "@context": "https://schema.org",
@@ -64,153 +75,140 @@ export default async function BlogPage() {
   return (
     <>
       <JsonLd data={SCHEMA} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li aria-current="page">Blog</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">Blog</span>
-              <h1>
-                Local SEO &amp; AI search, <span className="hl">explained plainly</span>.
-              </h1>
-              <p className="lead">
-                Practical guides for home service business owners on Google Maps, local rankings, GEO &amp; AI search,
-                technical fixes and content. No jargon, just what actually makes the phone ring.
-              </p>
-            </div>
-            <aside className="facts">
-              <h2>What you&apos;ll find</h2>
-              <ul>
-                <li>
-                  <b>Articles</b>
-                  <span>{articles.length} in-depth guides</span>
-                </li>
-                <li>
-                  <b>Topics</b>
-                  <span>{activeTopics.map((t) => t.name).join(", ")}</span>
-                </li>
-                <li>
-                  <b>Written by</b>
-                  <span>
-                    <Link href="/about">Ramjan Ali Akash</Link>
-                  </span>
-                </li>
-                <li>
-                  <b>Updated</b>
-                  <span>{formatDate(newest)}</span>
-                </li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
+      <ServiceHero
+        top
+        name="Blog"
+        title={
+          <>
+            Local SEO &amp; AI search, <span className="hl">explained plainly</span>.
+          </>
+        }
+        lead="Practical guides for local business owners on Google Maps, reviews, websites and AI search. No jargon, just what actually helps the phone ring."
+        cta={
+          <>
+            <a className="btn btn-dark" href="#articles">
+              Browse articles <span className="arr">→</span>
+            </a>
+            <Link className="btn btn-ghost" href="/?book">
+              Book a free call
+            </Link>
+          </>
+        }
+        facts={[
+          { label: "Articles", value: `${articles.length} in-depth guides` },
+          { label: "Topics", value: activeTopics.map((t) => t.name).join(", ") },
+          { label: "Written by", value: <Link href="/about">Ramjan Ali Akash</Link> },
+          { label: "Latest article", value: formatDate(newest) },
+        ]}
+      >
+        <Link className="sv-feature" href={`/blog/${featured.slug}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={featured.cover.url}
+            srcSet={`${featured.cover.thumbnail} 640w, ${featured.cover.url} 1600w`}
+            sizes="(max-width: 960px) 100vw, 480px"
+            width={1600}
+            height={900}
+            alt=""
+          />
+          <small>
+            Start here · {topic.name} · {featured.minutes} min read
+          </small>
+          <h2>{featured.title}</h2>
+          <p>{featured.excerpt}</p>
+        </Link>
+      </ServiceHero>
 
-      <section className="sec tight">
-        <div className="wrap">
-          <Link className="feature rv" href={`/blog/${featured.slug}`}>
-            <div className="feature-body">
-              <span className="tag">
-                Featured · {topic.name} · {featured.minutes} min read
-              </span>
-              <h2>{featured.title}</h2>
-              <p>{featured.excerpt}</p>
-              <span className="post-foot">
-                <time dateTime={featured.date}>{formatDate(featured.date)}</time>
-                <span className="btn btn-dark btn-sm">
-                  Read article <span className="arr">→</span>
-                </span>
-              </span>
-            </div>
-            <img
-              className="feature-cover"
-              src={featured.cover.url}
-              srcSet={`${featured.cover.thumbnail} 640w, ${featured.cover.url} 1600w`}
-              sizes="(max-width: 760px) 100vw, 50vw"
-              width={1600}
-              height={900}
-              alt=""
-              loading="lazy"
-              decoding="async"
-            />
-          </Link>
-        </div>
-      </section>
-
-      <section className="sec alt" id="articles">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">All articles</span>
-              <h2>Browse by topic.</h2>
-            </div>
-            <p>Every topic matches a service I offer, so you can read up first and see how the work is done.</p>
-          </div>
+      <Section
+        white
+        id="articles"
+        label="All articles"
+        title="Browse by topic."
+        intro="Pick what you want to fix first. Every guide can be used without hiring anyone."
+      >
+        <div className="sv-blog">
           <BlogExplorer articles={articles} />
         </div>
-      </section>
+      </Section>
 
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Learn by service</span>
-              <h2>From reading to results.</h2>
-            </div>
-            <p>Each topic links to the service behind it, for when you would rather have it done for you.</p>
-          </div>
-          <div className="grid g3">
-            {activeTopics.map((t, i) => {
-              const n = articles.filter((a) => a.topic === t.id).length;
-              return (
-                <div className="card topic-card rv" key={t.id}>
-                  <span className="ic" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{t.name}</h3>
-                  <p>{t.blurb}</p>
-                  <div className="topic-links">
+      <div className="sv-four">
+        <CardGrid
+          label="Learn by service"
+          title="From reading to results."
+          intro="Each topic links to the service behind it, for when you would rather have it done for you."
+          items={activeTopics.map((t) => {
+            const n = articles.filter((a) => a.topic === t.id).length;
+            return {
+              icon: TOPIC_ICONS[t.id],
+              title: t.name,
+              text: (
+                <>
+                  {t.blurb}
+                  <span className="topic-links">
                     <a href={`#topic-${t.id}`}>
                       {n} {n === 1 ? "article" : "articles"}
                     </a>
-                    <Link href={t.service.href}>{t.service.name} service →</Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+                    <Link href={t.service.href}>{t.service.name} →</Link>
+                  </span>
+                </>
+              ),
+            };
+          })}
+        />
+      </div>
 
-      <section className="sec tight alt">
-        <div className="wrap split">
-          <div className="rv">
-            <span className="eyebrow">By industry</span>
-            <h2>See how it works for your trade.</h2>
-            <p className="muted" style={{ marginTop: 16 }}>
-              Searches, AI questions and a page-by-page plan for {ALL_INDUSTRIES.length} core home service trades.
-            </p>
-          </div>
-          <div className="chips rv">
-            {popularTrades.map((t) => (
-              <Link className="chip" href={`/industries/${t.slug}`} key={t.slug}>
-                {t.name}
-              </Link>
-            ))}
-            <Link className="chip" href="/industries">
-              All industries →
+      <Explain
+        white
+        label="How I write"
+        title="Why you can trust these guides."
+        visual={
+          <TickPanel
+            title="The rules behind every article"
+            items={[
+              "Topics come from questions business owners really ask",
+              "Facts are checked against Google and other official sources",
+              "Examples are labelled as examples",
+              "No sponsored posts, paid placements or affiliate links",
+              "Mistakes are corrected, and the update date is shown",
+            ]}
+          />
+        }
+      >
+        <p>
+          I do this work for clients, so the guides come from real profiles and websites, not only from other blogs.
+        </p>
+        <p>
+          When something is my opinion rather than a documented fact, the article says so. If you find a mistake, email me
+          and I will check it.
+        </p>
+        <div className="cta-row">
+          <Link className="btn btn-dark btn-sm" href="/editorial-policy">
+            Editorial policy <span className="arr">→</span>
+          </Link>
+          <Link className="btn btn-ghost btn-sm" href="/about">
+            About the author
+          </Link>
+        </div>
+      </Explain>
+
+      <Section
+        label="By industry"
+        title="See how it works for your trade."
+        intro="The searches, AI questions and page plan for your kind of business."
+        link={{ href: "/industries", text: `All ${ALL_INDUSTRIES.length} industries` }}
+      >
+        <div className="chips sv-chips rv">
+          {popularTrades.map((t) => (
+            <Link className="chip" href={`/industries/${t.slug}`} key={t.slug}>
+              {t.name}
             </Link>
-          </div>
+          ))}
         </div>
-      </section>
+      </Section>
 
-      <CtaBand title="Rather have it done for you?" />
+      <div className="hm-cta">
+        <CtaBand title="Rather have it done for you?" />
+      </div>
     </>
   );
 }
