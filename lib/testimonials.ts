@@ -34,8 +34,10 @@ export const TESTIMONIALS: Testimonial[] = [];
  */
 export const REVIEW_SUMMARY: { rating: number; count: number; source: string; url: string } | null = null;
 
-/** Real clients, photographed at work, shown as circles under the hero buttons. Never use stock photos here. */
+/** Real clients, shown as circles under the hero buttons. Use their own photos, with permission. Never use stock photos here. */
 export const CLIENT_FACES = [
-  { photo: "/assets/clients/ecoverde.webp", name: "Ecoverde", alt: "Ecoverde valeter beside the company van" },
-  { photo: "/assets/clients/elite-septic.webp", name: "Elite Septic", alt: "Elite Septic team member beside the company truck" },
+  { photo: "/assets/clients/damon-malnar.webp", name: "Damon Malnar", alt: "Damon Malnar, Elite Septic" },
+  { photo: "/assets/clients/john-muriel.webp", name: "John Muriel", alt: "John Muriel, Ecoverde Valeting Service" },
+  { photo: "/assets/clients/ryan-knight.webp", name: "Ryan Knight", alt: "Ryan Knight, Detailing Knights" },
+  { photo: "/assets/clients/deborah-birdoes.webp", name: "Deborah Birdoes", alt: "Deborah Birdoes, Legacy of the Heart" },
 ];
