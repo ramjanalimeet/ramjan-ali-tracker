@@ -103,6 +103,7 @@ export const RETIRED_INDUSTRIES: { slug: string; to: string }[] = [
 /** Where an internal link should point now. Dashboard articles still name some removed pages. */
 export function liveHref(href: string) {
   const [path] = href.split(/[?#]/);
+  if (path === "/pricing") return "/contact";
   const industry = RETIRED_INDUSTRIES.find((i) => path === `/industries/${i.slug}`);
   if (industry) return industry.to;
   const [, country, city] = path.match(/^\/locations\/countries\/([^/]+)(?:\/([^/]+))?/) ?? [];

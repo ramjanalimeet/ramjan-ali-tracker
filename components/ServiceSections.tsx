@@ -30,7 +30,8 @@ export function Section({ white, id, label, title, intro, link, children }: Head
   );
 }
 
-const SERVICES_PAGE = { name: "SEO Services", href: "/seo-services" };
+type Crumb = { name: string; href: string };
+const SERVICES_PAGE: Crumb = { name: "SEO Services", href: "/seo-services" };
 
 /** Breadcrumb, title, buttons and client trust on the left, a picture of the outcome on the right, key facts below. */
 export function ServiceHero({ name, top = false, parent = SERVICES_PAGE, title, lead, facts, cta = <MainCta />, children }: {
@@ -38,8 +39,8 @@ export function ServiceHero({ name, top = false, parent = SERVICES_PAGE, title, 
   name: string;
   /** For pages directly under the home page. */
   top?: boolean;
-  /** The page above this one in the breadcrumb. */
-  parent?: { name: string; href: string };
+  /** The page above this one in the breadcrumb, or several from the top down. */
+  parent?: Crumb | Crumb[];
   title: ReactNode;
   lead: ReactNode;
   facts: { label: string; value: ReactNode }[];
@@ -54,11 +55,12 @@ export function ServiceHero({ name, top = false, parent = SERVICES_PAGE, title, 
             <li>
               <Link href="/">Home</Link>
             </li>
-            {!top && (
-              <li>
-                <Link href={parent.href}>{parent.name}</Link>
-              </li>
-            )}
+            {!top &&
+              [parent].flat().map((p) => (
+                <li key={p.href}>
+                  <Link href={p.href}>{p.name}</Link>
+                </li>
+              ))}
             <li aria-current="page">{name}</li>
           </ol>
         </nav>
@@ -158,6 +160,41 @@ export function ServiceSteps({ items, ...head }: HeadProps & Tone & { items: { t
         ))}
       </ol>
     </Section>
+  );
+}
+
+/** From the first message to monthly work, with how the price is set. Used on industry and location pages. */
+export function StartSteps({ white }: { white?: boolean }) {
+  return (
+    <ServiceSteps
+      white={white}
+      id="pricing"
+      label="Process and pricing"
+      title="How we start, and what it costs."
+      intro="Every plan is quoted for your market. No setup fees and no long contract."
+      items={[
+        {
+          title: "Tell me your goals",
+          text: "Your services, your towns and the jobs you want more of.",
+          get: "A reply from me within 24 hours.",
+        },
+        {
+          title: "Free review",
+          text: "I check your profile, website, reviews and top three competitors.",
+          get: "An honest list of what holds you back.",
+        },
+        {
+          title: "Plan and price",
+          text: "You see the work, the order and the monthly price in writing.",
+          get: "A custom quote with no obligation.",
+        },
+        {
+          title: "Monthly work",
+          text: "I fix the basics first, then build pages, reviews and links.",
+          get: "A plain-English report every month.",
+        },
+      ]}
+    />
   );
 }
 

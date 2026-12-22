@@ -226,6 +226,9 @@
   padding: 0;
   list-style: none;
 }
+.sv-time:has(> li:nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .sv-time li {
   position: relative;
   padding-top: 26px;

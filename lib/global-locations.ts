@@ -78,6 +78,9 @@ export const GLOBAL_COUNTRIES: GlobalCountry[] = [
   },
 ];
 
+/** The country name after "in", e.g. "the United States". */
+export const inCountry = (name: string) => (name.startsWith("United ") ? `the ${name}` : name);
+
 export const slugifyPlace = (value: string) =>
   value
     .normalize("NFKD")
