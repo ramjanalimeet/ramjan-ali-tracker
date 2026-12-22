@@ -14,6 +14,7 @@ import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
 const PORTRAIT_SRCSET = "/assets/ramjan-ali-akash-portrait-600.webp 600w, /assets/ramjan-ali-akash-portrait.webp 800w";
 const PORTRAIT_SIZES = "(max-width: 960px) 300px, 400px";
 import { MainCta } from "@/components/MainCta";
+import { TrustRow } from "@/components/TrustRow";
 
 export const metadata = pageMeta({
   title: "Local SEO for Home Service Businesses | Ramjan Ali Akash",
@@ -103,6 +104,7 @@ export default function HomePage() {
               <MainCta />
             </div>
             <p className="fine">Free, no pitch, and you keep the action plan either way.</p>
+            <TrustRow />
             <div className="chips">
               <Link className="chip" href="/seo-services/local-seo">
                 Local SEO
