@@ -13,7 +13,7 @@ import {
   Section,
   ServiceEnd,
   ServiceHero,
-  ServiceSteps,
+  StartSteps,
   TickPanel,
   Timeline,
 } from "@/components/ServiceSections";
@@ -311,35 +311,7 @@ export default async function IndustryPage({ params }: Props) {
           "These clients are in car detailing and septic services. The numbers show how I work and measure, not a promise for your trade."}
       </ClientResults>
 
-      <ServiceSteps
-        white
-        id="pricing"
-        label="Process and pricing"
-        title="How we start, and what it costs."
-        intro="Every plan is quoted for your market. No setup fees and no long contract."
-        items={[
-          {
-            title: "Tell me your goals",
-            text: "Your services, your towns and the jobs you want more of.",
-            get: "A reply from me within 24 hours.",
-          },
-          {
-            title: "Free review",
-            text: "I check your profile, website, reviews and top three competitors.",
-            get: "An honest list of what holds you back.",
-          },
-          {
-            title: "Plan and price",
-            text: "You see the work, the order and the monthly price in writing.",
-            get: "A custom quote with no obligation.",
-          },
-          {
-            title: "Monthly work",
-            text: "I fix the basics first, then build pages, reviews and links.",
-            get: "A plain-English report every month.",
-          },
-        ]}
-      />
+      <StartSteps white />
 
       <ServiceEnd
         faq={faq}

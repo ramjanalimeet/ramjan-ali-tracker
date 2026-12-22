@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
+import { ClientResults } from "@/components/HomeSections";
 import { JsonLd } from "@/components/JsonLd";
-import { MainCta } from "@/components/MainCta";
-import { AiMock, MapMock } from "@/components/Mocks";
+import { AiMock, GridMock, MapMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Explain,
+  Section,
+  ServiceEnd,
+  ServiceHero,
+  StartSteps,
+  Timeline,
+} from "@/components/ServiceSections";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
-import { GLOBAL_COUNTRIES, getGlobalCity, slugifyPlace } from "@/lib/global-locations";
+import { GLOBAL_COUNTRIES, getGlobalCity, inCountry, slugifyPlace } from "@/lib/global-locations";
 import { getCityGuide } from "@/lib/global-cities";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
@@ -118,207 +125,194 @@ export default async function GlobalCityPage({ params }: Props) {
     ],
   };
 
+  const place = inCountry(country.name);
+  const directories = COUNTRY_DEEP[country.slug].directories;
+
   return (
     <>
       <JsonLd data={schema} />
-      <section className="phero location-city-hero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/locations">Locations</Link></li>
-              <li><Link href={`/locations/countries/${country.slug}`}>{country.name}</Link></li>
-              <li aria-current="page">{city}</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">{country.region} · {country.name}</span>
-              <h1>Local SEO &amp; AI visibility in <span className="hl">{city}, {country.name}</span>.</h1>
-              <p className="lead">
-                {guide?.lead ??
-                  `Win more nearby searches in ${city} with a clearer Google Business Profile, locally relevant pages, trusted reviews and consistent business information across the web.`}{" "}
-                I help local businesses turn that visibility into more qualified calls, bookings and visits.
-              </p>
-              <div className="cta-row"><MainCta /></div>
-            </div>
-            <aside className="facts">
-              <h2>{city} at a glance</h2>
-              <ul>
-                <li><b>Country</b><span>{country.name}</span></li>
-                <li><b>Services</b><span>Local SEO, Google Maps SEO, AI visibility</span></li>
-                {guide && <li><b>Key areas</b><span>{guide.areas.slice(0, 3).map((a) => a.name).join(", ")}</span></li>}
-                {guide && <li><b>Nearby</b><span>{guide.nearby.slice(0, 3).join(", ")}</span></li>}
-                <li><b>Most competitive</b><span>{sectors.join(", ")}</span></li>
-                <li><b>Search surfaces</b><span>Google Maps, organic results and AI answers</span></li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
+      <ServiceHero
+        parent={[
+          { name: "Locations", href: "/locations" },
+          { name: country.name, href: `/locations/countries/${country.slug}` },
+        ]}
+        name={city}
+        title={
+          <>
+            Local SEO &amp; AI visibility in <span className="hl">{city}</span>, {country.name}.
+          </>
+        }
+        lead={
+          guide?.lead ??
+          `Win more nearby searches in ${city} with a clearer Google Business Profile, locally relevant pages, trusted reviews and consistent business information across the web.`
+        }
+        facts={[
+          { label: "Key areas", value: guide ? guide.areas.slice(0, 3).map((a) => a.name).join(", ") : city },
+          { label: "Nearby", value: guide ? guide.nearby.slice(0, 3).join(", ") : country.name },
+          { label: "Most competitive", value: sectors.join(", ").replace(/^./, (c) => c.toUpperCase()) },
+          { label: "Time zone", value: "Calls booked in yours, replies within 24 hours" },
+        ]}
+      >
+        <MapMock query={queries[0]} name="Your Business" />
+      </ServiceHero>
+
+      <Explain
+        white
+        label={`The ${city} market`}
+        title={`What local search looks like in ${city}.`}
+        visual={<GridMock />}
+      >
+        {(guide?.profile ?? [country.market]).map((p) => (
+          <p key={p.slice(0, 24)}>{p}</p>
+        ))}
+      </Explain>
 
       {guide && (
-        <section className="sec">
-          <div className="wrap split">
-            <div className="body rv">
-              <span className="eyebrow">The {city} market</span>
-              <h2>What local search looks like in {city}.</h2>
-              {guide.profile.map((p) => (
-                <p key={p.slice(0, 24)}>{p}</p>
-              ))}
-            </div>
-            <MapMock query={queries[0]} name="Your Business" />
-          </div>
-        </section>
+        <CardGrid
+          label="Areas"
+          title={`The parts of ${city} customers search by.`}
+          intro="Map rankings change street by street, so I track each area on its own. These are worth checking first."
+          items={[
+            ...guide.areas.map((a) => ({ icon: "pin" as const, title: a.name, text: a.note })),
+            {
+              icon: "globe" as const,
+              title: `Around ${city}`,
+              text: `Nearby: ${guide.nearby.join(", ")}. These need real coverage and proof before they get their own pages.`,
+            },
+          ]}
+        />
       )}
 
-      {guide && (
-        <section className="sec alt">
-          <div className="wrap">
-            <div className="sec-head rv">
-              <div>
-                <span className="eyebrow">Areas</span>
-                <h2>The parts of {city} customers search by.</h2>
-              </div>
-              <p>
-                Map rankings change street by street, so each area is tracked on its own. These are the places worth
-                checking first, and the ones that may deserve a page of their own.
-              </p>
-            </div>
-            <div className="grid g3">
-              {guide.areas.map((a) => (
-                <div className="card rv" key={a.name}>
-                  <h3>{a.name}</h3>
-                  <p>{a.note}</p>
-                </div>
-              ))}
-              <div className="card rv">
-                <h3>Around {city}</h3>
-                <p>
-                  Nearby: {guide.nearby.join(", ")}. A business based in {city} usually ranks best close to its address,
-                  so these need real coverage and proof before they get their own pages.
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Search language</span>
-            <h2>How people in {city} search.</h2>
-            {guide && <p>{guide.language}</p>}
-            <p>
-              The keyword set is built from the service, the place and the reason someone is searching, then checked
-              against real search data for {city}. Broad traffic that cannot turn into a call, booking or visit is left
-              out.
-            </p>
-          </div>
-          <div className="panel rv">
+      <Explain
+        white
+        flip
+        label="Search language"
+        title={`How people in ${city} search.`}
+        visual={
+          <div className="hm-card sv-panel sv-searches rv">
             <h3>Example {city} searches</h3>
-            <ul className="ticks">
+            <ul>
               {queries.map((q) => (
                 <li key={q}>{q}</li>
               ))}
             </ul>
+            <p>Examples. Your real list comes from keyword data for your service and area.</p>
           </div>
-        </div>
-      </section>
+        }
+      >
+        {guide && <p>{guide.language}</p>}
+        <p>
+          I build your keyword list from the service, the place and the reason someone is searching. Searches that cannot
+          turn into a call, booking or visit are left out.
+        </p>
+      </Explain>
 
       {guide && (
-        <section className="sec alt">
-          <div className="wrap">
-            <div className="sec-head rv">
-              <div>
-                <span className="eyebrow">Local demand</span>
-                <h2>When {city} searches change.</h2>
-              </div>
-              <p>Pages, profile posts and review requests go in before each busy period, because rankings take weeks to build.</p>
-            </div>
-            <div className="grid g3">
-              {guide.demand.map((d) => (
-                <div className="card rv" key={d.when}>
-                  <h3>{d.when}</h3>
-                  <p>{d.what}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Timeline
+          label="Busy periods"
+          title={`When ${city} searches change.`}
+          intro="Rankings take weeks to build, so pages, posts and review requests go in before each busy period."
+          items={guide.demand.map((d) => ({ when: d.when, text: d.what }))}
+        />
       )}
 
-      {COUNTRY_DEEP[country.slug] && (
-        <section className="sec tight">
-          <div className="wrap rv">
-            <span className="eyebrow">Listings to keep consistent</span>
-            <p className="muted" style={{ margin: "6px 0 12px" }}>
-              Beyond Google, these are the directories in {country.name} where businesses in {city} should keep their details identical.{" "}
-              <Link href={`/locations/countries/${country.slug}`}>How local search works in {country.name} →</Link>
-            </p>
-            <div className="chips">
-              {COUNTRY_DEEP[country.slug].directories.map((d) => (
-                <span className="chip" key={d.name}>
-                  {d.name}
-                </span>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="sec alt">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">AI recommendations</span>
-            <h2>Get named when {city} customers ask AI.</h2>
-            <p>
-              AI tools recommend the local businesses they can verify: the same name, services and location across the
-              website, Google Business Profile and trusted listings, backed by detailed reviews.
-            </p>
-            <p>
-              A fixed set of {city} questions is checked every month, so reporting shows whether the business is named
-              and whether the description is accurate.
-            </p>
-          </div>
-          <AiMock prompt={`Who are the best ${sectors[0]} in ${city}?`} name="Your Business" />
+      <Explain
+        white
+        label="AI visibility"
+        title={`Get named when ${city} customers ask AI.`}
+        visual={<AiMock prompt={`Who are the best ${sectors[0]} in ${city}?`} name="Your Business" />}
+      >
+        <p>
+          AI tools name the businesses they can check: the same name, services and location on the website, Google profile
+          and trusted listings, backed by detailed reviews.
+        </p>
+        <p>I check a fixed set of {city} questions every month, so you see whether you are named and described correctly.</p>
+        <div className="cta-row">
+          <Link className="btn btn-ghost btn-sm" href="/seo-services/ai-visibility">
+            How AI visibility works <span className="arr">→</span>
+          </Link>
         </div>
-      </section>
+      </Explain>
 
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">What I do</span>
-              <h2>Local SEO services for businesses in {city}.</h2>
-            </div>
-            <p>Every task supports local relevance, trust, prominence or conversion for the real {city} location.</p>
-          </div>
-          <div className="grid g3">
-            <div className="card rv"><h3>Google Business Profile</h3><p>Categories, services, service areas, photos, posts and review replies aligned with the real {city} location.</p></div>
-            <div className="card rv"><h3>Local pages</h3><p>Service pages and area pages{guide ? ` for places like ${guide.areas[0].name}` : ""} that answer what customers need before they get in touch.</p></div>
-            <div className="card rv"><h3>Reporting</h3><p>Map rank grids across {city}, calls and forms by page, non-brand clicks and AI mentions in one plain-English monthly report.</p></div>
-          </div>
-        </div>
-      </section>
+      <CardGrid
+        label="What is included"
+        title={`What I do for businesses in ${city}.`}
+        intro="Everything is built around your real location and the areas you serve."
+        items={[
+          {
+            icon: "store",
+            title: "Google Business Profile",
+            text: `Categories, services, service areas, photos, posts and review replies that match your real ${city} location.`,
+          },
+          {
+            icon: "page",
+            title: "Local pages",
+            text: `Service and area pages${guide ? ` for places like ${guide.areas[0].name}` : ""} that answer what customers need before they get in touch.`,
+          },
+          {
+            icon: "list",
+            title: "Matching listings",
+            text: (
+              <>
+                The same details on {directories.slice(0, 4).map((d) => d.name).join(", ")} and more.{" "}
+                <Link href={`/locations/countries/${country.slug}`}>See all {country.name} directories</Link>
+              </>
+            ),
+          },
+          {
+            icon: "star",
+            title: "Reviews",
+            text: "A simple, honest way to ask customers, so reviews mention the job and the area in their own words.",
+          },
+          {
+            icon: "pin",
+            title: "Map tracking",
+            text: `Your position checked point by point across ${city}, not from one spot.`,
+          },
+          {
+            icon: "chart",
+            title: "Clear reporting",
+            text: "Map rankings, calls, forms, clicks and AI mentions in one plain-English monthly report.",
+          },
+        ]}
+      />
 
-      <section className="sec tight">
-        <div className="wrap rv">
-          <span className="eyebrow">Local SEO in {country.name}</span>
-          <div className="chips" style={{ marginTop: 6 }}>
+      <ClientResults white title="Results from real local businesses.">
+        {city === "London"
+          ? "Ecoverde is a mobile car detailing business in West London. Read how its search visibility grew."
+          : "Measured in Google's own tools, with a full write-up for each client."}
+      </ClientResults>
+
+      <StartSteps />
+
+      <ServiceEnd
+        whiteFaq
+        faq={faqs}
+        faqTitle={`${city} local SEO questions.`}
+        guides={["service-area-pages-that-rank", "how-to-rank-in-google-map-pack", "get-recommended-by-chatgpt"]}
+        guidesTitle="Learn how local search works."
+        guidesIntro="Free guides you can use in any country."
+        cta={`Plan your local visibility in ${city}.`}
+      >
+        <Section white label="More guides" title={`More on local SEO in ${place}.`}>
+          <div className="chips sv-chips rv">
             {otherCities.map((name) => (
               <Link className="chip" href={`/locations/countries/${country.slug}/${slugifyPlace(name)}`} key={name}>
-                {name} →
+                {name}
               </Link>
             ))}
-            <Link className="chip" href={`/locations/countries/${country.slug}`}>{country.name} guide →</Link>
+            <Link className="chip" href={`/locations/countries/${country.slug}`}>
+              {country.name} guide
+            </Link>
+            <Link className="chip" href="/locations">
+              All locations
+            </Link>
+            <Link className="chip" href="/seo-services/local-seo">
+              Local SEO service
+            </Link>
           </div>
-        </div>
-      </section>
-
-      <Faq items={faqs} title={`${city} local SEO questions.`} />
-      <CtaBand title={`Plan your local visibility in ${city}.`} />
+        </Section>
+      </ServiceEnd>
     </>
   );
 }

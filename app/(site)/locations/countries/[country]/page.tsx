@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
+import { ClientResults } from "@/components/HomeSections";
+import type { IconName } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
-import { MainCta } from "@/components/MainCta";
-import { CountryDepth } from "@/components/CountryDepth";
+import { AiMock, GridMock, MapMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Explain,
+  Section,
+  ServiceEnd,
+  ServiceHero,
+  StartSteps,
+  type SvCard,
+  TickPanel,
+} from "@/components/ServiceSections";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
-import { AiMock, MapMock } from "@/components/Mocks";
-import { GLOBAL_COUNTRIES, getGlobalCountry, slugifyPlace } from "@/lib/global-locations";
+import { GLOBAL_COUNTRIES, getGlobalCountry, inCountry, slugifyPlace } from "@/lib/global-locations";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -36,8 +44,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const country = getGlobalCountry((await params).country);
   if (!country) return {};
   return pageMeta({
-    title: titleFor(country.name),
-    description: descriptionFor(country.name),
+    title: titleFor(inCountry(country.name)),
+    description: descriptionFor(inCountry(country.name)),
     path: `/locations/countries/${country.slug}`,
   });
 }
@@ -46,32 +54,32 @@ export default async function CountryLocationPage({ params }: Props) {
   const country = getGlobalCountry((await params).country);
   if (!country) notFound();
 
-  const hasCities = country.cities.length > 0;
+  const place = inCountry(country.name);
   const url = `${SITE_URL}/locations/countries/${country.slug}`;
-  const title = titleFor(country.name);
-  const description = descriptionFor(country.name);
+  const title = titleFor(inCountry(country.name));
+  const description = descriptionFor(inCountry(country.name));
   const deep = COUNTRY_DEEP[country.slug];
   const neighbours = GLOBAL_COUNTRIES.filter((c) => c.slug !== country.slug);
   const faqs: FaqItem[] = [
-    ...(deep?.faqs ?? []),
+    ...deep.faqs,
     {
-      q: `Can you manage local SEO for a business in ${country.name}?`,
-      a: `Yes. The campaign is built around the cities and customer areas the business genuinely serves in ${country.name}, using market-relevant search terms, listings and competitors.`,
+      q: `Can you manage local SEO for a business in ${place}?`,
+      a: `Yes. The campaign is built around the cities and customer areas the business genuinely serves in ${place}, using market-relevant search terms, listings and competitors.`,
     },
     {
-      q: `Do you create a separate page for every city in ${country.name}?`,
+      q: `Do you create a separate page for every city in ${place}?`,
       a: "Only when the business genuinely serves that city and can add useful local evidence. Each page needs its own intent, examples, service context and internal links; changing only the city name is not enough.",
     },
     {
-      q: `Which businesses can use local SEO in ${country.name}?`,
+      q: `Which businesses can use local SEO in ${place}?`,
       a: `The strategy fits local service companies, clinics, professional firms, automotive businesses, restaurants, hospitality and other businesses customers visit or contact in a defined area.`,
     },
     {
-      q: `How is local SEO performance measured in ${country.name}?`,
+      q: `How is local SEO performance measured in ${place}?`,
       a: `Reporting combines city-level map rankings, non-brand organic clicks, calls, forms, review growth and accurate AI mentions. Each city is tracked separately so one strong market does not hide a weaker one.`,
     },
     {
-      q: `Can one Google Business Profile rank across all of ${country.name}?`,
+      q: `Can one Google Business Profile rank across all of ${place}?`,
       a: `Usually not. Map visibility is strongly tied to the verified location and the searcher's proximity. A multi-location business needs eligible profiles and useful landing pages for its real locations; a service-area business should target only places it genuinely serves.`,
     },
   ];
@@ -100,7 +108,7 @@ export default async function CountryLocationPage({ params }: Props) {
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: `Local SEO and AI visibility services in ${country.name}`,
+        name: `Local SEO and AI visibility services in ${place}`,
         serviceType: ["Local SEO", "AI visibility", "Google Maps SEO"],
         description,
         url,
@@ -114,186 +122,192 @@ export default async function CountryLocationPage({ params }: Props) {
   return (
     <>
       <JsonLd data={schema} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li><Link href="/">Home</Link></li>
-              <li><Link href="/locations">Locations</Link></li>
-              <li aria-current="page">{country.name}</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">{country.region}</span>
-              <h1>Local SEO &amp; AI visibility in <span className="hl">{country.name}</span>.</h1>
-              <p className="lead">
-                I help local businesses in {country.name} improve Google Maps rankings, organic local visibility and AI
-                recommendations. {country.market}
-              </p>
-              <div className="cta-row"><MainCta /></div>
-            </div>
-            <aside className="facts">
-              <h2>{country.name} at a glance</h2>
-              <ul>
-                <li><b>Region</b><span>{country.region}</span></li>
-                <li><b>Services</b><span>Local SEO, Google Maps SEO, AI visibility</span></li>
-                <li><b>Key channels</b><span>{country.platforms.slice(0, 3).join(", ")}</span></li>
-                <li><b>Good fit</b><span>{country.sectors.slice(0, 3).join(", ")}</span></li>
-              </ul>
-            </aside>
+      <ServiceHero
+        parent={{ name: "Locations", href: "/locations" }}
+        name={country.name}
+        title={
+          <>
+            Local SEO &amp; AI visibility in <span className="hl">{place}</span>.
+          </>
+        }
+        lead={`I help local businesses in ${place} get found on Google Maps, in local results and in AI answers. ${country.market}`}
+        facts={[
+          { label: "Good fit", value: sentence(country.sectors.slice(0, 3).join(", ")) },
+          { label: "Main profiles", value: country.platforms.slice(0, 3).join(", ") },
+          { label: "Local directories", value: deep.directories.slice(0, 3).map((d) => d.name).join(", ") },
+          { label: "Time zone", value: "Calls booked in yours, replies within 24 hours" },
+        ]}
+      >
+        <MapMock query={`${country.sectors[0]} in ${country.mainCity}`} name="Your Business" />
+      </ServiceHero>
+
+      <Explain
+        white
+        label="How people search"
+        title={`How customers find local businesses in ${place}.`}
+        visual={
+          <div className="hm-card good sv-panel rv">
+            <h3>Language and listing format</h3>
+            <p>{deep.language}</p>
           </div>
+        }
+      >
+        {deep.overview.map((p) => (
+          <p key={p.slice(0, 24)}>{p}</p>
+        ))}
+      </Explain>
+
+      <CardGrid
+        label="Directories"
+        title={`Where to list a business in ${place}.`}
+        intro="Customers and AI tools check these besides Google. Your name, address, phone and services should match on every one."
+        items={deep.directories.map((d) => ({ icon: iconFor(d.why), title: d.name, text: d.why }))}
+      />
+
+      <Explain
+        white
+        flip
+        label="Rules and tips"
+        title={`Do it the right way in ${place}.`}
+        visual={<TickPanel title="Practical tips" items={deep.tips} />}
+      >
+        <p>{deep.rules}</p>
+        <p>This is a plain summary to help you plan, not legal advice. Check the official source before you rely on it.</p>
+      </Explain>
+
+      <Explain label="Map rankings" title="See your rankings area by area." visual={<GridMock />}>
+        <p>
+          One average number for {place} says very little. You can rank first near your address and not at all a few miles
+          away, so I check your position point by point across the area you serve.
+        </p>
+        <p>
+          We start with the area closest to your real location. Then we move out to places where you already work and can
+          show proof.
+        </p>
+      </Explain>
+
+      <Explain
+        white
+        flip
+        label="AI visibility"
+        title="Be a name AI tools can trust."
+        visual={<AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.mainCity}?`} name="Your Business" />}
+      >
+        <p>
+          ChatGPT, Gemini and Google&apos;s AI Overviews compare what they find about you. Clear services, matching
+          profiles, good local pages and real reviews make it easy for them to name you.
+        </p>
+        <p>I check the same customer questions every month and look at whether the answer about you is correct.</p>
+        <div className="cta-row">
+          <Link className="btn btn-ghost btn-sm" href="/seo-services/ai-visibility">
+            How AI visibility works <span className="arr">→</span>
+          </Link>
         </div>
-      </section>
+      </Explain>
 
-      {hasCities && (
-        <section className="sec tight alt">
-          <div className="wrap">
-            <div className="sec-head rv">
-              <div>
-                <span className="eyebrow">City guide</span>
-                <h2>Where I have worked in {country.name}.</h2>
-              </div>
-              <p>I only publish a city guide where I have a real client to show for it.</p>
-            </div>
-            <div className="ind-grid">
-              {country.cities.map((city) => (
-                <Link className="ind-card rv" href={`/locations/countries/${country.slug}/${slugifyPlace(city)}`} key={city}>
-                  <b>{city}</b>
-                  <small>Local SEO &amp; AI visibility in {city}</small>
-                  <span className="arr" aria-hidden="true">→</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      <CardGrid
+        label="What is included"
+        title={`What I do for businesses in ${place}.`}
+        intro="One plan that covers your profile, your website and your reputation."
+        items={INCLUDED}
+      />
 
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Market approach</span>
-            <h2>Local SEO services built around how customers search in {country.name}.</h2>
-            <p>{country.market}</p>
-            <p>
-              The starting point is a technically sound site, a complete Google Business Profile and consistent business
-              details. From there, service pages, location evidence, reviews and local mentions help Google and AI systems
-              understand what the business does and where it is relevant.
-            </p>
-          </div>
-          <div className="panel rv">
-            <h3>Core local channels</h3>
-            <ul className="ticks">
-              {country.platforms.map((platform) => <li key={platform}>{platform}</li>)}
-            </ul>
-          </div>
-        </div>
-      </section>
+      <ClientResults white title="Results from real local businesses.">
+        {RESULTS_NOTE[country.slug] ??
+          "These clients are in the UK and the USA. The numbers show how I work and measure, not a promise for your market."}
+      </ClientResults>
 
-      {deep && <CountryDepth deep={deep} country={country.name} />}
+      <StartSteps />
 
-      {neighbours.length > 0 && (
-        <section className="sec tight">
-          <div className="wrap">
-            <div className="sec-head rv">
-              <div>
-                <span className="eyebrow">Other countries</span>
-                <h2>Other markets I work in.</h2>
-              </div>
-              <p>Local search works differently in each country. These guides cover the platforms and search habits in each one.</p>
-            </div>
-            <div className="ind-grid">
-              {neighbours.map((c) => (
-                <Link className="ind-card rv" href={`/locations/countries/${c.slug}`} key={c.slug}>
-                  <b>{c.name}</b>
-                  <small>Local SEO &amp; AI visibility in {c.name}</small>
-                  <span className="arr" aria-hidden="true">→</span>
-                </Link>
-              ))}
-            </div>
+      <ServiceEnd
+        whiteFaq
+        faq={faqs}
+        faqTitle={`${country.name} local SEO questions.`}
+        guides={["service-area-pages-that-rank", "how-to-rank-in-google-map-pack", "get-recommended-by-chatgpt"]}
+        guidesTitle="Learn how local search works."
+        guidesIntro="Free guides you can use in any country."
+        cta={`Build a stronger local presence in ${place}.`}
+      >
+        <Section
+          white
+          label="More guides"
+          title={country.cities.length > 0 ? "City guide and other countries." : "Guides for other countries."}
+          intro="Directories, rules and search habits are different in each market."
+          link={{ href: "/locations", text: "All locations" }}
+        >
+          <div className="hm-three sv-plain">
+            {country.cities.map((city) => (
+              <Link
+                className="hm-card hm-niche rv"
+                href={`/locations/countries/${country.slug}/${slugifyPlace(city)}`}
+                key={city}
+              >
+                <h3>{city}</h3>
+                <p>City guide with the areas, searches and busy periods I look at first.</p>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+            {neighbours.map((c) => (
+              <Link className="hm-card hm-niche rv" href={`/locations/countries/${c.slug}`} key={c.slug}>
+                <h3>{c.name}</h3>
+                <p>{c.market}</p>
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
           </div>
-        </section>
-      )}
-
-
-      <section className="sec alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Search foundations</span>
-              <h2>Build a verifiable local presence in {country.name}.</h2>
-            </div>
-            <p>A strong campaign aligns the website, business profiles and third-party evidence before it expands into more city targets.</p>
-          </div>
-          <div className="grid g3">
-            <article className="card rv"><h3>Accurate business entities</h3><p>Names, services, locations and contact details stay consistent across {country.platforms.slice(0, 3).join(", ")} and the website.</p></article>
-            <article className="card rv"><h3>City-specific relevance</h3><p>Each active location has useful service evidence and its own intent instead of duplicated pages covering every city in {country.name}.</p></article>
-            <article className="card rv"><h3>Trust and prominence</h3><p>Reviews, local mentions, credentials and first-party proof help customers and search systems validate the business.</p></article>
-          </div>
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Maps and local discovery</span>
-            <h2>{hasCities ? `Track local visibility city by city in ${country.name}.` : `Track local visibility across ${country.name}.`}</h2>
-            <p>
-              A national average cannot show whether customers can find a business in a specific service area. Campaigns
-              use city and neighbourhood rank checks, then connect that coverage with calls, forms and visits.
-            </p>
-            <p>
-              The first priority is the market closest to each verified location. Expansion follows only where the business
-              has real coverage, operational capacity and evidence customers can trust.
-            </p>
-          </div>
-          <MapMock query={`${country.sectors[0]} in ${country.mainCity}`} name="Your Business" />
-        </div>
-      </section>
-
-      <section className="sec alt">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">AI visibility</span>
-            <h2>Make local expertise understandable to AI systems.</h2>
-            <p>
-              Search and answer engines need corroborated facts. Clear services, consistent profiles, strong local pages,
-              reviews and trusted mentions give them evidence about what a business does and where it is relevant.
-            </p>
-            <p>
-              Recommendation checks use repeatable customer questions and verify accuracy, not just whether the business
-              name appears once.
-            </p>
-          </div>
-          <AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.mainCity}?`} name="Your Business" />
-        </div>
-      </section>
-
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Reporting</span>
-              <h2>Measure outcomes across {country.name}.</h2>
-            </div>
-            <p>
-              {hasCities
-                ? "Every active city has a defined keyword set, landing-page purpose and conversion view, reducing overlap and making progress easier to judge."
-                : `Reporting connects local rankings and AI visibility in ${country.name} with the calls, forms and visits that matter to the business.`}
-            </p>
-          </div>
-          <div className="loc-metrics">
-            <article className="loc-metric rv"><b>Map rankings</b><span>Coverage around each verified location</span></article>
-            <article className="loc-metric rv"><b>Organic demand</b><span>Non-brand clicks by city and service</span></article>
-            <article className="loc-metric rv"><b>Enquiries</b><span>Calls and forms from local pages</span></article>
-            <article className="loc-metric rv"><b>AI accuracy</b><span>Correct mentions across tracked prompts</span></article>
-          </div>
-        </div>
-      </section>
-
-      <Faq items={faqs} title={`${country.name} local SEO questions.`} />
-      <CtaBand title={`Build a stronger local presence in ${country.name}.`} />
+        </Section>
+      </ServiceEnd>
     </>
   );
 }
 
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** Picks an icon from what a directory is for; the first match wins. */
+const DIRECTORY_ICONS: [RegExp, IconName][] = [
+  [/restaurant|hotel|hospitality|travel|attraction/i, "store"],
+  [/review|rating/i, "star"],
+  [/trade|tradie|contractor|quote|job|hire|homeowner/i, "people"],
+  [/map|navigation/i, "pin"],
+  [/community|neighbo|social|facebook/i, "chat"],
+];
+const iconFor = (text: string): IconName => DIRECTORY_ICONS.find(([words]) => words.test(text))?.[1] ?? "list";
+
+const INCLUDED: SvCard[] = [
+  {
+    icon: "store",
+    title: "Google Business Profile",
+    text: "Categories, services, service areas, photos and posts that match your real business.",
+  },
+  {
+    icon: "page",
+    title: "Useful local pages",
+    text: "Pages for your services and main towns, with real local proof. Never the same page with the city name swapped.",
+  },
+  {
+    icon: "list",
+    title: "Matching details everywhere",
+    text: "The same name, address, phone and services on your website, profiles and directories.",
+  },
+  {
+    icon: "star",
+    title: "Reviews and trust",
+    text: "A simple, honest way to ask customers for reviews, plus mentions from local websites.",
+  },
+  {
+    icon: "chat",
+    title: "AI visibility",
+    text: "Regular checks of what AI tools say about you, and fixes where the answer is wrong or missing.",
+  },
+  {
+    icon: "chart",
+    title: "Clear reporting",
+    text: "Map rankings, search clicks, calls and forms in one plain-English report each month.",
+  },
+];
+
+/** Countries with a published client case study. */
+const RESULTS_NOTE: Record<string, string> = {
+  "united-kingdom": "Ecoverde is a mobile car detailing business in West London. Read how its search visibility grew.",
+  "united-states": "Elite Septic Service is a septic company in Lufkin and Jasper, Texas. Read how its website and Google profile bring in calls.",
+};
