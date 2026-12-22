@@ -11,6 +11,7 @@ import { blogCover } from "@/lib/blog-covers";
 import { blogTopic } from "@/lib/blog-topics";
 import { topicOf } from "@/lib/posts";
 import { publishedBlog } from "@/lib/published-blogs";
+import { liveHref } from "@/lib/retired-pages";
 import { AVATAR, PROFILE_IMAGE, SITE_NAME, SITE_URL, pageMeta } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -182,7 +183,7 @@ export default async function DashboardBlogPage({ params }: Props) {
                 ),
                 a: ({ href = "", children }) =>
                   href.startsWith("/") ? (
-                    <Link href={href}>{children}</Link>
+                    <Link href={liveHref(href)}>{children}</Link>
                   ) : (
                     <a href={href} target="_blank" rel="noopener">
                       {children}

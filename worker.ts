@@ -6,14 +6,12 @@ import { default as nextHandler } from "./.open-next/worker.js";
 import PostalMime, { type Address } from "postal-mime";
 import type { Env } from "./worker/store";
 import { stripHtml } from "./worker/util";
-import { RETIRED_GLOBAL_CITY_PATHS } from "./lib/global-locations";
 
 export { AdminStore } from "./worker/store";
 
 const store = (env: Env) => env.ADMIN_STORE.get(env.ADMIN_STORE.idFromName("main"));
 const PRIMARY_HOST = "ramjanaliakash.com";
 const REDIRECT_HOSTS = new Set(["www.ramjanaliakash.com", "ramjan-ali-tracker.ramjan-ali.workers.dev"]);
-const GONE_PATHS = new Set(RETIRED_GLOBAL_CITY_PATHS);
 const NOTIFY_EMAIL = "raakash.meet@gmail.com";
 
 function mailbox(address?: Address) {
@@ -33,6 +31,12 @@ function withAssetCache(response: Response, pathname: string, method: string) {
     statusText: response.statusText,
     headers,
   });
+}
+
+function withBrowserCache(response: Response, value: string) {
+  const headers = new Headers(response.headers);
+  headers.set("Cache-Control", value);
+  return new Response(response.body, { status: response.status, headers });
 }
 
 function withPrivateRobots(response: Response) {
@@ -69,15 +73,25 @@ export default {
       const clean = pathname.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "") || "/";
       return Response.redirect(new URL(clean + url.search, url).toString(), 301);
     }
-    // Retired city pages go to their country hub, which lists the cities still served.
-    const trimmed = pathname.replace(/\/$/, "");
-    if (GONE_PATHS.has(trimmed)) {
-      return Response.redirect(new URL(trimmed.slice(0, trimmed.lastIndexOf("/")), url).toString(), 301);
-    }
     if (pathname.startsWith("/api/admin/") || pathname === "/api/marketing/unsubscribe" || pathname === "/api/lead" || pathname === "/api/hooks/cal" || pathname === "/api/hooks/resend") {
       return withPrivateRobots(await store(env).fetch(request));
     }
+    // Blog pages and the sitemap render on demand, because articles are published from the
+    // dashboard. Keep a copy for a few minutes so most visits skip that work.
+    const reusable =
+      request.method === "GET" &&
+      !url.search &&
+      !request.headers.has("rsc") &&
+      (pathname === "/sitemap.xml" || pathname === "/blog" || pathname.startsWith("/blog/"));
+    const cacheKey = new Request(url.toString());
+    if (reusable) {
+      const hit = await caches.default.match(cacheKey);
+      if (hit) return withBrowserCache(hit, "public, max-age=0, must-revalidate");
+    }
     const response = await nextHandler.fetch(request, env, ctx);
+    if (reusable && response.status === 200) {
+      ctx.waitUntil(caches.default.put(cacheKey, withBrowserCache(response.clone(), "public, s-maxage=600")));
+    }
     return withAssetCache(response, pathname, request.method);
   },
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {

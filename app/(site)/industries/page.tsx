@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
 import { ServedGlobe } from "@/components/ServedGlobe";
-import { ALL_INDUSTRIES, ALSO_SERVED, CATEGORIES, TRADE_COUNT } from "@/lib/industries";
+import { ALL_INDUSTRIES, CATEGORIES, TRADE_COUNT } from "@/lib/industries";
 import { SITE_URL, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
 
@@ -94,13 +94,12 @@ export default function IndustriesPage() {
 
       {CATEGORIES.map((c, ci) => {
         const items = ALL_INDUSTRIES.filter((i) => i.category === c.id);
-        const also = ALSO_SERVED.filter((i) => i.category === c.id);
         return (
           <section className={ci % 2 ? "sec tight alt" : "sec tight"} id={c.id} key={c.id}>
             <div className="wrap">
               <div className="ind-head rv">
                 <h2>{c.name}</h2>
-                <span className="muted">{items.length + also.length} niches</span>
+                <span className="muted">{items.length} {items.length === 1 ? "niche" : "niches"}</span>
               </div>
               <div className="ind-grid">
                 {items.map((i) => (
@@ -113,12 +112,6 @@ export default function IndustriesPage() {
                   </Link>
                 ))}
               </div>
-              {also.length > 0 && (
-                <p className="muted rv" style={{ marginTop: 18 }}>
-                  Also: {also.map((i) => i.name).join(", ")}.{" "}
-                  <Link href="/industries/home-services-seo">How I work with these trades →</Link>
-                </p>
-              )}
             </div>
           </section>
         );

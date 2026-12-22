@@ -9,7 +9,6 @@ import { CountryDepth } from "@/components/CountryDepth";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
 import { AiMock, MapMock } from "@/components/Mocks";
 import { GLOBAL_COUNTRIES, getGlobalCountry, slugifyPlace } from "@/lib/global-locations";
-import { isIndexedCountry } from "@/lib/index-policy";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -40,7 +39,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titleFor(country.name),
     description: descriptionFor(country.name),
     path: `/locations/countries/${country.slug}`,
-    noindex: !isIndexedCountry(country.slug),
   });
 }
 
@@ -53,8 +51,7 @@ export default async function CountryLocationPage({ params }: Props) {
   const title = titleFor(country.name);
   const description = descriptionFor(country.name);
   const deep = COUNTRY_DEEP[country.slug];
-  // Same-region countries, so every country hub is linked from its neighbours and not only from /locations.
-  const neighbours = GLOBAL_COUNTRIES.filter((c) => c.region === country.region && c.slug !== country.slug);
+  const neighbours = GLOBAL_COUNTRIES.filter((c) => c.slug !== country.slug);
   const faqs: FaqItem[] = [
     ...(deep?.faqs ?? []),
     {
@@ -128,7 +125,7 @@ export default async function CountryLocationPage({ params }: Props) {
           </nav>
           <div className="phero-grid">
             <div>
-              <span className="eyebrow">{country.region}{hasCities ? ` · ${country.cities.length} city guides` : ""}</span>
+              <span className="eyebrow">{country.region}</span>
               <h1>Local SEO &amp; AI visibility in <span className="hl">{country.name}</span>.</h1>
               <p className="lead">
                 I help local businesses in {country.name} improve Google Maps rankings, organic local visibility and AI
@@ -140,7 +137,6 @@ export default async function CountryLocationPage({ params }: Props) {
               <h2>{country.name} at a glance</h2>
               <ul>
                 <li><b>Region</b><span>{country.region}</span></li>
-                {hasCities && <li><b>City guides</b><span>{country.cities.length}</span></li>}
                 <li><b>Services</b><span>Local SEO, Google Maps SEO, AI visibility</span></li>
                 <li><b>Key channels</b><span>{country.platforms.slice(0, 3).join(", ")}</span></li>
                 <li><b>Good fit</b><span>{country.sectors.slice(0, 3).join(", ")}</span></li>
@@ -155,10 +151,10 @@ export default async function CountryLocationPage({ params }: Props) {
           <div className="wrap">
             <div className="sec-head rv">
               <div>
-                <span className="eyebrow">Choose a market</span>
-                <h2>Local SEO city guides for {country.name}.</h2>
+                <span className="eyebrow">City guide</span>
+                <h2>Where I have worked in {country.name}.</h2>
               </div>
-              <p>Every guide owns one city-level search intent and links only to related markets, helping each page stay clear and useful.</p>
+              <p>I only publish a city guide where I have a real client to show for it.</p>
             </div>
             <div className="ind-grid">
               {country.cities.map((city) => (
@@ -201,10 +197,10 @@ export default async function CountryLocationPage({ params }: Props) {
           <div className="wrap">
             <div className="sec-head rv">
               <div>
-                <span className="eyebrow">{country.region}</span>
-                <h2>Other markets in {country.region}.</h2>
+                <span className="eyebrow">Other countries</span>
+                <h2>Other markets I work in.</h2>
               </div>
-              <p>Local search works differently in each country. These guides cover the platforms and search habits nearby.</p>
+              <p>Local search works differently in each country. These guides cover the platforms and search habits in each one.</p>
             </div>
             <div className="ind-grid">
               {neighbours.map((c) => (
@@ -251,7 +247,7 @@ export default async function CountryLocationPage({ params }: Props) {
               has real coverage, operational capacity and evidence customers can trust.
             </p>
           </div>
-          <MapMock query={`${country.sectors[0]} in ${country.cities[0] ?? country.name}`} name="Your Business" />
+          <MapMock query={`${country.sectors[0]} in ${country.mainCity}`} name="Your Business" />
         </div>
       </section>
 
@@ -269,7 +265,7 @@ export default async function CountryLocationPage({ params }: Props) {
               name appears once.
             </p>
           </div>
-          <AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.cities[0] ?? country.name}?`} name="Your Business" />
+          <AiMock prompt={`Who is a trusted ${country.sectors[1]} provider in ${country.mainCity}?`} name="Your Business" />
         </div>
       </section>
 

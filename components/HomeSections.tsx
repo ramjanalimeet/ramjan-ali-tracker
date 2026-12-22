@@ -6,7 +6,6 @@ import { AiMock, MapMock } from "@/components/Mocks";
 import { Stars } from "@/components/Rating";
 import { PROJECTS } from "@/lib/case-projects";
 import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
-import { isIndexedCountry } from "@/lib/index-policy";
 import { TRADE_COUNT } from "@/lib/industries";
 import { POSTS, formatDate, topicOf } from "@/lib/posts";
 import { TESTIMONIALS } from "@/lib/testimonials";
@@ -227,13 +226,13 @@ export function HomeNiches() {
             <p>Every plan is built around the towns and suburbs you actually serve.</p>
           </div>
           <div className="chips">
-            {GLOBAL_COUNTRIES.filter((c) => isIndexedCountry(c.slug)).map((c) => (
+            {GLOBAL_COUNTRIES.map((c) => (
               <Link className="chip" href={`/locations/countries/${c.slug}`} key={c.slug}>
                 {c.name}
               </Link>
             ))}
             <Link className="chip" href="/locations">
-              All {GLOBAL_COUNTRIES.length} countries →
+              All locations →
             </Link>
           </div>
         </div>

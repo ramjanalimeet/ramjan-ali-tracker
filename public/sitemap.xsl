@@ -81,42 +81,9 @@
     </html>
   </xsl:template>
 
-  <!-- Sitemap index -->
-  <xsl:template match="sm:sitemapindex">
-    <div class="meta">
-      <span class="count">This XML Sitemap Index file contains <b><xsl:value-of select="count(sm:sitemap)"/></b> sitemaps.</span>
-    </div>
-    <div class="table">
-      <div class="scroll">
-        <table>
-          <thead>
-            <tr><th>Sitemap</th><th>Last modified</th></tr>
-          </thead>
-          <tbody>
-            <xsl:for-each select="sm:sitemap">
-              <tr>
-                <td>
-                  <a href="{sm:loc}">
-                    <span class="name">
-                      <xsl:call-template name="label"><xsl:with-param name="loc" select="sm:loc"/></xsl:call-template>
-                    </span>
-                    <span class="sub"><xsl:value-of select="sm:loc"/></span>
-                  </a>
-                </td>
-                <td class="date"><xsl:call-template name="date"><xsl:with-param name="d" select="sm:lastmod"/></xsl:call-template></td>
-              </tr>
-            </xsl:for-each>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </xsl:template>
-
-  <!-- A single sitemap -->
   <xsl:template match="sm:urlset">
     <div class="meta">
       <span class="count">This XML Sitemap contains <b><xsl:value-of select="count(sm:url)"/></b> URLs.</span>
-      <a class="back" href="/sitemap.xml">← Sitemap index</a>
     </div>
     <div class="table">
       <div class="scroll">
@@ -143,19 +110,5 @@
     <xsl:param name="d"/>
     <xsl:value-of select="substring($d, 1, 10)"/>
     <span class="t"><xsl:value-of select="concat(' ', substring($d, 12, 5), ' ', substring($d, 20, 6))"/></span>
-  </xsl:template>
-
-  <!-- Friendly names for each sitemap file -->
-  <xsl:template name="label">
-    <xsl:param name="loc"/>
-    <xsl:choose>
-      <xsl:when test="contains($loc, '/page-sitemap.xml')">Pages</xsl:when>
-      <xsl:when test="contains($loc, '/service-sitemap.xml')">Services</xsl:when>
-      <xsl:when test="contains($loc, '/industry-sitemap.xml')">Industries</xsl:when>
-      <xsl:when test="contains($loc, '/location-sitemap.xml')">Locations</xsl:when>
-      <xsl:when test="contains($loc, '/case-study-sitemap.xml')">Case studies</xsl:when>
-      <xsl:when test="contains($loc, '/post-sitemap.xml')">Blog posts</xsl:when>
-      <xsl:otherwise><xsl:value-of select="$loc"/></xsl:otherwise>
-    </xsl:choose>
   </xsl:template>
 </xsl:stylesheet>

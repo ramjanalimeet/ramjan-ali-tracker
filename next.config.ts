@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { RETIRED_CITIES } from "./lib/cities";
 import { GLOBAL_COUNTRIES, slugifyPlace } from "./lib/global-locations";
-import { ALSO_SERVED } from "./lib/industries";
+import { RETIRED_INDUSTRIES } from "./lib/retired-pages";
 
 const RETIRED_CASE_STUDIES = [
   "electrician-ai",
@@ -68,7 +68,7 @@ const nextConfig: NextConfig = {
       { source: "/locations/uk", destination: "/locations/countries/united-kingdom", permanent: true },
       { source: "/locations/canada", destination: "/locations/countries/canada", permanent: true },
       { source: "/locations/australia", destination: "/locations/countries/australia", permanent: true },
-      { source: "/locations/middle-east", destination: "/locations/countries/united-arab-emirates", permanent: true },
+      { source: "/locations/middle-east", destination: "/locations", permanent: true },
       // Sample case studies that were replaced by real client work.
       ...RETIRED_CASE_STUDIES.map((slug) => ({ source: `/case-studies/${slug}`, destination: "/case-studies", permanent: true })),
       { source: "/locations/texas", destination: "/locations", permanent: true },
@@ -88,9 +88,29 @@ const nextConfig: NextConfig = {
       { source: "/blog/technical-seo", destination: "/blog", permanent: true },
       { source: "/blog/content-seo", destination: "/blog", permanent: true },
       { source: "/blog/seo-strategy", destination: "/blog", permanent: true },
-      // Trades without a dedicated page are listed on /industries.
-      ...ALSO_SERVED.map((i) => ({ source: `/local-seo/${i.slug}`, destination: "/industries", permanent: true })),
-      ...ALSO_SERVED.map((i) => ({ source: `/industries/${i.slug}`, destination: "/industries", permanent: true })),
+      // Industry pages that were close to template copies (lib/retired-pages.ts).
+      ...RETIRED_INDUSTRIES.flatMap(({ slug, to }) => [
+        { source: `/local-seo/${slug}`, destination: to, permanent: true },
+        { source: `/industries/${slug}`, destination: to, permanent: true },
+      ]),
+      // City pages without a client behind them go to their country, removed countries to /locations.
+      ...GLOBAL_COUNTRIES.map(({ slug, cities }) => ({
+        source: `/locations/countries/${slug}/:city${cities.length ? `((?!(?:${cities.map(slugifyPlace).join("|")})$)[^/]+)` : ""}`,
+        destination: `/locations/countries/${slug}`,
+        permanent: true,
+      })),
+      {
+        source: `/locations/countries/:country((?!(?:${GLOBAL_COUNTRIES.map((c) => c.slug).join("|")})(?:/|$))[^/]+)/:city*`,
+        destination: "/locations",
+        permanent: true,
+      },
+      { source: "/locations/countries", destination: "/locations", permanent: true },
+      // One sitemap since Dec 22 2026; the old per-section files point to it.
+      ...["page", "service", "industry", "location", "case-study", "post"].map((name) => ({
+        source: `/${name}-sitemap.xml`,
+        destination: "/sitemap.xml",
+        permanent: true,
+      })),
       // Industry pages moved from /local-seo/<slug> to /industries/<slug>.
       { source: "/local-seo/:slug", destination: "/industries/:slug", permanent: true },
     ];

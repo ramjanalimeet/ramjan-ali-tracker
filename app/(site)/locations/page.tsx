@@ -3,13 +3,10 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { JsonLd } from "@/components/JsonLd";
 import { ServedGlobe } from "@/components/ServedGlobe";
-import { CITIES } from "@/lib/cities";
-import { GLOBAL_CITY_COUNT, GLOBAL_COUNTRIES, countriesInRegion } from "@/lib/global-locations";
+import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
 import { REGIONS as VISIBILITY_CHANNELS } from "@/lib/locations";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { MainCta } from "@/components/MainCta";
-
-const REGIONS = ["North America", "Europe", "Asia", "Oceania", "Africa", "South America"] as const;
 
 const TITLE = "Local SEO & AI Visibility Services by Location";
 const DESCRIPTION =
@@ -155,25 +152,29 @@ export default function LocationsPage() {
           </div>
         </div>
       </section>
-      <section className="sec tight alt" id="cities">
+      <section className="sec tight" id="countries">
         <div className="wrap">
           <div className="sec-head rv">
             <div>
-              <span className="eyebrow">{GLOBAL_CITY_COUNT + CITIES.length} city guides</span>
-              <h2>Choose a country and city.</h2>
+              <span className="eyebrow">Country guides</span>
+              <h2>Choose your country.</h2>
             </div>
             <p>
-              Each country hub connects to city-specific guides with a distinct URL, primary intent, metadata and
-              related-market links. That keeps location targeting organised without making pages compete with each other.
+              How local search works in each market: the directories that matter, the review rules and the way customers
+              search. Based somewhere else? I still work with you, just ask.
             </p>
           </div>
-          <nav className="chips ind-jump" aria-label="World regions" style={{ marginTop: 0 }}>
-            {REGIONS.map((region) => (
-              <a className="chip" href={`#${region.toLowerCase().replaceAll(" ", "-")}`} key={region}>
-                {region} ({countriesInRegion(region).length})
-              </a>
+          <div className="ind-grid">
+            {GLOBAL_COUNTRIES.map((country) => (
+              <Link className="ind-card rv" href={`/locations/countries/${country.slug}`} key={country.slug}>
+                <b>{country.name}</b>
+                <small>Country guide · {country.sectors.slice(0, 2).join(", ")}</small>
+                <span className="arr" aria-hidden="true">
+                  →
+                </span>
+              </Link>
             ))}
-          </nav>
+          </div>
           <p className="muted rv" style={{ marginTop: 18 }}>
             Featured city guide:{" "}
             <Link href="/locations/countries/united-kingdom/london">Local SEO in London</Link>, where I helped{" "}
@@ -182,37 +183,6 @@ export default function LocationsPage() {
           </p>
         </div>
       </section>
-      {REGIONS.map((region, gi) => {
-        const list = countriesInRegion(region);
-        return (
-          <section className={gi % 2 ? "sec tight alt" : "sec tight"} id={region.toLowerCase().replaceAll(" ", "-")} key={region}>
-            <div className="wrap">
-              <div className="ind-head rv">
-                <h2>{region}</h2>
-                <span className="muted">{list.length} countries</span>
-              </div>
-              <p className="muted rv" style={{ margin: "-10px 0 22px", maxWidth: "70ch" }}>
-                Explore country-level market guidance and selected priority city pages where dedicated guides are available.
-              </p>
-              <div className="ind-grid">
-                {list.map((country) => (
-                  <Link className="ind-card rv" href={`/locations/countries/${country.slug}`} key={country.slug}>
-                    <b>{country.name}</b>
-                    <small>
-                      {country.cities.length
-                        ? `${country.cities.length} city guides · ${country.sectors.slice(0, 2).join(", ")}`
-                        : `Country guide · ${country.sectors.slice(0, 2).join(", ")}`}
-                    </small>
-                    <span className="arr" aria-hidden="true">
-                      →
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
-        );
-      })}
       <section className="sec alt">
         <div className="wrap split">
           <div className="body rv">
