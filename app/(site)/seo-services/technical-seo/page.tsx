@@ -1,6 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
+import { Testimonials } from "@/components/Testimonials";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
 import { ServiceChips } from "@/components/ServiceChips";
@@ -252,6 +253,7 @@ export default function TechnicalSeoPage() {
         </div>
       </section>
       <ServiceChips exclude="/seo-services/technical-seo" />
+      <Testimonials />
       <RelatedLinks page="/seo-services/technical-seo" topics={["website"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>

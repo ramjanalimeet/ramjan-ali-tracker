@@ -1,5 +1,6 @@
 import { PROFILE_IMAGE, SITE_NAME } from "@/lib/site";
 import { MainCta } from "./MainCta";
+import { RatingLink } from "./Rating";
 
 const DEFAULT_TEXT =
   "Book a free strategy call. I will review your Google Business Profile, website, AI search presence and top competitors, and show you what I would fix first, whether you hire me or not.";
@@ -23,6 +24,7 @@ export function CtaBand({ title, text = DEFAULT_TEXT }: { title: string; text?: 
               <MainCta />
             </div>
             <p className="fine">Free · no pitch · you keep the action plan</p>
+            <RatingLink />
           </div>
           <figure className="band-portrait">
             {/* eslint-disable-next-line @next/next/no-img-element */}

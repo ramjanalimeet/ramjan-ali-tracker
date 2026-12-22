@@ -1,5 +1,5 @@
 /**
- * Client testimonials, shown on the home and contact pages once at least one
+ * Client testimonials, shown on the home, contact, about and main service pages once at least one
  * real quote is added. The section stays hidden while this list is empty.
  *
  * Only add real quotes, with the client's permission, worded exactly as they
@@ -23,9 +23,21 @@ export type Testimonial = {
   location?: string;
   /** Optional link to the original review (Google, Upwork, Fiverr, LinkedIn). */
   source?: string;
+  /** Optional star rating the client gave with this review. */
+  rating?: number;
 };
 
-export const TESTIMONIALS: Testimonial[] = [];
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    // Opening sentences of the public Upwork review, word for word.
+    quote:
+      "Absolutely did a great job! Ramjan provided excellent service! He fixed all my SEO issues, and now my website ranks better. He was clear, helpful, and very professional.",
+    name: "Upwork client",
+    business: "Technical SEO audit and fixes, April 2025",
+    source: "https://www.upwork.com/freelancers/~019f566407000563f8",
+    rating: 5,
+  },
+];
 
 /**
  * The real rating on a public review profile, shown under the hero

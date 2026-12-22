@@ -1,6 +1,7 @@
 import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
+import { Testimonials } from "@/components/Testimonials";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
@@ -197,6 +198,7 @@ export default function SeoServicesPage() {
       </section>
       <HowItWorks />
       <Faq items={FAQ} />
+      <Testimonials />
       <RelatedLinks page="/seo-services" topics={["website", "local-seo"]} />
       <CtaBand title="Find out what is holding your rankings back." />
     </>

@@ -72,7 +72,7 @@ export function CookieConsent() {
         <section className="consent" ref={banner} tabIndex={-1} aria-label="Cookie consent">
           <p>
             <b>Can I use analytics cookies?</b>
-            They show me which pages people find useful. Without them, Google only gets basic, cookie-free visit data.{" "}
+            Only to improve this site. No ads. Change it anytime.{" "}
             <Link href="/cookie-policy">Cookie Policy</Link>
           </p>
           <div className="consent-actions">
