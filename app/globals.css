@@ -717,47 +717,6 @@ a.chip:hover {
   font-weight: 700;
 }
 
-/* Desktop: a tighter hero, so the whole pitch fits the first screen at 100% browser zoom. */
-@media (min-width: 961px) {
-  .hero {
-    padding: 136px 0 36px;
-  }
-  .hero-grid > * {
-    zoom: 0.9;
-  }
-  .hero-grid {
-    align-items: start;
-  }
-  .hero .pill {
-    margin-bottom: 18px;
-    font-size: 13.5px;
-  }
-  .hero h1 {
-    font-size: clamp(44px, 4.6vw, 62px);
-  }
-  .hero .lead {
-    margin-top: 20px;
-    font-size: 17.5px;
-    max-width: 66ch;
-  }
-  .hero .cta-row {
-    margin-top: 24px;
-  }
-  .hero .fine {
-    margin-top: 10px;
-  }
-  .hero .trust {
-    margin-top: 20px;
-  }
-  .hero .chips {
-    margin-top: 20px;
-  }
-  .hero .portrait {
-    margin-top: 26px;
-    max-width: 430px;
-  }
-}
-
 /* Trust line under the hero buttons (TrustRow) */
 .trust {
   display: flex;
@@ -6107,5 +6066,147 @@ body:has(.consent) .mcta {
   }
   .consent-actions .btn {
     flex: 1;
+  }
+}
+
+/* ---------- Desktop size scale ----------
+   One set of sizes for the hero and every section below it, on all public pages, so
+   headings, cards and spacing match. The home hero fits a laptop screen at 100% zoom.
+   :where() keeps the specificity of the plain selectors. */
+@media (min-width: 961px) {
+  /* Page titles */
+  :where(html:has(body > .skip)) :is(.hero, .phero, .playbook-head, .case-index-intro) h1 {
+    font-size: clamp(42px, 4vw, 54px);
+  }
+  :where(html:has(body > .skip)) .lead {
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  /* Home hero */
+  .hero {
+    padding: 122px 0 32px;
+  }
+  .hero-grid {
+    align-items: start;
+  }
+  .hero .pill {
+    margin-bottom: 16px;
+    padding: 5px 13px 5px 9px;
+    font-size: 13px;
+  }
+  .hero .lead {
+    max-width: 62ch;
+    font-size: 16px;
+  }
+  .hero .cta-row {
+    margin-top: 22px;
+  }
+  .hero .fine {
+    margin-top: 10px;
+    font-size: 13px;
+  }
+  .hero .trust {
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .hero .trust b {
+    font-size: 15.5px;
+  }
+  .hero .trust-faces img {
+    width: 48px;
+    height: 48px;
+  }
+  .hero .chips {
+    margin-top: 18px;
+  }
+  .hero .chip {
+    padding: 6px 13px;
+    font-size: 13px;
+  }
+  .hero .portrait {
+    margin-top: 24px;
+    max-width: 380px;
+  }
+  .hero .badge {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .hero .badge small {
+    font-size: 11.5px;
+  }
+
+  /* Sections */
+  .sec {
+    padding: 76px 0;
+  }
+  .sec.tight {
+    padding: 54px 0;
+  }
+  .sec-head {
+    margin-bottom: 36px;
+  }
+  :is(.sec-head, .split, .band, .ind-head, .wd-offer-body) h2 {
+    font-size: clamp(32px, 3.2vw, 42px);
+  }
+  :where(html:has(body > .skip)) :is(.sec-head, .split) p {
+    font-size: 16px;
+  }
+  .split .ticks {
+    font-size: 16px;
+  }
+  :where(html:has(body > .skip)) .eyebrow {
+    margin-bottom: 14px;
+    font-size: 12px;
+  }
+  .cta-row .btn:not(.btn-sm) {
+    padding: 13px 22px;
+    font-size: 15px;
+  }
+  .sec .cta-row {
+    margin-top: 26px;
+  }
+
+  /* Cards and panels */
+  :where(html:has(body > .skip)) .card {
+    padding: 24px 22px;
+  }
+  :where(html:has(body > .skip)) .card .ic {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    font-size: 18px;
+  }
+  :where(html:has(body > .skip)) .card h3 {
+    font-size: 20px;
+  }
+  :where(html:has(body > .skip)) .card p,
+  :where(html:has(body > .skip)) .step p {
+    font-size: 15px;
+  }
+  .step {
+    padding: 22px;
+  }
+  .step h3 {
+    font-size: 20px;
+  }
+  :where(html:has(body > .skip)) .panel {
+    padding: 26px;
+  }
+  .faq summary {
+    padding-block: 18px;
+    font-size: 17px;
+  }
+  .faq summary::after {
+    top: 13px;
+  }
+  .faq details p {
+    font-size: 16px;
+  }
+  .band {
+    padding: 48px 48px;
+  }
+  .band-portrait {
+    max-width: 240px;
   }
 }
