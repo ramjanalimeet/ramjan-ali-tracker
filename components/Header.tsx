@@ -49,7 +49,7 @@ export function Header() {
             <Link href="/?book">
               <Icon name="call" />
               <span>
-                <b>Free strategy call</b> for home service businesses
+                <b>Free strategy call</b> for local businesses
               </span>
             </Link>
             <span>
