@@ -94,7 +94,7 @@ export default function CookiePolicyPage() {
               <td>The site you visit applies its own cookies and policies.</td>
             </tr>
             <tr>
-              <td>Website hosting (Vercel)</td>
+              <td>Website hosting (Cloudflare)</td>
               <td>Every visit</td>
               <td>
                 Basic server logs, described in the <Link href="/privacy-policy">Privacy Policy</Link>; no tracking
