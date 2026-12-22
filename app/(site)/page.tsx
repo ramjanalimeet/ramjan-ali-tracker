@@ -14,7 +14,6 @@ import {
   HomeSystem,
 } from "@/components/HomeSections";
 import { Icon } from "@/components/Icon";
-import "./home.css";
 import { TRADE_COUNT } from "@/lib/industries";
 import { JsonLd } from "@/components/JsonLd";
 import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";

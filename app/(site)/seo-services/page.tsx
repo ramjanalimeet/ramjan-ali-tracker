@@ -146,6 +146,8 @@ export default function SeoServicesPage() {
     <>
       <JsonLd data={SCHEMA} />
       <ServiceHero
+        top
+        name="SEO Services"
         title={
           <>
             SEO services for <span className="hl">local businesses</span>.

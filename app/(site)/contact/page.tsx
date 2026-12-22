@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Faq } from "@/components/Faq";
+import { ClientResults } from "@/components/HomeSections";
 import { JsonLd } from "@/components/JsonLd";
 import { QuoteForm } from "@/components/QuoteForm";
-import { Testimonials } from "@/components/Testimonials";
-import { CASE_STUDIES } from "@/lib/case-studies";
+import { CardGrid, Compare, Fit, type SvCard } from "@/components/ServiceSections";
 import { AVATAR, EMAIL, type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 const TITLE = "Get a Free Local SEO Quote | Ramjan Ali Akash";
@@ -30,6 +30,14 @@ const FAQ: FaqItem[] = [
     a: "It can be. AI tools like ChatGPT, Gemini and Google's AI Overviews build their answers from the same profile, reviews, listings and pages that Local SEO works on, so the two are usually quoted together.",
   },
   {
+    q: "What if I do not have a website yet?",
+    a: "That is fine. Leave the website field empty and tell me about your business. I can work on your Google Business Profile first, or quote a new website.",
+  },
+  {
+    q: "What happens to the details I send?",
+    a: "I use them to review your business and reply to you. The privacy policy explains how they are stored and how to have them removed.",
+  },
+  {
     q: "Am I committing to anything by sending the form?",
     a: "No. You get a quote and my honest view of your market. If it isn't the right fit, you keep the findings anyway.",
   },
@@ -42,26 +50,23 @@ const NEXT = [
 ];
 
 /** What every quote contains. Kept to what the quote actually includes. */
-const IN_QUOTE = [
+const IN_QUOTE: SvCard[] = [
   {
-    t: "Where you stand",
-    d: "How your Google Business Profile, website and reviews compare with the businesses ranking above you.",
-    icon: <path d="M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM15.5 15.5l5 5" />,
+    icon: "search",
+    title: "Where you stand",
+    text: "How your Google Business Profile, website and reviews compare with the businesses ranking above you.",
   },
   {
-    t: "The plan that fits",
-    d: "Which services, towns and pages to work on first, and whether AI visibility is worth adding now.",
-    icon: <path d="M4 6h16M4 12h10M4 18h6M17 15l2 2 3-4" />,
+    icon: "list",
+    title: "The plan that fits",
+    text: "Which services, towns and pages to work on first, and whether AI visibility is worth adding now.",
   },
   {
-    t: "A price in writing",
-    d: "One monthly fee for that plan. Month to month, no setup fees, cancel with a week of notice.",
-    icon: <path d="M6 3.5h9l3 3v14H6zM9 10h6M9 14h6M9 18h3" />,
+    icon: "page",
+    title: "A price in writing",
+    text: "One monthly fee for that plan. Month to month, no setup fees, cancel with a week of notice.",
   },
 ];
-
-/** The newest real case study, shown as proof beside the quote details. */
-const PROOF = CASE_STUDIES[0];
 
 const SCHEMA = {
   "@context": "https://schema.org",
@@ -180,44 +185,47 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="sec alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Your quote</span>
-              <h2>What you get back within 24 hours.</h2>
-            </div>
-            <p>Every quote comes from a real look at your market, so you keep the findings even if we never work together.</p>
-          </div>
-          <div className="ct-quote-grid">
-            {IN_QUOTE.map((q) => (
-              <div className="card ct-q rv" key={q.t}>
-                <svg className="ct-q-ic" viewBox="0 0 24 24" aria-hidden="true">
-                  {q.icon}
-                </svg>
-                <h3>{q.t}</h3>
-                <p>{q.d}</p>
-              </div>
-            ))}
-            {PROOF && (
-              <Link className="ct-proof rv" href={`/case-studies/${PROOF.slug}`}>
-                <span className="ct-proof-tag">Recent result</span>
-                <strong>{PROOF.highlights[0]?.after}</strong>
-                <span className="ct-proof-label">{PROOF.highlights[0]?.label}</span>
-                <p>
-                  {PROOF.client}, {PROOF.location}
-                </p>
-                <span className="ct-proof-link">
-                  Read the case study <span aria-hidden="true">→</span>
-                </span>
-              </Link>
-            )}
-          </div>
-        </div>
-      </section>
-
-      <Testimonials />
-      <Faq items={FAQ} />
+      <CardGrid
+        white
+        label="Your quote"
+        title="What you get back within 24 hours."
+        intro="Every quote comes from a real look at your market, so you keep the findings even if we never work together."
+        items={IN_QUOTE}
+      />
+      <ClientResults title="What local clients got.">
+        Two measured projects and a client review, so you can judge the work before you write to me.
+      </ClientResults>
+      <Compare
+        white
+        label="Form, call or email?"
+        title="Choose the easiest way to reach me."
+        intro="All three come straight to me, and all three are free."
+        cols={["", "Quote form", "Free call", "Email"]}
+        best={1}
+        rows={[
+          ["Best for", "Getting a plan and price", "Talking it through first", "A quick question"],
+          ["Your time", "About two minutes", "About 30 minutes", "As long as you like"],
+          ["You receive", "A written quote within 24 hours", "A live review and honest advice", "A personal reply within 24 hours"],
+        ]}
+      />
+      <Fit
+        title="Should you send the form?"
+        intro="A quick check, so nobody's time is wasted."
+        good={[
+          "You run a real business with local customers",
+          "You want more calls, bookings or visits",
+          "You know which services and towns matter most, or want help choosing",
+          "You want a clear price before you decide",
+        ]}
+        bad={[
+          "You need a guaranteed #1 ranking",
+          "You want fake reviews, fake listings or bought links",
+          "You are selling SEO, links or outsourcing services",
+        ]}
+      />
+      <div className="hm-faq hm-white">
+        <Faq items={FAQ} title="Before you send the form." />
+      </div>
     </>
   );
 }

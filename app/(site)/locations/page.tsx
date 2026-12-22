@@ -1,12 +1,21 @@
 import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
+import { ClientResults } from "@/components/HomeSections";
+import type { IconName } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
-import { ServedGlobe } from "@/components/ServedGlobe";
+import { GridMock, MapMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Compare,
+  Explain,
+  Section,
+  ServiceEnd,
+  ServiceHero,
+  ServiceSteps,
+  WorksWith,
+} from "@/components/ServiceSections";
 import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
 import { REGIONS as VISIBILITY_CHANNELS } from "@/lib/locations";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
-import { MainCta } from "@/components/MainCta";
 
 const TITLE = "Local SEO & AI Visibility Services by Location";
 const DESCRIPTION =
@@ -22,6 +31,10 @@ const FAQ: FaqItem[] = [
   {
     q: "Can you help me rank in towns where I do not have an office?",
     a: "Yes, through service area settings and useful pages for each town you serve. The map pack leans heavily on distance, so towns far from your address are won mainly through organic results and AI answers.",
+  },
+  {
+    q: "Do you need to visit my town?",
+    a: "No. Rankings, reviews, competitors and local directories can all be checked from here. What I need from you is local knowledge: the towns you serve, the jobs you want and photos of your real work.",
   },
   {
     q: "Does the time difference matter?",
@@ -69,171 +82,146 @@ const SCHEMA = {
   ],
 };
 
+const CHANNEL_ICONS: Record<(typeof VISIBILITY_CHANNELS)[number]["id"], IconName> = {
+  google: "pin",
+  "apple-bing": "chat",
+  directories: "list",
+  "market-fit": "globe",
+};
+
 export default function LocationsPage() {
   return (
     <>
       <JsonLd data={SCHEMA} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li aria-current="page">Locations</li>
-            </ol>
-          </nav>
-          <div className="phero-grid globe-grid">
-            <div>
-              <span className="eyebrow">Locations</span>
-              <h1>
-                Local SEO &amp; AI visibility <span className="hl">for local businesses</span>.
-              </h1>
-              <p className="lead">
-                I help local businesses improve Google Maps rankings, organic local visibility and the accuracy of their
-                recommendations in AI search. Every strategy is matched to the real locations, services and customers the
-                business serves.
-              </p>
-              <div className="cta-row">
-                <MainCta />
-              </div>
-            </div>
-            <ServedGlobe />
-          </div>
-        </div>
-      </section>
-      <section className="sec tight">
-        <div className="wrap">
-          <aside className="facts facts-row rv">
-            <h2>At a glance</h2>
-            <ul>
-              <li>
-                <b>Where</b>
-                <span>Any city or country where customers search Google and ask AI tools</span>
-              </li>
-              <li>
-                <b>Who</b>
-                <span>Local service companies and location-based businesses</span>
-              </li>
-              <li>
-                <b>Targeting</b>
-                <span>Built around the towns and suburbs you actually serve</span>
-              </li>
-              <li>
-                <b>Time zone</b>
-                <span>Replies within 24 hours, calls booked in your time zone</span>
-              </li>
-            </ul>
-          </aside>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Where I work</span>
-              <h2>Everywhere local customers look.</h2>
-            </div>
-            <p>
-              Google comes first, but homeowners also check Apple Maps, Bing, AI assistants and the directories they
-              trust. Your business needs to look the same, and look good, on all of them.
-            </p>
-          </div>
-          <div className="grid g3">
-            {VISIBILITY_CHANNELS.map((r, i) => (
-              <div className="card rv" key={r.id}>
-                <span className="ic" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3>{r.name}</h3>
-                <p>{r.text}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="sec tight" id="countries">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Country guides</span>
-              <h2>Choose your country.</h2>
-            </div>
-            <p>
-              How local search works in each market: the directories that matter, the review rules and the way customers
-              search. Based somewhere else? I still work with you, just ask.
-            </p>
-          </div>
-          <div className="ind-grid">
-            {GLOBAL_COUNTRIES.map((country) => (
-              <Link className="ind-card rv" href={`/locations/countries/${country.slug}`} key={country.slug}>
-                <b>{country.name}</b>
-                <small>Country guide · {country.sectors.slice(0, 2).join(", ")}</small>
-                <span className="arr" aria-hidden="true">
-                  →
-                </span>
-              </Link>
-            ))}
-          </div>
-          <p className="muted rv" style={{ marginTop: 18 }}>
-            Featured city guide:{" "}
-            <Link href="/locations/countries/united-kingdom/london">Local SEO in London</Link>, where I helped{" "}
-            <Link href="/case-studies/ecoverde-valeting-local-seo-ai-visibility">Ecoverde Valeting</Link> grow its
-            search visibility.
-          </p>
-        </div>
-      </section>
-      <section className="sec alt">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">How location targeting works</span>
-            <h2>Ranked town by town, not just near your office.</h2>
-            <p>
-              <strong>Service area.</strong> Your Google Business Profile is set to the areas you really cover, so
-              Google knows where to show you.
-            </p>
-            <p>
-              <strong>Area pages.</strong> A genuinely useful page for each main town or suburb, with local jobs, photos
-              and reviews, not copy-paste pages with the town name swapped.
-            </p>
-            <p>
-              <strong>Local listings.</strong> Consistent details on the directories that matter in your country, which
-              both Google and AI tools use to check who you are.
-            </p>
-            <p>
-              <strong>Tracking.</strong> Map rankings checked on a grid across your whole service area, so you see
-              exactly which towns you win and which need work.
-            </p>
-          </div>
-          <div className="panel rv">
-            <h3>Serving more than one location?</h3>
-            <p className="muted" style={{ marginBottom: 16 }}>
-              Plans can cover several Google Business Profiles, each with its own pages, listings and tracking.
-            </p>
-            <a className="btn btn-dark btn-sm" href="/contact" data-hire="">
-              Get a free quote <span className="arr">→</span>
-            </a>
-          </div>
-        </div>
-      </section>
-      <Faq items={FAQ} />
-      <section className="sec tight">
-        <div className="wrap rv">
-          <span className="eyebrow">Related</span>
-          <div className="chips" style={{ marginTop: 6 }}>
-            <Link className="chip" href="/seo-services/local-seo">
-              Local SEO →
+      <ServiceHero
+        top
+        name="Locations"
+        title={
+          <>
+            Local SEO &amp; AI visibility <span className="hl">for local businesses</span>.
+          </>
+        }
+        lead="Wherever your customers are, I help them find you on Google Maps, in local results and in AI answers. Every plan is built around the towns you really serve."
+        facts={[
+          { label: "Where", value: "Any town where customers use Google and AI tools" },
+          { label: "Country guides", value: GLOBAL_COUNTRIES.map((c) => c.name).join(", ") },
+          { label: "Targeting", value: "The towns and suburbs you actually serve" },
+          { label: "Time zone", value: "Calls booked in yours, replies within 24 hours" },
+        ]}
+      >
+        <MapMock query="electrician in my town" name="Your Business" />
+      </ServiceHero>
+      <Section
+        white
+        id="countries"
+        label="Country guides"
+        title="Choose your country."
+        intro="How local search works in each market: the directories that matter, the review rules and the way customers search. Based somewhere else? Just ask."
+      >
+        <div className="hm-three sv-plain">
+          {GLOBAL_COUNTRIES.map((country) => (
+            <Link className="hm-card hm-niche rv" href={`/locations/countries/${country.slug}`} key={country.slug}>
+              <h3>{country.name}</h3>
+              <p>{country.market}</p>
+              <span aria-hidden="true">→</span>
             </Link>
-            <Link className="chip" href="/seo-services/ai-visibility">
-              AI Search Visibility →
-            </Link>
-            <Link className="chip" href="/industries">
-              All industries →
-            </Link>
-          </div>
+          ))}
         </div>
-      </section>
-      <CtaBand title="Find out where you rank in your towns." />
+        <p className="sv-note rv">
+          Featured city guide: <Link href="/locations/countries/united-kingdom/london">Local SEO in London</Link>, where I
+          worked with <Link href="/case-studies/ecoverde-valeting-local-seo-ai-visibility">Ecoverde Valeting</Link>.
+        </p>
+      </Section>
+      <Explain
+        label="How location targeting works"
+        title="Ranked town by town, not just near your office."
+        visual={<GridMock />}
+      >
+        <p>
+          <strong>Service area.</strong> Your Google Business Profile lists the areas you really cover.
+        </p>
+        <p>
+          <strong>Area pages.</strong> A useful page for each main town, with local jobs, photos and reviews. Never the same
+          text with the town name swapped.
+        </p>
+        <p>
+          <strong>Local listings.</strong> Matching details on the directories that matter in your country.
+        </p>
+        <p>
+          <strong>Tracking.</strong> Map rankings checked point by point, so you see which towns you win and which need work.
+        </p>
+      </Explain>
+      <Compare
+        white
+        label="What is realistic"
+        title="How far can your business rank?"
+        intro="Google prefers businesses close to the person searching. This is what to expect."
+        cols={["Where the customer is", "Google Maps", "Normal Google results", "What I work on"]}
+        best={3}
+        rows={[
+          ["Near your address", "Your best chance", "Good chance", "Profile, reviews and service pages"],
+          ["Neighbouring towns", "Possible, and harder with distance", "Good chance with a strong page", "Town pages, local photos and links"],
+          ["Far from your address", "Unlikely without a real location there", "Possible for specific services", "Useful area pages and AI answers"],
+        ]}
+        note="A real second location with staff can have its own Google profile. A virtual office or a friend's address can get you suspended."
+      />
+      <div className="sv-four">
+        <CardGrid
+          label="Where you need to show up"
+          title="Everywhere local customers look."
+          intro="Google comes first, but people also check Apple Maps, Bing, AI assistants and directories they trust."
+          items={VISIBILITY_CHANNELS.map((r) => ({ icon: CHANNEL_ICONS[r.id], title: r.name, text: r.text }))}
+        />
+      </div>
+      <ServiceSteps
+        white
+        label="How it works"
+        title="How we choose your towns."
+        intro="You know your area best. I bring the search data."
+        items={[
+          {
+            title: "List",
+            text: "You tell me the towns you serve and the jobs that pay best.",
+            get: "A map of where you want customers from.",
+          },
+          {
+            title: "Check",
+            text: "I check rankings, searches and competitors in each town.",
+            get: "A clear view of which towns are winnable.",
+          },
+          {
+            title: "Build",
+            text: "We start with the best towns, one strong page at a time.",
+            get: "Useful pages based on your real local work.",
+          },
+          {
+            title: "Expand",
+            text: "When a town is doing well, we move on to the next.",
+            get: "A monthly report, town by town.",
+          },
+        ]}
+      />
+      <ClientResults title="Two clients, two countries.">
+        Ecoverde serves West London in the UK. Elite Septic Service covers Lufkin and Jasper in Texas, USA.
+      </ClientResults>
+      <WorksWith
+        white
+        title="Services for every location."
+        intro="Several locations? Each can have its own profile, pages, listings and tracking in one plan."
+        items={[
+          { slug: "local-seo", why: "The full plan for Google Maps, local pages, reviews and listings." },
+          { slug: "ai-visibility", why: "Be named when people ask AI tools who to call in your town." },
+          { slug: "on-page-seo", why: "Turn thin town pages into pages that deserve to rank." },
+        ]}
+      />
+      <ServiceEnd
+        faq={FAQ}
+        faqTitle="Questions about locations."
+        guides={["service-area-pages-that-rank", "how-to-rank-in-google-map-pack", "local-seo-checklist-for-contractors"]}
+        guidesTitle="Learn to rank in more towns."
+        guidesIntro="Free guides on area pages, Google Maps and local checks."
+        cta="Find out where you rank in your towns."
+      />
     </>
   );
 }

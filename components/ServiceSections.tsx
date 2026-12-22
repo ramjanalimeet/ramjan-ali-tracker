@@ -10,13 +10,14 @@ import { TrustRow } from "@/components/TrustRow";
 import { getPost } from "@/lib/posts";
 import { ALL_SERVICES } from "@/lib/services";
 import { type FaqItem, PROFILE_IMAGE, SITE_NAME, SOCIAL } from "@/lib/site";
+import "./service-sections.css";
 
-/** Sections shared by the service pages. They reuse the home page styles (home.css), with a few additions in services.css. */
+/** Sections shared by the service pages and the other main pages. They reuse the home page styles, with a few additions. */
 
 type HeadProps = { label: string; title: string; intro?: ReactNode; link?: { href: string; text: string } };
 type Tone = { white?: boolean; id?: string };
 
-function Section({ white, id, label, title, intro, link, children }: HeadProps & Tone & { children: ReactNode }) {
+export function Section({ white, id, label, title, intro, link, children }: HeadProps & Tone & { children: ReactNode }) {
   return (
     <section className={white ? "sec hm-white" : "sec"} id={id}>
       <div className="wrap">
@@ -30,9 +31,11 @@ function Section({ white, id, label, title, intro, link, children }: HeadProps &
 }
 
 /** Breadcrumb, title, buttons and client trust on the left, a picture of the outcome on the right, key facts below. */
-export function ServiceHero({ name, title, lead, facts, cta = <MainCta />, children }: {
-  /** Left out on the hub page. */
-  name?: string;
+export function ServiceHero({ name, top = false, title, lead, facts, cta = <MainCta />, children }: {
+  /** The page name in the breadcrumb. */
+  name: string;
+  /** For pages directly under the home page. */
+  top?: boolean;
   title: ReactNode;
   lead: ReactNode;
   facts: { label: string; value: ReactNode }[];
@@ -47,16 +50,12 @@ export function ServiceHero({ name, title, lead, facts, cta = <MainCta />, child
             <li>
               <Link href="/">Home</Link>
             </li>
-            {name ? (
-              <>
-                <li>
-                  <Link href="/seo-services">SEO Services</Link>
-                </li>
-                <li aria-current="page">{name}</li>
-              </>
-            ) : (
-              <li aria-current="page">SEO Services</li>
+            {!top && (
+              <li>
+                <Link href="/seo-services">SEO Services</Link>
+              </li>
             )}
+            <li aria-current="page">{name}</li>
           </ol>
         </nav>
         <div className="sv-hero-grid">
@@ -373,14 +372,14 @@ export function WorksWith({ items, white, title, intro }: {
   );
 }
 
-/** The end of every service page: questions, three guides and the call to action. */
+/** The end of every main page: questions, three guides and the call to action. */
 export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, cta, ctaText, whiteFaq = false }: {
   faq: readonly FaqItem[];
   faqTitle: string;
-  /** Three article slugs. */
-  guides: string[];
-  guidesTitle: string;
-  guidesIntro: string;
+  /** Three article slugs. Left out, no guides are shown. */
+  guides?: string[];
+  guidesTitle?: string;
+  guidesIntro?: string;
   cta: string;
   ctaText?: string;
   /** Set when the section before the questions is grey. */
@@ -391,9 +390,11 @@ export function ServiceEnd({ faq, faqTitle, guides, guidesTitle, guidesIntro, ct
       <div className={whiteFaq ? "hm-faq hm-white" : "hm-faq"}>
         <Faq items={faq} title={faqTitle} />
       </div>
-      <GuideCards white={!whiteFaq} title={guidesTitle} posts={guides.map((slug) => getPost(slug)!)}>
-        {guidesIntro}
-      </GuideCards>
+      {guides && guidesTitle && (
+        <GuideCards white={!whiteFaq} title={guidesTitle} posts={guides.map((slug) => getPost(slug)!)}>
+          {guidesIntro}
+        </GuideCards>
+      )}
       <div className="hm-cta">
         <CtaBand title={cta} text={ctaText} />
       </div>

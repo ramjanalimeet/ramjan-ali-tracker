@@ -10,6 +10,7 @@ import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
 import { TRADE_COUNT } from "@/lib/industries";
 import { type Post, POSTS, formatDate, topicOf } from "@/lib/posts";
 import { TESTIMONIALS } from "@/lib/testimonials";
+import "./home-sections.css";
 
 /** Two measured case studies and a real client review. */
 export function ClientResults({ title, children, white = false }: { title: string; children: ReactNode; white?: boolean }) {

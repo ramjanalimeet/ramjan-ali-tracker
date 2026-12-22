@@ -1,4 +1,4 @@
-/* Service pages (components/ServiceSections). Section, card and step styles come from home.css. */
+/* Service and other main pages (components/ServiceSections). Section, card and step styles come from home-sections.css. */
 
 /* Hero */
 .sv-hero {
@@ -368,6 +368,111 @@
   color: var(--ink-2);
 }
 
+/* Industries: every category in one white section */
+.sv-ind {
+  padding: 56px 0 76px;
+  background: #fff;
+}
+.sv-ind .chips {
+  margin: 0;
+}
+.sv-ind section {
+  padding-top: 52px;
+  scroll-margin-top: 60px;
+}
+.sv-ind .ind-head {
+  margin-bottom: 16px;
+}
+.sv-ind .ind-head h2 {
+  font-size: 24px;
+}
+.sv-ind .ind-card {
+  background: var(--bg);
+  border-color: transparent;
+}
+.sv-ind .ind-card:hover {
+  border-color: #bfc4b5;
+}
+
+/* Four cards in one row */
+.sv-four .hm-three {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sv-card a:not(.btn) {
+  color: var(--ink);
+  font-weight: 500;
+  text-underline-offset: 3px;
+}
+/* A card grid without the green last card */
+.sv-plain .hm-niche:last-child,
+.sv-plain .hm-niche:last-child span {
+  background: var(--bg);
+}
+.sv-plain .hm-niche:hover span {
+  background: var(--accent);
+}
+.sv-note a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+/* Blog */
+.sv-feature {
+  display: block;
+  padding: 12px 12px 22px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 40px 70px -50px rgb(17 18 16 / 45%);
+  transition: border-color 0.3s;
+}
+.sv-feature:hover {
+  border-color: #bfc4b5;
+}
+.sv-feature > :not(img) {
+  display: block;
+  margin: 10px 12px 0;
+}
+.sv-feature img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.sv-feature small {
+  margin-top: 16px;
+  font-size: 13.5px;
+  color: var(--panel-accent);
+  font-weight: 600;
+}
+.sv-feature h2 {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.sv-feature p {
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+@media (min-width: 1000px) {
+  .sv-blog .blog-cats {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  }
+}
+.sv-blog .blog-cat-name {
+  font-size: 14.5px;
+}
+.sv-blog .post-card {
+  background: var(--bg);
+  border-color: transparent;
+}
+.sv-card .topic-links {
+  margin-top: 16px;
+}
+.sv-chips {
+  margin: 0;
+}
+
 /* Website design */
 .sv-hero .wd-browser {
   margin: 0;
@@ -406,8 +511,52 @@
   .sv-person figure {
     max-width: 380px;
   }
+  .sv-four .hm-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @media (max-width: 660px) {
+  /* The highlight may wrap here, so it is drawn on each line instead of as one bar */
+  .sv-hero h1 .hl {
+    white-space: normal;
+    background: linear-gradient(transparent 66%, var(--accent) 66% 94%, transparent 94%);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .sv-hero h1 .hl::after {
+    display: none;
+  }
+  .sv-blog .blog-cats {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scroll-padding-inline: 16px;
+  }
+  /* 74 niches: names only, two per row */
+  .sv-ind .ind-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sv-ind .ind-card {
+    justify-content: center;
+    min-height: 58px;
+    padding: 12px 14px;
+  }
+  .sv-ind .ind-card b {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .sv-ind .ind-card :is(small, .arr) {
+    display: none;
+  }
+  .sv-four .hm-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-ind {
+    padding: 40px 0 56px;
+  }
+  .sv-ind section {
+    padding-top: 40px;
+  }
   .sv-hero {
     padding-bottom: 40px;
   }
