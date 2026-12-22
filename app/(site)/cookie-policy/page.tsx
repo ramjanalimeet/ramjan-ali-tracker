@@ -7,13 +7,13 @@ import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta({
   title: "Cookie Policy | Ramjan Ali Akash",
   description:
-    "This website sets no cookies of its own and uses no analytics or advertising trackers. Here is what third-party services such as the booking calendar may use.",
+    "Analytics cookies load on this website only if you accept them. Here is what they do, what the booking calendar may use, and how to change your choice.",
   path: "/cookie-policy",
 });
 
 const SECTIONS: [string, string][] = [
   ["what", "What cookies are"],
-  ["own", "Cookies this website sets"],
+  ["own", "Cookies this website uses"],
   ["third", "Third-party services"],
   ["control", "Controlling cookies"],
   ["changes", "Changes"],
@@ -27,8 +27,8 @@ export default function CookiePolicyPage() {
       intro="What cookies and similar technologies are used when you visit this website, and how you can control them."
       sections={SECTIONS}
       summary={[
-        "This website does not set any cookies of its own.",
-        "There are no analytics, advertising or social media trackers on the site, so there is no cookie banner.",
+        "Analytics cookies are optional. Google Tag Manager and the analytics it runs load only if you accept them in the cookie banner.",
+        "You can change your mind at any time with the Cookie settings button at the bottom of every page.",
         "If you open the booking calendar, Cal.com may use cookies to run the scheduling service.",
       ]}
     >
@@ -40,11 +40,25 @@ export default function CookiePolicyPage() {
         not strictly necessary.
       </p>
 
-      <h2 id="own">Cookies this website sets</h2>
+      <h2 id="own">Cookies this website uses</h2>
       <p>
-        None. This website does not set its own cookies, does not use local storage to track you, and does not run
-        analytics, advertising, heatmap or social media tracking scripts. Fonts and images are served from this website
-        rather than from third-party services. Because nothing on the site needs consent, there is no cookie banner.
+        <strong>Your cookie choice (necessary).</strong> When you accept or decline, your answer and its date are saved
+        in your browser&apos;s local storage under the name <code>cookie-consent</code>. After 12 months you are asked
+        again.
+      </p>
+      <p>
+        <strong>Analytics (optional).</strong> If you accept, this website loads Google Tag Manager, a Google service
+        that runs the analytics tools used to count visits and see which pages people find useful. Google receives your
+        IP address, browser and device details and the pages you view, and analytics cookies such as <code>_ga</code>{" "}
+        may be stored in your browser. If you decline, or do not answer, Google Tag Manager is not loaded.
+      </p>
+      <p>
+        <strong>Advertising.</strong> Your consent covers analytics only. Google&apos;s advertising storage and ad
+        personalization settings are kept off, even when you accept.
+      </p>
+      <p>
+        The site may also use your browser&apos;s session storage to remember small display choices, such as closing the
+        contact bar. These are not used to track you.
       </p>
 
       <h2 id="third">Third-party services</h2>
@@ -67,6 +81,14 @@ export default function CookiePolicyPage() {
               </td>
             </tr>
             <tr>
+              <td>Google Tag Manager and analytics</td>
+              <td>Only if you accept analytics cookies</td>
+              <td>
+                Google measures visits and may set analytics cookies. See the{" "}
+                <Ext href="https://policies.google.com/privacy">Google privacy policy</Ext>.
+              </td>
+            </tr>
+            <tr>
               <td>Social media and external links</td>
               <td>Only when you click them</td>
               <td>The site you visit applies its own cookies and policies.</td>
@@ -85,6 +107,14 @@ export default function CookiePolicyPage() {
 
       <h2 id="control">Controlling cookies</h2>
       <p>
+        <button type="button" className="link-btn" data-cookie-settings>
+          Open cookie settings
+        </button>{" "}
+        to accept or decline analytics cookies at any time. The same button is at the bottom of every page. If you
+        decline after accepting, the page reloads without Google Tag Manager and Google&apos;s analytics cookies are
+        deleted from this website.
+      </p>
+      <p>
         You can block or delete cookies in your browser settings at any time, and you can choose not to open the booking
         calendar and email me instead at <a href={`mailto:${OWNER.email}`}>{OWNER.email}</a>. Guides for the main
         browsers: <Ext href="https://support.google.com/chrome/answer/95647">Chrome</Ext>,{" "}
@@ -95,8 +125,8 @@ export default function CookiePolicyPage() {
 
       <h2 id="changes">Changes</h2>
       <p>
-        If I ever add analytics or other tools that use cookies, I will update this page first and ask for your consent
-        where the law requires it.
+        If I add other tools that use cookies, or use them for a new purpose, I will update this page first and ask for
+        your consent again where the law requires it.
       </p>
     </LegalLayout>
   );

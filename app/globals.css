@@ -5861,3 +5861,93 @@ table.cmp {
     max-height: calc(100dvh / 0.85 - 40px);
   }
 }
+
+/* ---------- Cookie banner (CookieConsent) ---------- */
+.consent {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 45;
+  width: min(760px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 20px 18px 24px;
+  border-radius: var(--r);
+  background: var(--dark);
+  border: 1px solid #3a3c37;
+  color: var(--bg);
+  box-shadow: 0 24px 50px -18px rgba(17, 18, 16, 0.55);
+}
+.consent p {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #c9cbc4;
+}
+.consent b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--bg);
+}
+.consent a {
+  color: var(--bg);
+  text-underline-offset: 3px;
+}
+.consent-actions {
+  display: flex;
+  gap: 8px;
+}
+/* Both choices look the same on purpose: declining must be as easy as accepting. */
+.consent-actions .btn {
+  justify-content: center;
+  min-height: 44px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.consent-actions .btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.consent :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+/* One bar at a time: the contact bar waits for the cookie choice. */
+body:has(.consent) .mcta {
+  display: none;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+.fbot .link-btn {
+  color: #dfe1da;
+}
+.fbot .link-btn:hover {
+  color: var(--accent);
+}
+@media (max-width: 640px) {
+  .consent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    width: calc(100vw - 20px);
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    padding: 18px;
+  }
+  .consent-actions .btn {
+    flex: 1;
+  }
+}

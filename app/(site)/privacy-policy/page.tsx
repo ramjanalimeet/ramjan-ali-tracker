@@ -39,8 +39,8 @@ export default function PrivacyPolicyPage() {
       intro={INTRO}
       sections={SECTIONS}
       summary={[
-        "This website does not use analytics, advertising trackers or its own cookies, and collects the details you submit in the project inquiry form.",
-        "I only receive personal information you choose to send: when you book a call, submit a project inquiry, email me, or become a client.",
+        "Analytics cookies are optional and load only if you accept them. You can change your choice at any time.",
+        "Apart from basic server logs and optional analytics, I only receive personal information you choose to send: when you book a call, submit a project inquiry, email me, or become a client.",
         "I use it to reply to you, run calls and deliver the work you hire me for. I never sell it or use it for advertising.",
         "You can ask to see, correct or delete your information at any time by emailing me.",
       ]}
@@ -61,10 +61,14 @@ export default function PrivacyPolicyPage() {
       <h2 id="collect">Information I collect</h2>
       <h3>When you visit the website</h3>
       <p>
-        The site has no analytics, advertising or social media tracking. Like almost every website, its hosting provider
-        automatically records basic technical information in server logs when pages are requested, such as your IP
-        address, browser type, the page requested, the referring page and the date and time. These logs are used to
+        Like almost every website, this site&apos;s hosting provider automatically records basic technical information
+        in server logs when pages are requested, such as your IP address, browser type, the page requested, the referring page and the date and time. These logs are used to
         deliver the site, keep it secure and fix errors.
+      </p>
+      <p>
+        If you accept analytics cookies, Google Tag Manager also loads and Google receives your IP address, browser and
+        device details and the pages you view, so I can see how the site is used. If you decline, it does not load. The
+        site has no social media tracking.
       </p>
       <h3>When you book a call</h3>
       <p>
@@ -117,6 +121,11 @@ export default function PrivacyPolicyPage() {
               <td>Legitimate interests (a working, secure website)</td>
             </tr>
             <tr>
+              <td>Understanding how the website is used</td>
+              <td>Analytics data</td>
+              <td>Consent, which you can withdraw</td>
+            </tr>
+            <tr>
               <td>Replying to enquiries and holding calls</td>
               <td>Booking, message and email details</td>
               <td>Steps you ask for before a contract; legitimate interests</td>
@@ -146,8 +155,11 @@ export default function PrivacyPolicyPage() {
 
       <h2 id="cookies">Cookies and tracking</h2>
       <p>
-        This website does not set its own cookies and does not use analytics or advertising trackers. If you open the
-        booking calendar, Cal.com may use cookies or similar technologies to run the scheduling service. Full details
+        Google Tag Manager and analytics cookies are used only if you accept them in the cookie banner. You can{" "}
+        <button type="button" className="link-btn" data-cookie-settings>
+          change your cookie settings
+        </button>{" "}
+        at any time. Google&apos;s advertising storage stays off, even when you accept. If you open the booking calendar, Cal.com may use cookies or similar technologies to run the scheduling service. Full details
         are in the <Link href="/cookie-policy">Cookie Policy</Link>.
       </p>
 
@@ -183,7 +195,7 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>Google</td>
-              <td>Email and, for clients, the Google tools we work in</td>
+              <td>Email, website analytics if you accept them and, for clients, the Google tools we work in</td>
               <td>
                 <Ext href="https://policies.google.com/privacy">Google privacy policy</Ext>
               </td>
@@ -230,6 +242,10 @@ export default function PrivacyPolicyPage() {
             <tr>
               <td>Account access</td>
               <td>Removed or handed back when the engagement ends</td>
+            </tr>
+            <tr>
+              <td>Analytics data (only if you accept)</td>
+              <td>As set in the Google analytics tools; cookies are deleted from this site when you decline</td>
             </tr>
             <tr>
               <td>Server logs</td>
@@ -316,8 +332,7 @@ export default function PrivacyPolicyPage() {
       <h2 id="changes">Changes to this policy</h2>
       <p>
         I will update this policy if my services, providers or the law change, and update the date at the top. If I
-        start using analytics or any other tracking on the site, I will update this page and the Cookie Policy first,
-        and ask for consent where the law requires it.
+        start using any other tracking on the site, I will update this page and the Cookie Policy first, and ask for consent where the law requires it.
       </p>
 
       <h2 id="contact">Contact and complaints</h2>
