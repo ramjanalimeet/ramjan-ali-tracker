@@ -4,7 +4,7 @@ import { ELITE_SEPTIC_METRICS, ELITE_SEPTIC_PATH, ELITE_SEPTIC_WEBSITE } from "@
 import { pageMeta } from "@/lib/site";
 
 const title = "Elite Septic Service: From Google Maps to a phone call";
-const description = "An industry example from Lufkin and Jasper on connecting a septic service website with its Google Business Profile and measuring calls.";
+const description = "A client case study from Lufkin and Jasper on connecting a septic service website with its Google Business Profile and measuring calls.";
 
 export const metadata = pageMeta({ title, description, path: ELITE_SEPTIC_PATH });
 
@@ -14,7 +14,7 @@ export default function EliteSepticCaseStudy() {
       <CaseStudyHero
         name="Elite Septic Service"
         path={ELITE_SEPTIC_PATH}
-        context="Industry example · Lufkin and Jasper, Texas"
+        context="Client · Lufkin and Jasper, Texas"
         title={title}
         summary={description}
         website={ELITE_SEPTIC_WEBSITE}

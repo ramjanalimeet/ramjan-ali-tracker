@@ -68,7 +68,7 @@ const SITEMAPS: Record<SitemapName, () => Entry[]> = {
       lastmod: c.published,
       images: [`${SITE_URL}${c.image}`],
     })),
-    { path: ELITE_SEPTIC_PATH, lastmod: "2026-12-19" },
+    { path: ELITE_SEPTIC_PATH, lastmod: "2026-12-22" },
     ...(INDEX_WOLFPIXEL_OVERVIEW
       ? [{ path: "/case-studies/wolfpixel", lastmod: "2026-11-24", images: [`${SITE_URL}/assets/case-studies/wolfpixel-card.webp`] }]
       : []),
