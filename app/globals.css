@@ -6045,39 +6045,39 @@ table.cmp {
 }
 
 /* ---------- Cookie banner (CookieConsent) ---------- */
+/* A small card in the bottom right corner; one slim row on phones. */
 .consent {
   position: fixed;
-  left: 50%;
+  right: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom));
   z-index: 45;
-  width: min(760px, calc(100vw - 32px));
-  transform: translateX(-50%);
+  width: 284px;
   display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 18px 20px 18px 24px;
-  border-radius: var(--r);
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 18px;
   background: var(--panel);
   border: 1px solid var(--panel-line);
   color: var(--ink);
-  box-shadow: 0 24px 50px -18px rgba(17, 18, 16, 0.35);
+  box-shadow: 0 18px 40px -18px rgba(17, 18, 16, 0.35);
 }
 .consent p {
-  flex: 1;
   margin: 0;
-  font-size: 15px;
-  line-height: 1.5;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--ink-2);
 }
 .consent b {
   display: block;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
 }
 .consent a {
   color: var(--ink);
+  white-space: nowrap;
   text-underline-offset: 3px;
 }
 .consent-actions {
@@ -6086,8 +6086,11 @@ table.cmp {
 }
 /* Both choices look the same on purpose: declining must be as easy as accepting. */
 .consent-actions .btn {
+  flex: 1;
   justify-content: center;
-  min-height: 44px;
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 13px;
   background: var(--ink);
   color: #fff;
 }
@@ -6122,15 +6125,32 @@ body:has(.consent) .mcta {
 }
 @media (max-width: 640px) {
   .consent {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 14px;
-    width: calc(100vw - 20px);
+    left: 10px;
+    right: 10px;
     bottom: calc(10px + env(safe-area-inset-bottom));
-    padding: 18px;
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 14px;
+  }
+  .consent p {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .consent b {
+    font-size: 13px;
+  }
+  .consent-actions {
+    flex: none;
+    gap: 6px;
   }
   .consent-actions .btn {
-    flex: 1;
+    flex: none;
+    min-height: 40px;
+    padding: 0 12px;
   }
 }
 
