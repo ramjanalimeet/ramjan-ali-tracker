@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isIndexedIndustry } from "@/lib/index-policy";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { ClientResults } from "@/components/HomeSections";
+import type { IconName } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { AiMock, MapMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Compare,
+  Explain,
+  Section,
+  ServiceEnd,
+  ServiceHero,
+  ServiceSteps,
+  TickPanel,
+  Timeline,
+} from "@/components/ServiceSections";
 import { ALL_INDUSTRIES, INDUSTRIES, getIndustry, type Industry } from "@/lib/industries";
 import { getDeep } from "@/lib/industries/deep-all";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
-import { MainCta } from "@/components/MainCta";
 import { industrySeo } from "@/lib/industry-seo";
+import { relatedPosts, rotate, seedOf } from "@/lib/links";
 
 // Only the industries in lib/industries exist; anything else is a 404.
 export const dynamicParams = false;
@@ -29,6 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMeta({ ...seo, path: `/industries/${ind.slug}`, noindex: !isIndexedIndustry(ind.category) });
 }
 
+/** Parts of the plan that are the same for every trade. The main trades list their own. */
 const GENERAL_INCLUDED = [
   {
     t: "Google Business Profile",
@@ -44,6 +55,28 @@ const GENERAL_INCLUDED = [
   },
 ];
 
+/** Picks an icon from the words in a card's title; the first match wins. */
+const CARD_ICONS: [RegExp, IconName][] = [
+  [/google business|profile|categor/i, "store"],
+  [/review|trust|credential|licen/i, "star"],
+  [/track|report/i, "chart"],
+  [/citation|link|partner|referral/i, "link"],
+  [/area|town|county|city|local|map/i, "pin"],
+  [/season|calendar|emergency|24|urgent|fast|speed/i, "clock"],
+  [/photo|gallery|before|visual|portfolio|proof|project/i, "image"],
+  [/book|call|quote|estimate|conversion/i, "phone"],
+  [/question|answer|faq|content|guide|educat/i, "chat"],
+  [/page|service/i, "page"],
+];
+const iconFor = (title: string): IconName => CARD_ICONS.find(([words]) => words.test(title))?.[1] ?? "check";
+
+/** Three guides: the one that fits the trade best, then two more on local search and AI. */
+function guidesFor(slug: string, first: string) {
+  const lead = first.replace("/blog/", "");
+  const more = relatedPosts(["local-seo", "google-maps", "ai-search"], 2, seedOf(slug), lead);
+  return [lead, ...more.map((p) => p.slug)];
+}
+
 /** Lowercases a trade name for mid-sentence use, keeping acronyms like EV and AV. */
 const lower = (s: string) =>
   s
@@ -52,15 +85,21 @@ const lower = (s: string) =>
     .join(" ");
 
 function faqFor(ind: Industry): FaqItem[] {
+  const short = lower(ind.short);
   return [
     ...ind.faq,
+    // The main trades already answer this in their own words.
+    ...(ind.custom
+      ? []
+      : [
+          {
+            q: `How long does ${short} SEO take?`,
+            a: `For ${lower(ind.name)}, profile and technical fixes often show movement in 4 to 8 weeks. Competitive searches in large cities usually take 4 to 9 months of steady work. AI answers tend to follow as your profile, reviews and listings get stronger.`,
+          },
+        ]),
     {
-      q: `How long does ${lower(ind.short)} SEO take?`,
-      a: `For ${lower(ind.name)}, profile and technical fixes often show movement in 4 to 8 weeks. Competitive searches in large cities usually take 4 to 9 months of steady work. AI answers tend to follow as your profile, reviews and listings get stronger.`,
-    },
-    {
-      q: `How much does ${lower(ind.short)} SEO cost?`,
-      a: `It depends on how many service areas you cover and how competitive your market is, so local SEO for ${lower(ind.name)} is quoted after a free review of your profile, website and competitors. You get a plan and monthly price in writing within 24 hours. Month to month, no setup fees.`,
+      q: `How much does ${short} SEO cost?`,
+      a: `It depends on how many service areas you cover and how competitive your market is, so every plan is quoted after a free review of your profile, website and competitors. You get a plan and monthly price in writing within 24 hours. Month to month, no setup fees.`,
     },
   ];
 }
@@ -71,10 +110,20 @@ export default async function IndustryPage({ params }: Props) {
 
   const url = `${SITE_URL}/industries/${ind.slug}`;
   const faq = faqFor(ind);
-  const related = ALL_INDUSTRIES.filter((i) => i.category === ind.category && i.slug !== ind.slug);
-  const business = `Your ${ind.short} Co.`;
+  // Same category first; small categories are filled up with other trades.
+  const same = ALL_INDUSTRIES.filter((i) => i.category === ind.category && i.slug !== ind.slug);
+  const others = rotate(
+    ALL_INDUSTRIES.filter((i) => i.category !== ind.category),
+    seedOf(ind.slug),
+  );
+  const related = [...same, ...others.slice(0, Math.max(0, 8 - same.length))];
   const deep = getDeep(ind.slug);
   const seo = industrySeo(ind);
+  const general = ind.slug === "home-services-seo";
+  /** The trade in the middle of a sentence, e.g. "gutter companies". */
+  const customers = general ? "home service companies" : lower(ind.name);
+  const short = lower(ind.short);
+  const included = ind.custom ? ind.focus : [...ind.focus, ...GENERAL_INCLUDED];
 
   const schema = {
     "@context": "https://schema.org",
@@ -100,7 +149,7 @@ export default async function IndustryPage({ params }: Props) {
       {
         "@type": "Service",
         "@id": `${url}#service`,
-        name: `Local SEO and AI visibility for ${lower(ind.name)}`,
+        name: `Local SEO and AI visibility for ${customers}`,
         serviceType: ["Local SEO", "Google Maps SEO", "AI visibility"],
         description: seo.description,
         url,
@@ -114,294 +163,212 @@ export default async function IndustryPage({ params }: Props) {
   return (
     <>
       <JsonLd data={schema} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/industries">Industries</Link>
-              </li>
-              <li aria-current="page">{ind.short} SEO</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">Local SEO &amp; AI visibility · {ind.name}</span>
-              <h1>
-                Local SEO &amp; AI visibility for <span className="hl">{lower(ind.name)}</span>.
-              </h1>
-              <p className="lead">
-                I help {lower(ind.name)} improve Google Maps rankings, earn qualified local leads and get recommended
-                in AI search. {ind.lead}
-              </p>
-              <div className="cta-row">
-                <MainCta />
-              </div>
-            </div>
-            <aside className="facts">
-              <h2>At a glance</h2>
-              <ul>
-                <li>
-                  <b>For</b>
-                  <span>{ind.name} businesses</span>
-                </li>
-                <li>
-                  <b>Focus</b>
-                  <span>Local SEO, Google Maps SEO and AI visibility</span>
-                </li>
-                <li>
-                  <b>Price</b>
-                  <span>
-                    Custom quote within 24 hours. <Link href="/contact">Get a quote</Link>
-                  </span>
-                </li>
-                <li>
-                  <b>Contract</b>
-                  <span>Month to month. Pause or cancel with a week of notice.</span>
-                </li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
+      <ServiceHero
+        parent={{ name: "Industries", href: "/industries" }}
+        name={`${ind.short} SEO`}
+        title={
+          ind.custom ? (
+            <>
+              {ind.h1[0]}
+              <span className="hl">{ind.h1[1]}</span>
+              {ind.h1[2]}
+            </>
+          ) : (
+            <>
+              Local SEO &amp; AI visibility for <span className="hl">{customers}</span>.
+            </>
+          )
+        }
+        lead={ind.lead}
+        facts={[
+          { label: "Made for", value: general ? "Any trade that visits homes" : ind.name },
+          { label: "Page to build first", value: deep.pages[0].page },
+          { label: "First changes", value: "Often visible in 4 to 8 weeks" },
+          { label: "Contract", value: "Month to month, with a week of notice" },
+        ]}
+      >
+        <MapMock query={ind.searches[0].replace(" [city]", " near me")} name="Your Business" />
+      </ServiceHero>
 
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">The problem</span>
-            <h2>{ind.problemTitle}</h2>
-            <p>{ind.problem[0]}</p>
-            <p>{ind.problem[1]}</p>
-          </div>
-          <MapMock query={ind.searches[0]} name={business} />
-        </div>
-      </section>
-
-      <section className="sec tight alt">
-        <div className="wrap split">
-          <div className="rv">
-            <span className="eyebrow">Target searches</span>
-            <h2>The searches worth ranking for.</h2>
-            <p className="muted" style={{ marginTop: 16 }}>
-              Examples. Your real list comes from keyword data for your service area.
-            </p>
-          </div>
-          <div className="rv">
-            <ul className="ticks two">
+      <Explain
+        white
+        label="The problem"
+        title={ind.problemTitle}
+        visual={
+          <div className="hm-card sv-panel sv-searches rv">
+            <h3>Searches worth ranking for</h3>
+            <ul>
               {ind.searches.map((s) => (
                 <li key={s}>{s}</li>
               ))}
             </ul>
+            <p>Examples. Your real list comes from keyword data for your area.</p>
           </div>
-        </div>
-      </section>
+        }
+      >
+        {ind.problem.map((p) => (
+          <p key={p}>{p}</p>
+        ))}
+      </Explain>
 
-      {deep && (
-        <>
-          <section className="sec">
-            <div className="wrap split">
-              <div className="body rv">
-                <span className="eyebrow">How {lower(ind.name)} get found</span>
-                <h2>How customers search for {lower(ind.short)} services.</h2>
-                <p>{deep.market[0]}</p>
-                <p>{deep.market[1]}</p>
+      <Explain
+        flip
+        label="How customers search"
+        title={general ? "How homeowners choose a company." : `How people choose ${customers}.`}
+        visual={
+          <div className="hm-card good sv-panel rv">
+            <h3>Google Business Profile categories</h3>
+            <dl className="sv-cats">
+              <div>
+                <dt>Main category</dt>
+                <dd>{deep.categories.primary}</dd>
               </div>
-              <div className="panel rv">
-                <h3>Google Business Profile categories</h3>
-                <p className="muted" style={{ margin: "8px 0 14px" }}>
-                  A starting point. Confirm exact names in your dashboard and check what the top three competitors use.
-                </p>
-                <ul className="ticks">
-                  <li>
-                    <strong>Primary:</strong> {deep.categories.primary}
-                  </li>
-                  {deep.categories.secondary.map((c) => (
-                    <li key={c}>
-                      <strong>Secondary:</strong> {c}
-                    </li>
-                  ))}
-                </ul>
-                <Link className="btn btn-ghost btn-sm" href="/blog/google-business-profile-categories-for-contractors">
-                  How to choose categories <span className="arr">→</span>
-                </Link>
+              <div>
+                <dt>Extra categories</dt>
+                {deep.categories.secondary.map((c) => (
+                  <dd key={c}>{c}</dd>
+                ))}
               </div>
-            </div>
-          </section>
-
-          <section className="sec tight alt">
-            <div className="wrap">
-              <div className="sec-head rv">
-                <div>
-                  <span className="eyebrow">Page plan</span>
-                  <h2>
-                    The pages {/^[aeiou]/i.test(ind.short) ? "an" : "a"} {lower(ind.short)} website needs.
-                  </h2>
-                </div>
-                <p>One strong page per job beats one long services list. These are the pages I build first.</p>
-              </div>
-              <div className="prose rv" style={{ maxWidth: "none" }}>
-                <div className="table-wrap">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Page</th>
-                        <th>Why it matters</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {deep.pages.map((r) => (
-                        <tr key={r.page}>
-                          <td>
-                            <strong>{r.page}</strong>
-                          </td>
-                          <td>{r.why}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="sec">
-            <div className="wrap split">
-              <div className="rv">
-                <span className="eyebrow">Seasonal demand</span>
-                <h2>When {lower(ind.short)} searches rise.</h2>
-                <div className="prose" style={{ maxWidth: "none", marginTop: 20 }}>
-                  <div className="table-wrap">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>When</th>
-                          <th>What to have ready</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {deep.seasons.map((r) => (
-                          <tr key={r.when}>
-                            <td>
-                              <strong>{r.when}</strong>
-                            </td>
-                            <td>{r.what}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-              <div className="panel rv">
-                <h3>Mistakes that cost {lower(ind.name)} calls</h3>
-                <ul className="ticks" style={{ marginTop: 12 }}>
-                  {deep.mistakes.map((m) => (
-                    <li key={m}>{m}</li>
-                  ))}
-                </ul>
-                <p className="muted" style={{ margin: "14px 0" }}>Related guide:</p>
-                <Link className="btn btn-ghost btn-sm" href={deep.guide.href}>
-                  {deep.guide.label} <span className="arr">→</span>
-                </Link>
-              </div>
-            </div>
-          </section>
-        </>
-      )}
-
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">GEO &amp; AI visibility</span>
-            <h2>What customers ask AI before they call.</h2>
+            </dl>
             <p>
-              More customers now ask ChatGPT, Gemini or Google&apos;s AI Overviews for a recommendation first. These
-              answers come from your profile, reviews, listings and website, so I make sure all of them tell the same
-              clear story.
-            </p>
-            <ul className="ticks">
-              {ind.ai.map((q) => (
-                <li key={q}>{q}</li>
-              ))}
-            </ul>
-            <div className="cta-row">
-              <Link className="btn btn-ghost" href="/seo-services/ai-visibility">
-                How GEO &amp; AI visibility works <span className="arr">→</span>
-              </Link>
-            </div>
-          </div>
-          <AiMock prompt={ind.ai[0]} name={business} />
-        </div>
-      </section>
-
-      <section className="sec alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">What is included</span>
-              <h2>Everything needed to rank, built for {lower(ind.name)}.</h2>
-            </div>
-            <p>Built around how your customers search, in the towns you serve.</p>
-          </div>
-          <div className="grid g3">
-            {[...ind.focus, ...GENERAL_INCLUDED].map((f, i) => (
-              <div className="card rv" key={f.t}>
-                <span className="ic" aria-hidden="true">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3>{f.t}</h3>
-                <p>{f.d}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="sec tight alt" id="pricing">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Pricing</span>
-            <h2>One plan, everything included.</h2>
-            <p>
-              Every plan covers your Google Business Profile, new {lower(ind.short)} service and area pages each month,
-              reviews, listings and a plain-English monthly report. Each plan is quoted for your market after a free
-              review, month to month, with no setup fees.
+              A starting point. Names can change, so confirm them in your dashboard.{" "}
+              <Link href="/blog/google-business-profile-categories-for-contractors">How to choose categories</Link>
             </p>
           </div>
-          <div className="panel rv">
-            <h3>Get a quote for your market</h3>
-            <p className="muted" style={{ margin: "8px 0 16px" }}>
-              Tell me your service area and goals. You get a plan and monthly price in writing within 24 hours.
-            </p>
-            <a className="btn btn-dark btn-sm" href="/contact" data-hire="">
-              Get a free quote <span className="arr">→</span>
-            </a>
-          </div>
-        </div>
-      </section>
-      <Faq items={faq} />
+        }
+      >
+        <p>{deep.market[0]}</p>
+        <p>{deep.market[1]}</p>
+      </Explain>
 
-      <section className="sec tight">
-        <div className="wrap rv">
-          <span className="eyebrow">Related industries</span>
-          <div className="chips" style={{ marginTop: 6 }}>
+      <Compare
+        white
+        label="Page plan"
+        title={`The pages ${/^[aeiou]|^hvac/i.test(ind.short) ? "an" : "a"} ${short} website needs.`}
+        intro="One strong page per job beats one long list of services. These are the pages I would build first."
+        cols={["Page", "Why it matters"]}
+        rows={deep.pages.map((r) => [r.page, r.why])}
+      />
+
+      <Timeline
+        label="Busy seasons"
+        title={`When ${short} searches rise.`}
+        intro="Rankings take time, so each page should be ready before its season starts."
+        items={deep.seasons.map((s) => ({ when: s.when, text: s.what }))}
+      />
+
+      <Explain
+        white
+        label="AI visibility"
+        title="What customers ask AI before they call."
+        visual={<AiMock prompt={ind.ai[0]} name="Your Business" />}
+      >
+        <p>
+          More people now ask ChatGPT, Gemini or Google&apos;s AI Overviews who to call. The answers come from your
+          profile, reviews, listings and website, so I make sure they all tell the same clear story.
+        </p>
+        <ul className="ticks">
+          {ind.ai.map((q) => (
+            <li key={q}>{q}</li>
+          ))}
+        </ul>
+        <div className="cta-row">
+          <Link className="btn btn-ghost btn-sm" href="/seo-services/ai-visibility">
+            How AI visibility works <span className="arr">→</span>
+          </Link>
+        </div>
+      </Explain>
+
+      <CardGrid
+        label="What is included"
+        title={`What I do for ${customers}.`}
+        intro="Built around how your customers search, in the towns you serve."
+        items={included.map((f) => ({ icon: iconFor(f.t), title: f.t, text: f.d }))}
+      />
+
+      <Explain
+        white
+        label="What to avoid"
+        title={`Mistakes that cost ${customers} calls.`}
+        visual={<TickPanel problems title="Mistakes I look for" items={deep.mistakes} />}
+      >
+        <p>
+          Most of these are easy to fix once you know about them. I check all of them in the free review and tell you
+          which ones apply to your business.
+        </p>
+        <div className="cta-row">
+          <a className="btn btn-dark btn-sm" href="/contact" data-hire="">
+            Check my business <span className="arr">→</span>
+          </a>
+          <Link className="btn btn-ghost btn-sm" href={deep.guide.href}>
+            {deep.guide.label}
+          </Link>
+        </div>
+      </Explain>
+
+      <ClientResults title="Results from real local businesses.">
+        {RESULTS_NOTE[ind.slug] ??
+          "These clients are in car detailing and septic services. The numbers show how I work and measure, not a promise for your trade."}
+      </ClientResults>
+
+      <ServiceSteps
+        white
+        id="pricing"
+        label="Process and pricing"
+        title="How we start, and what it costs."
+        intro="Every plan is quoted for your market. No setup fees and no long contract."
+        items={[
+          {
+            title: "Tell me your goals",
+            text: "Your services, your towns and the jobs you want more of.",
+            get: "A reply from me within 24 hours.",
+          },
+          {
+            title: "Free review",
+            text: "I check your profile, website, reviews and top three competitors.",
+            get: "An honest list of what holds you back.",
+          },
+          {
+            title: "Plan and price",
+            text: "You see the work, the order and the monthly price in writing.",
+            get: "A custom quote with no obligation.",
+          },
+          {
+            title: "Monthly work",
+            text: "I fix the basics first, then build pages, reviews and links.",
+            get: "A plain-English report every month.",
+          },
+        ]}
+      />
+
+      <ServiceEnd
+        faq={faq}
+        faqTitle={general ? "Questions home service owners ask." : `Questions ${customers} ask.`}
+        guides={guidesFor(ind.slug, deep.guide.href)}
+        guidesTitle="Learn more before you decide."
+        guidesIntro="Free guides you can use with or without me."
+        cta={ind.cta}
+      >
+        <Section
+          label="Related industries"
+          title="Other businesses I can help."
+          link={{ href: "/industries", text: "All industries" }}
+        >
+          <div className="chips sv-chips rv">
             {related.map((r) => (
               <Link className="chip" href={`/industries/${r.slug}`} key={r.slug}>
-                {r.name} →
+                {r.name}
               </Link>
             ))}
-            <Link className="chip" href="/industries">
-              All industries →
-            </Link>
           </div>
-        </div>
-      </section>
-
-      <RelatedLinks page={`/industries/${ind.slug}`} topics={["local-seo", "google-maps", "ai-search"]} industries={0} />
-      <CtaBand title={ind.cta} />
+        </Section>
+      </ServiceEnd>
     </>
   );
 }
+
+/** Trades with a published case study of their own. */
+const RESULTS_NOTE: Record<string, string> = {
+  "septic-seo": "Elite Septic Service is a septic company in East Texas. Read how its website and Google profile bring in calls.",
+  "auto-detailing-seo": "Ecoverde is a mobile car detailing business in West London. Read how its search visibility grew.",
+};

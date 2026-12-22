@@ -14,7 +14,7 @@ export type CategoryId =
 
 export type IndustryFaq = { q: string; a: string };
 
-/** One generated industry page under /industries/<slug>. */
+/** One industry page under /industries/<slug>. */
 export type Industry = {
   /** URL slug, e.g. "electrician-seo". */
   slug: string;
@@ -33,12 +33,14 @@ export type Industry = {
   h1: [string, string, string];
   lead: string;
   problemTitle: string;
-  problem: [string, string];
+  problem: string[];
   /** Example searches customers type into Google. */
   searches: string[];
   /** Example questions customers ask AI assistants. */
   ai: string[];
-  /** Three trade-specific parts of the work. */
+  /** Set for the main trades: use `title`, `description`, `h1` and `focus` exactly as written. */
+  custom?: true;
+  /** Three trade-specific parts of the work, or all six for a `custom` trade. */
   focus: { t: string; d: string }[];
   faq: IndustryFaq[];
   cta: string;
