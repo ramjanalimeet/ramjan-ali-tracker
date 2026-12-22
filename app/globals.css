@@ -11,6 +11,10 @@
   --accent-ink: #1a2400;
   --accent-deep: #7da300;
   --dark: #111210;
+  /* light lime for the info bar, footer and highlighted panels, with its text accent and border */
+  --panel: #e6f5b4;
+  --panel-accent: #4f6a00;
+  --panel-line: #cbdc92;
   --dark-2: #1b1c1a;
   --r: 22px;
   --r-sm: 14px;
@@ -176,7 +180,7 @@ ol {
 /* Dark info bar above the menu, on wide screens. It slides away once the page scrolls. */
 .topbar {
   display: none;
-  background: #e6f5b4;
+  background: var(--panel);
   color: var(--ink-2);
   font-size: 14px;
 }
@@ -204,7 +208,7 @@ ol {
   text-underline-offset: 3px;
 }
 .topbar .icon {
-  color: #4f6a00;
+  color: var(--panel-accent);
 }
 .icon {
   flex: none;
@@ -283,7 +287,7 @@ ol {
   white-space: nowrap;
 }
 .ftr .logo-img {
-  border-color: #2f312c;
+  border-color: var(--panel-line);
 }
 .hdr .logo {
   display: inline-flex;
@@ -703,13 +707,13 @@ a.chip:hover {
 .badge.b2 {
   right: -18px;
   top: -22px;
-  background: var(--ink);
-  color: var(--bg);
-  border-color: var(--ink);
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--panel-line);
   animation: float 7s ease-in-out -2s infinite;
 }
 .badge.b2 small {
-  color: #a9aba4;
+  color: var(--ink-2);
 }
 @keyframes float {
   50% {
@@ -1113,15 +1117,15 @@ a.card:hover .go span {
   color: var(--mute);
 }
 .card.dark {
-  background: var(--dark);
-  color: var(--bg);
-  border-color: var(--dark);
+  background: var(--panel);
+  color: var(--ink);
+  border-color: var(--panel-line);
 }
 .card.dark p {
-  color: #c3c5be;
+  color: var(--ink-2);
 }
 .card.dark .ic {
-  background: #24251f;
+  background: #fff;
 }
 .num {
   background: var(--card);
@@ -1336,14 +1340,16 @@ a.card:hover .go span {
 
 /* dark band */
 .band {
-  background: var(--dark);
-  color: var(--bg);
+  isolation: isolate;
+  background: var(--panel);
+  color: var(--ink);
   border-radius: 30px;
   padding: 64px 56px;
   position: relative;
   overflow: hidden;
 }
 .band::after {
+  z-index: -1;
   content: "";
   position: absolute;
   right: -120px;
@@ -1352,15 +1358,18 @@ a.card:hover .go span {
   height: 340px;
   border-radius: 50%;
   background: var(--accent);
-  opacity: 0.12;
+  opacity: 0.45;
   filter: blur(10px);
 }
 .band h2 {
   font-size: clamp(34px, 4.6vw, 60px);
   max-width: 16ch;
 }
+.band .eyebrow {
+  color: var(--ink-2);
+}
 .band p {
-  color: #c3c5be;
+  color: var(--ink-2);
   max-width: 56ch;
   margin-top: 18px;
 }
@@ -1368,7 +1377,7 @@ a.card:hover .go span {
   margin-top: 30px;
 }
 .band .fine {
-  color: #8d9088;
+  color: var(--ink-2);
 }
 /* CtaBand with the portrait on the right */
 .band-person {
@@ -1393,7 +1402,7 @@ a.card:hover .go span {
   object-position: 50% 20%;
   border-radius: 24px;
   background: #fff;
-  border: 1px solid #2f312c;
+  border: 1px solid var(--panel-line);
 }
 .band-portrait figcaption {
   position: absolute;
@@ -1404,18 +1413,18 @@ a.card:hover .go span {
   flex-direction: column;
   padding: 10px 14px;
   border-radius: 14px;
-  background: rgba(17, 18, 16, 0.82);
+  background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   line-height: 1.3;
 }
 .band-portrait figcaption b {
   font-size: 15px;
-  color: #fff;
+  color: var(--ink);
 }
 .band-portrait figcaption span {
   font-size: 12.5px;
-  color: #a9aba4;
+  color: var(--ink-2);
 }
 @media (max-width: 860px) {
   .band-person {
@@ -1713,8 +1722,8 @@ a.card:hover .go span {
 
 /* footer */
 .ftr {
-  background: var(--dark);
-  color: var(--bg);
+  background: var(--panel);
+  color: var(--ink);
   padding: 80px 0 30px;
   margin-top: 40px;
 }
@@ -1724,10 +1733,10 @@ a.card:hover .go span {
   gap: 36px;
 }
 .ftr .logo b {
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 .ftr p {
-  color: #a9aba4;
+  color: var(--ink-2);
   font-size: 15px;
   margin-top: 14px;
   max-width: 34ch;
@@ -1736,7 +1745,7 @@ a.card:hover .go span {
   font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
-  color: #8d9088;
+  color: var(--ink-2);
   font-weight: 600;
   margin-top: 0;
   margin-bottom: 14px;
@@ -1748,10 +1757,10 @@ a.card:hover .go span {
 }
 .ftr a {
   text-decoration: none;
-  color: #dfe1da;
+  color: var(--ink);
 }
 .ftr a:hover {
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 .social {
   display: flex;
@@ -1766,8 +1775,8 @@ a.card:hover .go span {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid #33352f;
-  color: #c3c5be;
+  border: 1px solid var(--panel-line);
+  color: var(--ink);
   transition:
     background 0.25s,
     color 0.25s,
@@ -1788,11 +1797,11 @@ a.card:hover .go span {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  border-top: 1px solid #2a2c28;
+  border-top: 1px solid var(--panel-line);
   margin-top: 56px;
   padding-top: 24px;
   font-size: 14px;
-  color: #8d9088;
+  color: var(--ink-2);
 }
 .fbot a {
   text-decoration: underline;
@@ -2028,7 +2037,7 @@ a.card:hover .go span {
   border-bottom: 1px solid var(--line);
 }
 .plan.pop .price {
-  border-bottom-color: #2f312c;
+  border-bottom-color: var(--panel-line);
 }
 .plan .price small {
   font-size: 14px;
@@ -2056,17 +2065,17 @@ a.card:hover .go span {
   margin-top: 0;
 }
 .plan.pop {
-  background: var(--dark);
-  border-color: var(--dark);
-  color: var(--bg);
-  box-shadow: 0 30px 50px -28px rgba(17, 18, 16, 0.6);
+  background: var(--panel);
+  border-color: var(--panel-line);
+  color: var(--ink);
+  box-shadow: 0 30px 50px -28px rgba(17, 18, 16, 0.35);
 }
 .plan.pop .tagline,
 .plan.pop .price small {
-  color: #8d9088;
+  color: var(--ink-2);
 }
 .plan.pop .ticks li {
-  color: #e8eae4;
+  color: var(--ink);
   font-weight: 500;
 }
 .plan-badge {
@@ -2380,14 +2389,6 @@ dialog.booking::backdrop {
 .btn-call:hover {
   box-shadow: 0 12px 30px -10px rgba(17, 18, 16, 0.55);
   transform: translateY(-1px);
-}
-.btn-call.on-dark {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-.btn-call.on-dark:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
 }
 .btn-hire {
   background: var(--accent);
@@ -2835,12 +2836,12 @@ dialog.booking::backdrop {
   flex: none;
   padding-inline: 11px !important;
   font-size: 12.5px !important;
-  border: 1px solid var(--ink);
-  color: var(--bg);
-  background: var(--ink);
+  border: 1px solid var(--panel-line);
+  color: var(--ink);
+  background: var(--panel);
 }
 .pb-case:hover {
-  background: #2b2d27;
+  background: #d9ed9a;
 }
 .case-index-intro {
   max-width: 820px;
@@ -3064,21 +3065,21 @@ dialog.booking::backdrop {
   font-size: 13.5px;
 }
 .case-impact {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--panel);
+  color: var(--ink);
 }
 .case-impact .sec-head p,
 .case-impact-card p {
-  color: #bdc1b8;
+  color: var(--ink-2);
 }
 .case-impact-card {
   padding: 28px;
-  border: 1px solid #383b35;
+  border: 1px solid var(--panel-line);
   border-radius: var(--r);
-  background: #191b18;
+  background: #fff;
 }
 .case-impact-card > span {
-  color: var(--accent);
+  color: var(--panel-accent);
   font-size: 13px;
   font-weight: 750;
   letter-spacing: 0.1em;
@@ -3146,8 +3147,8 @@ dialog.booking::backdrop {
   background: var(--card);
 }
 .case-plan-card.featured {
-  background: var(--ink);
-  color: var(--bg);
+  background: var(--panel);
+  color: var(--ink);
 }
 .case-plan-card h2 {
   margin: 18px 0 10px;
@@ -3158,7 +3159,7 @@ dialog.booking::backdrop {
   color: var(--accent-ink);
 }
 .case-plan-card.featured .ticks li {
-  color: #d6d8d1;
+  color: var(--ink);
 }
 .case-related-links {
   display: grid;
@@ -4118,10 +4119,10 @@ dialog.booking::backdrop {
 
 /* ---------- Sticky contact bar (MobileCta) ---------- */
 .mcta {
-  --mc-bg: #121311;
-  --mc-line: rgba(255, 255, 255, 0.1);
-  --mc-mute: rgba(255, 255, 255, 0.62);
-  --mc-live: #7ee04a;
+  --mc-bg: var(--panel);
+  --mc-line: var(--panel-line);
+  --mc-mute: var(--ink-2);
+  --mc-live: #2f9e44;
   position: fixed;
   left: 50%;
   bottom: 16px;
@@ -4144,13 +4145,13 @@ dialog.booking::backdrop {
   gap: 14px;
   padding: 10px 10px 10px 10px;
   border-radius: 999px;
-  color: #fff;
+  color: var(--ink);
   background:
     radial-gradient(120% 160% at 0% 0%, rgba(198, 244, 50, 0.1), transparent 45%),
     var(--mc-bg);
   border: 1px solid var(--mc-line);
   box-shadow:
-    0 24px 50px -18px rgba(17, 18, 16, 0.55),
+    0 24px 50px -18px rgba(17, 18, 16, 0.4),
     0 2px 6px rgba(17, 18, 16, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
@@ -4171,7 +4172,7 @@ dialog.booking::backdrop {
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 30%;
-  background: #2a2c27;
+  background: #fff;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
 }
 .mcta-dot {
@@ -4263,15 +4264,15 @@ dialog.booking::backdrop {
 }
 .mcta-call {
   color: #fff;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--ink);
+  border: 1px solid var(--ink);
 }
 .mcta-call svg {
   flex: none;
   color: var(--accent);
 }
 .mcta-call:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: #2b2d27;
 }
 .mcta-hire {
   border: 0;
@@ -4304,8 +4305,8 @@ dialog.booking::backdrop {
   cursor: pointer;
 }
 .mcta-x:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(17, 18, 16, 0.08);
+  color: var(--ink);
 }
 /* Minimized: a round avatar in the corner. */
 .mcta.min {
@@ -4388,8 +4389,8 @@ dialog.booking::backdrop {
     margin: 0;
     padding: 5px 10px 5px 9px;
     border-radius: 999px;
-    background: rgba(126, 224, 74, 0.12);
-    color: #b7f08f;
+    background: #fff;
+    color: var(--ink);
     font-size: 12px;
     font-weight: 500;
   }
@@ -4474,8 +4475,8 @@ dialog.hire::backdrop {
   align-items: center;
   gap: 12px;
   padding: 18px 20px;
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
 }
 .hire-head img {
   width: 44px;
@@ -4499,27 +4500,27 @@ dialog.hire::backdrop {
   align-items: center;
   gap: 7px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-2);
 }
 .hire-head span i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #7ee04a;
+  background: #2f9e44;
 }
 .hire-x {
   width: 36px;
   height: 36px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(17, 18, 16, 0.08);
+  color: var(--ink);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
 }
 .hire-x:hover {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(17, 18, 16, 0.16);
 }
 .hire-body {
   display: flex;
@@ -5094,12 +5095,12 @@ dialog.hire::backdrop {
   color: var(--mute);
 }
 .wd-meta li:first-child {
-  background: var(--dark);
-  border-color: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  border-color: var(--panel-line);
+  color: var(--ink);
 }
 .wd-meta li:first-child span {
-  color: #a9aba4;
+  color: var(--ink-2);
 }
 .wd-browser {
   position: relative;
@@ -5198,8 +5199,8 @@ dialog.hire::backdrop {
   justify-content: center;
   gap: 18px;
   padding: clamp(22px, 3vw, 36px);
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
   border-radius: calc(var(--r) - 6px);
 }
 .wd-offer-price {
@@ -5214,19 +5215,19 @@ dialog.hire::backdrop {
   line-height: 1;
 }
 .wd-offer-price span {
-  color: #a9aba4;
+  color: var(--ink-2);
   font-size: 14px;
 }
 .wd-offer-card ul {
   padding-top: 16px;
-  border-top: 1px solid #2f312c;
+  border-top: 1px solid var(--panel-line);
 }
 .wd-offer-card li {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 5px 0;
-  color: #dfe1da;
+  color: var(--ink);
   font-size: 15px;
 }
 .wd-offer-card li::before {
@@ -5234,7 +5235,7 @@ dialog.hire::backdrop {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--panel-accent);
   flex: none;
 }
 .wd-offer-card .btn {
@@ -5243,11 +5244,11 @@ dialog.hire::backdrop {
 .wd-offer-link {
   align-self: center;
   font-size: 14px;
-  color: #c3c5be;
+  color: var(--ink);
   text-decoration: none;
 }
 .wd-offer-link:hover {
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 @media (max-width: 960px) {
   .wd-hero {
@@ -5325,13 +5326,13 @@ dialog.hire::backdrop {
   gap: 32px;
   align-items: center;
   padding: clamp(24px, 3vw, 36px);
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
   border-radius: var(--r);
 }
 .every-plan h2 {
   font-size: clamp(26px, 2.8vw, 36px);
-  color: #fff;
+  color: var(--ink);
 }
 .every-plan ul {
   display: grid;
@@ -5340,7 +5341,7 @@ dialog.hire::backdrop {
 }
 .every-plan li {
   padding-left: 16px;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--panel-accent);
 }
 .every-plan b {
   display: block;
@@ -5351,7 +5352,7 @@ dialog.hire::backdrop {
   margin-top: 4px;
   font-size: 14px;
   line-height: 1.5;
-  color: #a9aba4;
+  color: var(--ink-2);
 }
 .cmp-scroll {
   overflow-x: auto;
@@ -5396,12 +5397,12 @@ table.cmp {
   color: var(--mute);
 }
 .cmp thead th.pop {
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
   border-radius: 14px 14px 0 0;
 }
 .cmp thead th.pop small {
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 .cmp tbody th,
 .cmp tbody td {
@@ -5568,8 +5569,8 @@ table.cmp {
   justify-content: space-between;
   gap: 12px;
   padding: 18px 22px;
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
 }
 .ct-form-head b {
   display: block;
@@ -5579,7 +5580,7 @@ table.cmp {
 }
 .ct-form-head span {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-2);
 }
 .ct-form-head .ct-badge {
   flex: none;
@@ -5766,8 +5767,8 @@ table.cmp {
   flex-direction: column;
   padding: 26px;
   border-radius: 24px;
-  background: var(--dark);
-  color: #fff;
+  background: var(--panel);
+  color: var(--ink);
   text-decoration: none;
   transition: transform 0.2s;
 }
@@ -5778,7 +5779,7 @@ table.cmp {
   align-self: flex-start;
   padding: 5px 10px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
+  background: #fff;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -5790,7 +5791,7 @@ table.cmp {
   line-height: 1;
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 .ct-proof-label {
   margin-top: 6px;
@@ -5798,7 +5799,7 @@ table.cmp {
 }
 .ct-proof p {
   margin: 6px 0 18px;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--ink-2);
   font-size: 14px;
 }
 .ct-proof-link {
@@ -6005,27 +6006,27 @@ table.cmp {
   gap: 24px;
   padding: 18px 20px 18px 24px;
   border-radius: var(--r);
-  background: var(--dark);
-  border: 1px solid #3a3c37;
-  color: var(--bg);
-  box-shadow: 0 24px 50px -18px rgba(17, 18, 16, 0.55);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  color: var(--ink);
+  box-shadow: 0 24px 50px -18px rgba(17, 18, 16, 0.35);
 }
 .consent p {
   flex: 1;
   margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: #c9cbc4;
+  color: var(--ink-2);
 }
 .consent b {
   display: block;
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: var(--bg);
+  color: var(--ink);
 }
 .consent a {
-  color: var(--bg);
+  color: var(--ink);
   text-underline-offset: 3px;
 }
 .consent-actions {
@@ -6036,8 +6037,8 @@ table.cmp {
 .consent-actions .btn {
   justify-content: center;
   min-height: 44px;
-  background: var(--bg);
-  color: var(--ink);
+  background: var(--ink);
+  color: #fff;
 }
 .consent-actions .btn:hover {
   background: var(--accent);
@@ -6063,10 +6064,10 @@ body:has(.consent) .mcta {
   cursor: pointer;
 }
 .fbot .link-btn {
-  color: #dfe1da;
+  color: var(--ink);
 }
 .fbot .link-btn:hover {
-  color: var(--accent);
+  color: var(--panel-accent);
 }
 @media (max-width: 640px) {
   .consent {

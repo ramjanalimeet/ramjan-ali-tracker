@@ -14,13 +14,13 @@ export function CtaBand({ title, text = DEFAULT_TEXT }: { title: string; text?: 
       <div className="wrap">
         <div className="band band-person rv">
           <div>
-            <span className="eyebrow" style={{ color: "#8d9088" }}>
+            <span className="eyebrow">
               Next step
             </span>
             <h2>{title}</h2>
             <p>{text}</p>
             <div className="cta-row">
-              <MainCta onDark />
+              <MainCta />
             </div>
             <p className="fine">Free · no pitch · you keep the action plan</p>
           </div>
