@@ -1,10 +1,7 @@
-import Link from "next/link";
-import { CASE_STUDIES } from "@/lib/case-studies";
 import { CLIENT_FACES, REVIEW_SUMMARY } from "@/lib/testimonials";
 
 /** Trust line under the hero buttons: client faces, plus the real review rating once lib/testimonials.ts has one. */
 export function TrustRow() {
-  const clicks = CASE_STUDIES[0].highlights[0].after;
   return (
     <div className="trust">
       <span className="trust-faces">
@@ -20,11 +17,8 @@ export function TrustRow() {
             {REVIEW_SUMMARY.count} reviews)
           </a>
         ) : (
-          <b>Highly recommended by our clients</b>
+          <b>Recommended by our clients</b>
         )}
-        <Link href={`/case-studies/${CASE_STUDIES[0].slug}`}>
-          {clicks} Google clicks in three months for Ecoverde
-        </Link>
       </span>
     </div>
   );
