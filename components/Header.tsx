@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
-import { AVATAR, SITE_NAME } from "@/lib/site";
+import { AVATAR, EMAIL, SITE_NAME } from "@/lib/site";
+import { Icon } from "./Icon";
 
 const LINKS = [
   { href: "/case-studies", label: "Case Studies" },
@@ -43,6 +44,24 @@ export function Header() {
   return (
     <>
       <header className="hdr" id="hdr">
+        <div className="topbar">
+          <div className="wrap">
+            <Link href="/?book">
+              <Icon name="call" />
+              <span>
+                <b>Free strategy call</b> for home service businesses
+              </span>
+            </Link>
+            <span>
+              <Icon name="globe" />
+              Working in your time zone
+            </span>
+            <span>
+              <Icon name="clock" />
+              <b>Replies within 24 hours</b>
+            </span>
+          </div>
+        </div>
         <div className="wrap nav">
           <Link className="logo" href="/" aria-label={`${SITE_NAME}, home`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -100,8 +119,17 @@ export function Header() {
             </ul>
           </nav>
           <div className="nav-cta">
-            <Link className="btn btn-dark btn-sm" href="/?book">
-              Book a Call <span className="arr">→</span>
+            <a className="hdr-mail" href={`mailto:${EMAIL}`}>
+              <i>
+                <Icon name="mail" />
+              </i>
+              <span>
+                <small>Questions? Email me</small>
+                {EMAIL}
+              </span>
+            </a>
+            <Link className="btn btn-accent btn-sm" href="/?book">
+              Book a Free Call
             </Link>
             <button
               className="menu-btn"

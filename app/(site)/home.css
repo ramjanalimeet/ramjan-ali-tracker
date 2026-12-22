@@ -1,0 +1,562 @@
+/* Home page only. Everything is scoped under .home; shared tokens live in globals.css. */
+.home h1,
+.home h2,
+.home h3,
+.home .h-trades b {
+  font-family: var(--font-display), "Arial Narrow", var(--sans);
+  font-stretch: 94%;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.home h2 {
+  font-size: clamp(36px, 4.6vw, 60px);
+}
+.home h3 {
+  font-size: clamp(24px, 2.2vw, 30px);
+}
+/* Lets the edge-to-edge halves line up with .wrap; vw is off by the desktop zoom. */
+.home {
+  container-type: inline-size;
+}
+.home > section {
+  padding: clamp(72px, 9vw, 128px) 0;
+}
+.h-link,
+.h-after a,
+.h-note a {
+  font-weight: 600;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--accent-deep);
+}
+.h-link:hover,
+.h-after a:hover,
+.h-note a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Hero */
+.home > .h-hero {
+  position: relative;
+  padding: 0;
+  background: #141a10;
+  color: #fff;
+  overflow: hidden;
+}
+.h-streets {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.h-streets path {
+  fill: none;
+  stroke: #1b2314;
+  stroke-width: 14;
+  stroke-linejoin: round;
+}
+.h-hero-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 64px;
+  align-items: center;
+  padding-block: 134px 72px !important;
+}
+.h-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+  padding: 7px 14px 7px 11px;
+  border: 1px solid #4a553e;
+  border-radius: 999px;
+  background: #222b1a;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.h-badge .icon {
+  color: var(--accent);
+}
+.home h1 {
+  font-size: clamp(42px, 5.4vw, 72px);
+  line-height: 1.02;
+}
+.h-lead {
+  max-width: 56ch;
+  margin-top: 22px;
+  font-size: clamp(17px, 1.4vw, 19px);
+  color: #d6dacf;
+}
+.h-checks {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 12px 36px;
+  margin-top: 24px;
+}
+.h-checks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.h-checks i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #36461d;
+  color: var(--accent);
+}
+.h-checks .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.h-outline {
+  border-color: #6d7862;
+  color: #fff;
+}
+.h-outline:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.h-hero :focus-visible {
+  outline-color: var(--accent);
+}
+.h-trust {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 28px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #c0c6b8;
+  text-decoration: none;
+}
+.h-trust img {
+  flex: none;
+  width: 84px;
+  height: 52px;
+  object-fit: cover;
+  border: 2px solid #fff;
+  border-radius: 8px;
+}
+.h-trust b {
+  display: block;
+  font-size: 17px;
+  color: #fff;
+}
+.h-trust:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.h-figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #fff;
+  color: var(--ink);
+}
+.h-figure img {
+  width: 100%;
+  height: auto;
+}
+.h-figure figcaption {
+  padding: 18px 24px 20px;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+.h-figure figcaption b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.home .btn-hire {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+/* Client proof */
+.h-case {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+.h-shot img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.h-case-text p {
+  margin: 24px 0;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+.h-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px 32px;
+  margin-top: clamp(40px, 5vw, 72px);
+  padding-top: 24px;
+  border-top: 2px solid var(--ink);
+}
+.h-example p {
+  flex: 1 1 420px;
+  max-width: 68ch;
+  color: var(--ink-2);
+}
+.h-example b {
+  color: var(--ink);
+}
+
+/* Two lists */
+.h-two {
+  background: var(--dark);
+  color: var(--bg);
+}
+.h-two h2 {
+  max-width: 17ch;
+}
+.h-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 64px);
+  margin-top: clamp(40px, 5vw, 72px);
+}
+.h-lists article {
+  display: flex;
+  flex-direction: column;
+}
+.h-screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  min-height: 330px;
+  margin-bottom: 28px;
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+}
+.h-query {
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+  font-size: clamp(18px, 1.8vw, 24px);
+}
+.h-screen ol {
+  counter-reset: r;
+}
+.h-screen li {
+  counter-increment: r;
+  display: flex;
+  gap: 16px;
+  padding: 9px 14px;
+  font-size: 18px;
+  color: #6b6e66;
+}
+.h-screen li::before {
+  content: counter(r);
+}
+.h-screen .me {
+  padding-block: 14px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: clamp(22px, 2.2vw, 30px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.h-chat {
+  background: #2a2c28;
+  color: #f2f3f0;
+}
+.h-ask {
+  align-self: flex-end;
+  max-width: 34ch;
+  padding: 12px 18px;
+  border-radius: 18px 18px 4px 18px;
+  background: #43463f;
+}
+.h-answer {
+  max-width: 34ch;
+  font-size: clamp(19px, 1.9vw, 25px);
+  line-height: 1.45;
+}
+.h-answer mark {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+.h-lists h3 a {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 6px;
+  text-decoration-color: var(--accent);
+}
+.h-lists h3 a:hover {
+  color: var(--accent);
+}
+.h-lists article > p {
+  max-width: 56ch;
+  margin-top: 14px;
+  color: #c9cbc4;
+}
+.h-note {
+  margin-top: 48px;
+  font-size: 18px;
+}
+.h-note a {
+  color: var(--accent);
+}
+.h-two :focus-visible {
+  outline-color: var(--accent);
+}
+
+/* Trades */
+.h-trades ul {
+  margin: clamp(32px, 4vw, 56px) 0 32px;
+  border-top: 2px solid var(--ink);
+}
+.h-trades li {
+  border-bottom: 2px solid var(--ink);
+}
+.h-trades li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+  gap: 24px;
+  align-items: center;
+  padding: 18px 0;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    padding 0.3s var(--ease);
+}
+.h-trades li a:hover,
+.h-trades li a:focus-visible {
+  background: var(--accent);
+  padding-inline: 20px;
+}
+.h-trades b {
+  font-size: clamp(36px, 4.4vw, 60px);
+}
+.h-trades li span {
+  color: var(--ink-2);
+}
+.h-trades q {
+  justify-self: end;
+  font-size: 18px;
+  font-weight: 600;
+}
+.h-after {
+  margin-top: 10px;
+}
+
+/* Steps and promises */
+.h-steps {
+  background: #fff;
+}
+.h-steps ol {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  gap: 32px;
+  margin-top: clamp(36px, 5vw, 64px);
+}
+.h-steps li {
+  padding-top: 20px;
+  border-top: 6px solid var(--accent);
+}
+.h-steps li p {
+  margin-top: 12px;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.h-promises {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: clamp(48px, 6vw, 88px) 0 0;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.h-promises dt {
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.h-promises dd {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+
+/* Fit: two flat halves, edge to edge */
+.home > .h-fit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+}
+.h-fit > div {
+  padding: clamp(56px, 7vw, 104px) clamp(24px, 5vw, 80px);
+}
+.h-yes {
+  background: var(--accent);
+  padding-left: max(24px, calc((100cqw - var(--max)) / 2 + 24px)) !important;
+}
+.h-no {
+  background: var(--dark);
+  color: var(--bg);
+}
+.h-fit h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+.h-fit ul {
+  max-width: 46ch;
+  margin-top: 26px;
+}
+.h-fit li {
+  padding: 13px 0;
+  border-top: 1px solid rgba(17, 18, 16, 0.28);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.h-no li {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+/* Blog */
+.h-blog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 32px;
+}
+.h-blog li {
+  border-top: 1px solid #b9bdb2;
+}
+.h-blog li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 32px;
+  align-items: baseline;
+  padding: 20px 0;
+  text-decoration: none;
+}
+.h-blog li b {
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.h-blog li a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+}
+.h-blog li span {
+  color: var(--mute);
+  font-size: 15px;
+}
+
+/* Shared sections, fitted to this page */
+.home .eyebrow {
+  display: none;
+}
+.home .rv {
+  opacity: 1;
+  transform: none;
+}
+.home > .h-blog + .sec {
+  padding-top: 0;
+}
+.home .faq {
+  max-width: none;
+}
+
+/* Closing band runs straight into the footer */
+.home > .h-close {
+  background: var(--accent);
+}
+.h-close .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 32px 64px;
+  align-items: end;
+}
+.home .h-close h2 {
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 1.02;
+}
+.h-close p {
+  font-size: 19px;
+}
+main:has(> .home) + .ftr {
+  margin-top: 0;
+}
+@media (max-width: 960px) {
+  .h-case,
+  .h-lists,
+  .h-close .wrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-hero-in {
+    gap: 36px;
+    padding-block: 108px 48px !important;
+  }
+  .h-checks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-screen {
+    min-height: 0;
+  }
+  .h-steps ol {
+    grid-template-columns: 1fr 1fr;
+  }
+  .h-trades li a {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .h-trades q {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .h-steps ol,
+  .h-promises,
+  .home > .h-fit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-promises {
+    gap: 22px;
+  }
+  .h-trades li a,
+  .h-blog li a {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .h-hero-in {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .h-hero .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding-inline: 16px;
+  }
+  .h-yes {
+    padding-left: 16px !important;
+  }
+  .h-fit > div {
+    padding-inline: 16px;
+  }
+}
