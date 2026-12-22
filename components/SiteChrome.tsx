@@ -1,6 +1,7 @@
 import { BookingPopup } from "@/components/BookingPopup";
 import { CookieConsent } from "@/components/CookieConsent";
 import { Footer } from "@/components/Footer";
+import { GoogleTag } from "@/components/GoogleTag";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileCta } from "@/components/MobileCta";
@@ -11,6 +12,7 @@ import { SITE_SCHEMA } from "@/lib/schema";
 export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <GoogleTag />
       <JsonLd data={SITE_SCHEMA} />
       <a className="skip" href="#main">
         Skip to content

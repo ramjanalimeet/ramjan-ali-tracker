@@ -1,21 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import Script from "next/script";
 import { useEffect, useRef, useState } from "react";
-
-const GTM_ID = "GTM-NX44JFVJ";
-const KEY = "cookie-consent";
-/** Ask again after 12 months (stated in the Cookie Policy). */
-const MAX_AGE = 365 * 24 * 60 * 60 * 1000;
+import { CONSENT_KEY, CONSENT_MAX_AGE } from "@/lib/consent";
 
 type Choice = "granted" | "denied";
+type Gtag = (command: "consent", action: "update", settings: { analytics_storage: Choice }) => void;
 
 function readChoice(): Choice | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) ?? "null");
     const valid = saved?.choice === "granted" || saved?.choice === "denied";
-    return valid && Date.now() - saved.at < MAX_AGE ? saved.choice : null;
+    return valid && Date.now() - saved.at < CONSENT_MAX_AGE ? saved.choice : null;
   } catch {
     return null;
   }
@@ -33,19 +29,16 @@ function clearGoogleCookies() {
 }
 
 /**
- * Cookie banner and Google Tag Manager. GTM is requested only after the visitor accepts.
+ * Cookie banner. GoogleTag starts with analytics cookies off; the choice made here turns them on or off.
  * Any [data-cookie-settings] button (footer, Cookie Policy) opens the banner again.
- * Rendered by SiteChrome, so the private /admin dashboard is not tracked.
  */
 export function CookieConsent() {
-  const [choice, setChoice] = useState<Choice | null>(null);
   const [open, setOpen] = useState(false);
   const banner = useRef<HTMLElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const saved = readChoice();
-    setChoice(saved);
     setOpen(!saved);
     if (saved === "denied") clearGoogleCookies();
 
@@ -62,17 +55,12 @@ export function CookieConsent() {
 
   const choose = (next: Choice) => {
     try {
-      localStorage.setItem(KEY, JSON.stringify({ choice: next, at: Date.now() }));
+      localStorage.setItem(CONSENT_KEY, JSON.stringify({ choice: next, at: Date.now() }));
     } catch {
       /* storage blocked: the choice lasts for this page view */
     }
-    // Scripts that already ran cannot be unloaded, so withdrawing consent reloads the page without them.
-    if (choice === "granted" && next === "denied") {
-      clearGoogleCookies();
-      location.reload();
-      return;
-    }
-    setChoice(next);
+    (window as Window & { gtag?: Gtag }).gtag?.("consent", "update", { analytics_storage: next });
+    if (next === "denied") clearGoogleCookies();
     setOpen(false);
     opener.current?.focus();
     opener.current = null;
@@ -84,7 +72,7 @@ export function CookieConsent() {
         <section className="consent" ref={banner} tabIndex={-1} aria-label="Cookie consent">
           <p>
             <b>Can I use analytics cookies?</b>
-            They show me which pages people find useful. Nothing loads unless you accept.{" "}
+            They show me which pages people find useful. Without them, Google only gets basic, cookie-free visit data.{" "}
             <Link href="/cookie-policy">Cookie Policy</Link>
           </p>
           <div className="consent-actions">
@@ -96,18 +84,6 @@ export function CookieConsent() {
             </button>
           </div>
         </section>
-      )}
-      {choice === "granted" && (
-        <>
-          {/* Visitors agree to analytics only, so Google's advertising storage stays off. */}
-          <Script id="gtm-init">
-            {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('consent', 'default', {analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied'});
-gtag('js', new Date());`}
-          </Script>
-          <Script id="gtm-src" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
-        </>
       )}
     </>
   );

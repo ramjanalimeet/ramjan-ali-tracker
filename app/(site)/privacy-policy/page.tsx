@@ -39,8 +39,8 @@ export default function PrivacyPolicyPage() {
       intro={INTRO}
       sections={SECTIONS}
       summary={[
-        "Analytics cookies are optional and load only if you accept them. You can change your choice at any time.",
-        "Apart from basic server logs and optional analytics, I only receive personal information you choose to send: when you book a call, submit a project inquiry, email me, or become a client.",
+        "Analytics cookies are optional and set only if you accept them. Google receives basic, cookie-free visit data either way.",
+        "Apart from basic server logs and website analytics, I only receive personal information you choose to send: when you book a call, submit a project inquiry, email me, or become a client.",
         "I use it to reply to you, run calls and deliver the work you hire me for. I never sell it or use it for advertising.",
         "You can ask to see, correct or delete your information at any time by emailing me.",
       ]}
@@ -66,8 +66,8 @@ export default function PrivacyPolicyPage() {
         deliver the site, keep it secure and fix errors.
       </p>
       <p>
-        If you accept analytics cookies, Google Tag Manager also loads and Google receives your IP address, browser and
-        device details and the pages you view, so I can see how the site is used. If you decline, it does not load. The
+        Google Tag Manager also loads on every visit, and Google receives your IP address, browser and device details and
+        the pages you view, so I can see how the site is used. Analytics cookies are set only if you accept them. The
         site has no social media tracking.
       </p>
       <h3>When you book a call</h3>
@@ -122,8 +122,8 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>Understanding how the website is used</td>
-              <td>Analytics data</td>
-              <td>Consent, which you can withdraw</td>
+              <td>Basic visit data without cookies; analytics cookies if you accept</td>
+              <td>Legitimate interests for basic visit data; consent for cookies, which you can withdraw</td>
             </tr>
             <tr>
               <td>Replying to enquiries and holding calls</td>
@@ -155,7 +155,8 @@ export default function PrivacyPolicyPage() {
 
       <h2 id="cookies">Cookies and tracking</h2>
       <p>
-        Google Tag Manager and analytics cookies are used only if you accept them in the cookie banner. You can{" "}
+        Google Tag Manager loads on every visit, but analytics cookies are set only if you accept them in the cookie
+        banner. You can{" "}
         <button type="button" className="link-btn" data-cookie-settings>
           change your cookie settings
         </button>{" "}
@@ -195,7 +196,7 @@ export default function PrivacyPolicyPage() {
             </tr>
             <tr>
               <td>Google</td>
-              <td>Email, website analytics if you accept them and, for clients, the Google tools we work in</td>
+              <td>Email, website analytics and, for clients, the Google tools we work in</td>
               <td>
                 <Ext href="https://policies.google.com/privacy">Google privacy policy</Ext>
               </td>
@@ -244,7 +245,7 @@ export default function PrivacyPolicyPage() {
               <td>Removed or handed back when the engagement ends</td>
             </tr>
             <tr>
-              <td>Analytics data (only if you accept)</td>
+              <td>Analytics data</td>
               <td>As set in the Google analytics tools; cookies are deleted from this site when you decline</td>
             </tr>
             <tr>

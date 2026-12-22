@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/site";
 export const metadata = pageMeta({
   title: "Cookie Policy | Ramjan Ali Akash",
   description:
-    "Analytics cookies load on this website only if you accept them. Here is what they do, what the booking calendar may use, and how to change your choice.",
+    "Analytics cookies are set on this website only if you accept them. Here is what they do, what the booking calendar may use, and how to change your choice.",
   path: "/cookie-policy",
 });
 
@@ -27,7 +27,8 @@ export default function CookiePolicyPage() {
       intro="What cookies and similar technologies are used when you visit this website, and how you can control them."
       sections={SECTIONS}
       summary={[
-        "Analytics cookies are optional. Google Tag Manager and the analytics it runs load only if you accept them in the cookie banner.",
+        "Analytics cookies are optional and set only if you accept them in the cookie banner.",
+        "Google Tag Manager loads on every visit. Without your consent it runs with analytics cookies off, but Google still receives basic visit data.",
         "You can change your mind at any time with the Cookie settings button at the bottom of every page.",
         "If you open the booking calendar, Cal.com may use cookies to run the scheduling service.",
       ]}
@@ -47,10 +48,14 @@ export default function CookiePolicyPage() {
         again.
       </p>
       <p>
-        <strong>Analytics (optional).</strong> If you accept, this website loads Google Tag Manager, a Google service
-        that runs the analytics tools used to count visits and see which pages people find useful. Google receives your
-        IP address, browser and device details and the pages you view, and analytics cookies such as <code>_ga</code>{" "}
-        may be stored in your browser. If you decline, or do not answer, Google Tag Manager is not loaded.
+        <strong>Google Tag Manager (every visit).</strong> This website loads Google Tag Manager, a Google service that
+        runs the analytics tools used to count visits and see which pages people find useful. Google receives your IP
+        address, browser and device details and the pages you view. Until you accept, and if you decline, it runs in
+        Google&apos;s consent mode with analytics cookies off.
+      </p>
+      <p>
+        <strong>Analytics cookies (optional).</strong> If you accept, analytics cookies such as <code>_ga</code> may be
+        stored in your browser to recognize repeat visits.
       </p>
       <p>
         <strong>Advertising.</strong> Your consent covers analytics only. Google&apos;s advertising storage and ad
@@ -82,9 +87,9 @@ export default function CookiePolicyPage() {
             </tr>
             <tr>
               <td>Google Tag Manager and analytics</td>
-              <td>Only if you accept analytics cookies</td>
+              <td>Every visit; analytics cookies only if you accept them</td>
               <td>
-                Google measures visits and may set analytics cookies. See the{" "}
+                Google receives basic visit data and, if you accept, may set analytics cookies. See the{" "}
                 <Ext href="https://policies.google.com/privacy">Google privacy policy</Ext>.
               </td>
             </tr>
@@ -111,8 +116,8 @@ export default function CookiePolicyPage() {
           Open cookie settings
         </button>{" "}
         to accept or decline analytics cookies at any time. The same button is at the bottom of every page. If you
-        decline after accepting, the page reloads without Google Tag Manager and Google&apos;s analytics cookies are
-        deleted from this website.
+        decline after accepting, analytics cookies are turned off and deleted from this website. To stop Google Tag
+        Manager from loading at all, use a browser setting or extension that blocks it.
       </p>
       <p>
         You can block or delete cookies in your browser settings at any time, and you can choose not to open the booking
