@@ -180,10 +180,10 @@ export default function PrivacyPolicyPage() {
           </thead>
           <tbody>
             <tr>
-              <td>Vercel</td>
+              <td>Cloudflare</td>
               <td>Website hosting and server logs</td>
               <td>
-                <Ext href="https://vercel.com/legal/privacy-policy">Vercel privacy policy</Ext>
+                <Ext href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</Ext>
               </td>
             </tr>
             <tr>
