@@ -1,6 +1,6 @@
 export type Step = { title: string; text: string };
 
-const STEPS: Step[] = [
+export const STEPS: Step[] = [
   {
     title: "Audit",
     text: "I review your Google Business Profile, website, citations, reviews, the three competitors beating you in the map pack, and what AI tools like ChatGPT and Google's AI Overviews say when asked for a business like yours. You keep the findings either way.",
