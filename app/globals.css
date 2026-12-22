@@ -4856,43 +4856,6 @@ dialog.hire::backdrop {
 }
 
 /* ---------- Website Design page ---------- */
-.wd-hero {
-  grid-template-columns: 1.05fr 0.95fr;
-  align-items: center;
-}
-.wd-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 28px;
-}
-.wd-meta li {
-  display: flex;
-  flex-direction: column;
-  min-width: 132px;
-  padding: 12px 16px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  line-height: 1.25;
-}
-.wd-meta b {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-.wd-meta span {
-  font-size: 13px;
-  color: var(--mute);
-}
-.wd-meta li:first-child {
-  background: var(--panel);
-  border-color: var(--panel-line);
-  color: var(--ink);
-}
-.wd-meta li:first-child span {
-  color: var(--ink-2);
-}
 .wd-browser {
   position: relative;
   margin: 0;
@@ -4945,19 +4908,6 @@ dialog.hire::backdrop {
 }
 .wd-browser figcaption a:hover {
   text-decoration: underline;
-}
-.wd-platform .tag {
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--ink-2);
-  letter-spacing: 0.08em;
-  margin-bottom: 8px;
-}
-.wd-platform:first-child .tag {
-  background: var(--accent);
-  color: var(--accent-ink);
 }
 .wd-offer {
   display: grid;
@@ -5042,9 +4992,6 @@ dialog.hire::backdrop {
   color: var(--panel-accent);
 }
 @media (max-width: 960px) {
-  .wd-hero {
-    grid-template-columns: 1fr;
-  }
   .wd-browser {
     margin-top: 12px;
   }
@@ -5055,25 +5002,6 @@ dialog.hire::backdrop {
   }
 }
 @media (max-width: 560px) {
-  .wd-meta {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-  .wd-meta li {
-    min-width: 0;
-    padding: 10px 12px;
-  }
-  .wd-meta b {
-    font-size: 17px;
-  }
-  .wd-meta span {
-    font-size: 12px;
-  }
-  .wd-hero .cta-row .btn {
-    flex: 1 1 100%;
-    justify-content: center;
-  }
 }
 
 /* ---------- Pricing page ---------- */

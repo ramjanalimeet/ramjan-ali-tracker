@@ -1,0 +1,515 @@
+/* Service pages (components/ServiceSections). Section, card and step styles come from home.css. */
+
+/* Hero */
+.sv-hero {
+  padding-bottom: 56px;
+}
+.sv-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 40px 64px;
+  align-items: center;
+}
+.sv-hero .mock {
+  min-height: 400px;
+}
+.sv-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 48px 0 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.sv-facts div {
+  padding: 20px 24px;
+}
+.sv-facts div + div {
+  border-left: 1px solid var(--line);
+}
+.sv-facts dt {
+  margin-bottom: 4px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.sv-facts dd {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/* Cards with a "You get" line, kept level across a row */
+.sv-get {
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 16px;
+  background: var(--panel);
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.sv-get b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+  color: var(--panel-accent);
+}
+.sv-card:has(.sv-get) {
+  padding-bottom: 14px;
+  padding-inline: 14px;
+}
+.sv-card:has(.sv-get) > :not(.sv-get) {
+  margin-inline: 12px;
+}
+.sv-card:has(.sv-get) > p {
+  margin-bottom: 20px;
+}
+
+/* Text beside a picture */
+.sv-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 72px;
+  align-items: center;
+}
+.sv-split.flip > :first-child {
+  order: 1;
+}
+.sv-text .hm-head {
+  margin-bottom: 18px;
+}
+.sv-text > p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.sv-text > p strong {
+  color: var(--ink);
+}
+.sv-text .cta-row {
+  margin-top: 24px;
+}
+.sv-panel {
+  padding: 30px;
+}
+.hm-white .sv-panel.good {
+  background: var(--panel);
+}
+
+/* Illustrations */
+.sv-mock {
+  gap: 14px;
+  align-content: center;
+}
+.sv-mock-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+.sv-mock-top b {
+  font-size: 15px;
+}
+.sv-mock-top small {
+  flex: none;
+  font-size: 12px;
+  color: #74776e;
+}
+.sv-mock .mrow {
+  justify-content: space-between;
+}
+.sv-tag {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sv-tag.good,
+.sv-grid .good {
+  background: #dff3b0;
+  color: #3b5200;
+}
+.sv-tag.warn,
+.sv-grid .warn {
+  background: #fdeebf;
+  color: #6b4b00;
+}
+.sv-tag.bad,
+.sv-grid .bad {
+  background: #fbdcd6;
+  color: #8a2716;
+}
+.sv-tag.plain {
+  background: #eceee8;
+  color: #4a4d45;
+}
+.sv-snippet {
+  position: relative;
+  padding: 18px 20px;
+}
+.sv-snippet .sv-tag {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+}
+.sv-snippet small {
+  display: block;
+  padding-right: 70px;
+  color: #74776e;
+}
+.sv-snippet > b {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 16px;
+  color: #1a4fb4;
+}
+.sv-snippet p {
+  margin: 0;
+  color: #555;
+}
+.sv-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  background: #eef2e6;
+  border-radius: 12px;
+}
+.sv-grid span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  max-width: 46px;
+  width: 100%;
+  margin: auto;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.sv-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.sv-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sv-key li::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a9d94a;
+}
+.sv-key .warn::before {
+  background: #f2c94c;
+}
+.sv-key .bad::before {
+  background: #e98b7a;
+}
+
+/* Timeline */
+.sv-time {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sv-time li {
+  position: relative;
+  padding-top: 26px;
+  border-top: 2px solid #cdd1c4;
+}
+.sv-time li::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border: 4px solid var(--bg);
+  border-radius: 50%;
+  background: var(--accent-deep);
+}
+.hm-white .sv-time li::before {
+  border-color: #fff;
+}
+.sv-time span {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--panel-accent);
+}
+.sv-time h3 {
+  margin-top: 6px;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.sv-time p {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* Tables */
+.sv-table {
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+.sv-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.sv-table :is(th, td) {
+  padding: 16px 24px;
+  text-align: left;
+  vertical-align: top;
+}
+.sv-table :is(table, thead) {
+  background: none;
+}
+.sv-table thead th {
+  font-size: 16px;
+  font-weight: 600;
+}
+.sv-table tbody :is(th, td) {
+  border-top: 1px solid var(--line);
+}
+.sv-table tbody th {
+  font-weight: 600;
+}
+.sv-table td {
+  color: var(--ink-2);
+}
+.sv-table .best a {
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+.sv-table .best {
+  background: var(--panel);
+  color: var(--ink);
+}
+.sv-table thead .best {
+  background: var(--accent);
+}
+.sv-note {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+/* Who does the work */
+.sv-person {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 32px 72px;
+  align-items: center;
+}
+.sv-person figure {
+  margin: 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 24px;
+}
+.sv-person img {
+  width: 100%;
+  height: auto;
+}
+.sv-person figcaption {
+  display: grid;
+  gap: 2px;
+  padding: 16px 22px 18px;
+  font-size: 14.5px;
+  color: var(--ink-2);
+}
+.sv-person figcaption b {
+  font-size: 17px;
+  color: var(--ink);
+}
+.sv-promises {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+.sv-promises li {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+}
+.sv-promises .icon {
+  flex: none;
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--accent);
+}
+.sv-promises b {
+  display: block;
+  font-size: 16px;
+}
+.sv-promises span {
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+
+/* Website design */
+.sv-hero .wd-browser {
+  margin: 0;
+}
+.sv-offer .wd-offer-body h2 {
+  font-size: clamp(26px, 2.7vw, 34px);
+  max-width: none;
+}
+.sv-offer .wd-offer-price strong {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 960px) {
+  .sv-hero-grid,
+  .sv-split,
+  .sv-person {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sv-split.flip > :first-child {
+    order: 0;
+  }
+  .sv-hero .mock {
+    min-height: 0;
+  }
+  .sv-facts,
+  .sv-time {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sv-facts div:nth-child(3) {
+    border-left: 0;
+  }
+  .sv-facts div:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .sv-person figure {
+    max-width: 380px;
+  }
+}
+@media (max-width: 660px) {
+  .sv-hero {
+    padding-bottom: 40px;
+  }
+  .sv-hero-grid {
+    gap: 28px;
+  }
+  .sv-hero:has(.wd-browser) .cta-row .btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+  .sv-facts {
+    margin-top: 28px;
+    border-radius: 20px;
+  }
+  .sv-facts div {
+    padding: 14px 16px;
+  }
+  .sv-facts dd {
+    font-size: 14.5px;
+  }
+  .sv-mock {
+    padding: 18px 14px;
+  }
+  .sv-split {
+    gap: 24px;
+  }
+  .sv-panel {
+    padding: 24px 20px;
+  }
+  .sv-person img {
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: top;
+  }
+  .sv-card > .sv-get {
+    grid-column: 1 / -1;
+  }
+  .sv-card:has(.sv-get) {
+    padding: 20px 12px 12px;
+  }
+  .sv-card:has(.sv-get) > :not(.sv-get) {
+    margin-inline: 8px;
+  }
+  .sv-card:has(.sv-get) > .hm-icon {
+    margin-right: 0;
+  }
+  .sv-card:has(.sv-get) > p {
+    margin-bottom: 16px;
+  }
+  /* The line runs down the page */
+  .sv-time {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sv-time li {
+    padding: 0 0 26px 26px;
+    border-top: 0;
+    border-left: 2px solid #cdd1c4;
+  }
+  .sv-time li:last-child {
+    padding-bottom: 0;
+  }
+  .sv-time li::before {
+    top: 2px;
+    left: -9px;
+  }
+  /* Each table row becomes a block with the column name above each value */
+  .sv-table {
+    border-radius: 20px;
+  }
+  .sv-table :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+  .sv-table thead {
+    display: none;
+  }
+  .sv-table tr {
+    padding: 16px 14px 14px;
+  }
+  .sv-table tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .sv-table tbody :is(th, td) {
+    border: 0;
+    padding: 0 4px;
+  }
+  .sv-table tbody th {
+    margin: 0 8px 6px;
+    font-size: 17px;
+  }
+  .sv-table tbody td {
+    padding: 8px 12px;
+    border-radius: 12px;
+  }
+  .sv-table td::before {
+    content: attr(data-col);
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--mute);
+  }
+  .sv-table td.best::before {
+    color: var(--panel-accent);
+  }
+}

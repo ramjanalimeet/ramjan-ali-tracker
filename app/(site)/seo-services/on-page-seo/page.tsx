@@ -1,22 +1,91 @@
-import { SITE_URL } from "@/lib/site";
-import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
-import { HowItWorks } from "@/components/HowItWorks";
-import { ServiceChips } from "@/components/ServiceChips";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { ClientResults } from "@/components/HomeSections";
 import { JsonLd } from "@/components/JsonLd";
-import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
-import { MainCta } from "@/components/MainCta";
+import { SnippetMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Compare,
+  Explain,
+  Fit,
+  ServiceEnd,
+  ServiceHero,
+  ServiceSteps,
+  Specialist,
+  type SvCard,
+  TickPanel,
+  WorksWith,
+} from "@/components/ServiceSections";
+import { serviceSchema } from "@/lib/service-schema";
+import { type FaqItem, pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: "On-Page SEO Services for Service Businesses | Ramjan Ali Akash",
-  description:
-    "On-page SEO for local businesses: page titles, headings, service page copy, internal links and local signals that help each page rank for the right search.",
-  path: "/seo-services/on-page-seo",
-});
+const PATH = "/seo-services/on-page-seo";
+const TITLE = "On-Page SEO Services for Service Businesses | Ramjan Ali Akash";
+const DESCRIPTION =
+  "On-page SEO for local businesses: page titles, headings, service page copy, internal links and local signals that help each page rank for the right search.";
+
+export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH });
+
+const SIGNS: SvCard[] = [
+  {
+    icon: "list",
+    title: "One page lists every service",
+    text: "Twenty jobs in one bullet list. Google has no strong page to show for any single one of them.",
+  },
+  {
+    icon: "page",
+    title: "Your pages all sound the same",
+    text: "The same text with a different town name gives Google and customers no reason to choose any of the pages.",
+  },
+  {
+    icon: "call",
+    title: "People visit but do not call",
+    text: "The page never answers what customers want to know first: the price, the wait and whether you cover their area.",
+  },
+];
+
+const WORK: SvCard[] = [
+  {
+    icon: "search",
+    title: "Keyword mapping",
+    text: "Every search you want to win is matched to one page, so your own pages stop competing with each other.",
+    get: "A simple map: this search, this page.",
+  },
+  {
+    icon: "page",
+    title: "Titles and headings",
+    text: "Rewritten to match what people type, and to earn the click when your page appears in the results.",
+    get: "New titles and descriptions for each key page.",
+  },
+  {
+    icon: "chat",
+    title: "Service page copy",
+    text: "Clear text on what you do, where you do it, how long it takes and what to expect, plus the questions customers ask.",
+    get: "Drafts to approve before anything goes live.",
+  },
+  {
+    icon: "pin",
+    title: "Local signals",
+    text: "The towns you serve, consistent business details and proof from local jobs, on the pages where they help.",
+    get: "Pages that show where you really work.",
+  },
+  {
+    icon: "link",
+    title: "Internal links",
+    text: "Links that guide visitors and Google from your strongest pages to the services that earn you money.",
+    get: "No important page left without a link.",
+  },
+  {
+    icon: "phone",
+    title: "Easy to contact",
+    text: "Click-to-call, short forms and real reviews placed at the moment a visitor is deciding.",
+    get: "A clear next step on every page.",
+  },
+];
 
 const FAQ: FaqItem[] = [
+  {
+    q: "What is on-page SEO?",
+    a: "On-page SEO is everything you can improve on the page itself: the title, headings, text, images, internal links and calls to action. The aim is one clear page for each search you want to win.",
+  },
   {
     q: "Will you rewrite my whole website?",
     a: "Only the pages that matter for rankings and leads. Many pages need edits rather than full rewrites.",
@@ -26,218 +95,182 @@ const FAQ: FaqItem[] = [
     a: "Yes. You see and approve new copy before it goes live, especially anything about pricing, warranties or licensing.",
   },
   {
+    q: "What do you need from me to write the pages?",
+    a: "A short call or a few answers about how you do each job, the areas you cover and what customers usually ask. Real photos and details from your own jobs make the pages much stronger.",
+  },
+  {
     q: "Is keyword stuffing still a thing?",
     a: "No, and it can hurt you. Modern on-page SEO is about clear, helpful pages that match what people search for.",
   },
   {
     q: "How fast does on-page SEO work?",
-    a: "Changes are often reflected within a few weeks as Google recrawls the pages.",
+    a: "Changes are often reflected within a few weeks as Google recrawls the pages. Competitive searches usually need more time, along with reviews and links.",
+  },
+  {
+    q: "How much does on-page SEO cost?",
+    a: "The price depends on how many pages need work and whether they need edits or new copy. I quote after a free review and put the page list in writing. No setup fees and no long contract.",
   },
 ];
 
-const SCHEMA = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/seo-services/on-page-seo#webpage`,
-      url: `${SITE_URL}/seo-services/on-page-seo`,
-      name: "On-Page SEO Services for Service Businesses | Ramjan Ali Akash",
-      description:
-        "On-page SEO for local businesses: page titles, headings, service page copy, internal links and local signals that help each page rank for the right search.",
-      isPartOf: {
-        "@id": `${SITE_URL}/#website`,
-      },
-      about: {
-        "@id": `${SITE_URL}/#business`,
-      },
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: `${SITE_URL}/`,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "SEO Services",
-          item: `${SITE_URL}/seo-services`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: "On-Page SEO",
-          item: `${SITE_URL}/seo-services/on-page-seo`,
-        },
-      ],
-    },
-    {
-      "@type": "Service",
-      "@id": `${SITE_URL}/seo-services/on-page-seo#service`,
-      name: "On-Page SEO",
-      description:
-        "On-page SEO for local businesses: page titles, headings, service page copy, internal links and local signals that help each page rank for the right search.",
-      url: `${SITE_URL}/seo-services/on-page-seo`,
-      provider: {
-        "@id": `${SITE_URL}/#business`,
-      },
-      serviceType: "On-Page SEO",
-    },
-    faqSchema(FAQ),
-  ],
-};
+const SCHEMA = serviceSchema({
+  path: PATH,
+  title: TITLE,
+  description: DESCRIPTION,
+  name: "On-Page SEO",
+  includes: WORK.map((w) => w.title),
+  faq: FAQ,
+});
 
 export default function OnPageSeoPage() {
   return (
     <>
       <JsonLd data={SCHEMA} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/seo-services">SEO Services</Link>
-              </li>
-              <li aria-current="page">On-Page SEO</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">SEO Services · On-Page</span>
-              <h1>
-                On-page SEO that makes every page <span className="hl">count</span>.
-              </h1>
-              <p className="lead">
-                Each service page should target one clear search and answer it better than anyone else in your area. I
-                optimize titles, headings, copy and local signals so your pages rank and convert.
-              </p>
-              <div className="cta-row">
-                <MainCta />
-              </div>
-            </div>
-            <aside className="facts">
-              <h2>At a glance</h2>
-              <ul>
-                <li>
-                  <b>For</b>
-                  <span>Service, location and home pages</span>
-                </li>
-                <li>
-                  <b>Focus</b>
-                  <span>Relevance, clarity and conversion</span>
-                </li>
-                <li>
-                  <b>Typical timing</b>
-                  <span>Core pages in the first 60 days</span>
-                </li>
-                <li>
-                  <b>Contract</b>
-                  <span>Month to month. Pause or cancel with a week of notice.</span>
-                </li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Why it matters</span>
-            <h2>One page trying to rank for everything ranks for nothing.</h2>
-            <p>
-              A common problem on contractor sites: one "Services" page lists twenty things in bullet points. Google has
-              no single strong page to show for "water heater replacement" or "roof inspection".
-            </p>
-            <p>
-              On-page SEO fixes that. Each important service gets its own page, with a title and heading that match how
-              people search, copy that answers their real questions, and clear proof you work in their area.
-            </p>
-            <p>
-              Good on-page work also lifts conversions. A page that answers cost, timing and trust questions gets more
-              calls from the same traffic.
-            </p>
-          </div>
-          <div className="panel rv">
-            <h3>What I optimize on each page</h3>
-            <ul className="ticks">
-              <li>Title tag and meta description</li>
-              <li>H1 and heading structure</li>
-              <li>Service copy and FAQs</li>
-              <li>Local signals: towns, landmarks, NAP</li>
-              <li>Internal links to and from the page</li>
-              <li>Images, alt text and file names</li>
-              <li>Calls to action and click-to-call</li>
-              <li>Schema for the page type</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">What is included</span>
-              <h2>What on-page SEO includes.</h2>
-            </div>
-          </div>
-          <div className="grid g3">
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                01
-              </span>
-              <h3>Keyword mapping</h3>
-              <p>Every target search assigned to one page, so pages stop competing with each other.</p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                02
-              </span>
-              <h3>Titles and headings</h3>
-              <p>Rewritten to match search intent and earn clicks in the results.</p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                03
-              </span>
-              <h3>Service page copy</h3>
-              <p>Clear, useful copy on what you do, where, how long it takes and what to expect.</p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                04
-              </span>
-              <h3>Local signals</h3>
-              <p>Consistent business details, service area mentions and local proof on the right pages.</p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                05
-              </span>
-              <h3>Internal linking</h3>
-              <p>Links that guide visitors and Google from your strongest pages to your money pages.</p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                06
-              </span>
-              <h3>Conversion details</h3>
-              <p>Click-to-call, short forms, trust badges and reviews placed where they help.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <HowItWorks />
-      <Faq items={FAQ} />
-      <ServiceChips exclude="/seo-services/on-page-seo" />
-      <RelatedLinks page="/seo-services/on-page-seo" topics={["website"]} />
-      <CtaBand title="Find out what is holding your rankings back." />
+      <ServiceHero
+        name="On-Page SEO"
+        title={
+          <>
+            On-page SEO that makes every page <span className="hl">count</span>.
+          </>
+        }
+        lead="Each service page should target one clear search and answer it better than anyone else in your area. I improve titles, headings, copy and local signals so your pages rank and bring in calls."
+        facts={[
+          { label: "For", value: "Service, location and home pages" },
+          { label: "Focus", value: "Relevance, clarity and enquiries" },
+          { label: "Typical timing", value: "Core pages in the first 60 days" },
+          { label: "Contract", value: "Month to month, with a week of notice" },
+        ]}
+      >
+        <SnippetMock />
+      </ServiceHero>
+      <CardGrid
+        white
+        label="Sound familiar?"
+        title="Signs your pages are not doing their job."
+        intro="Good businesses lose customers to weaker ones simply because the other page is clearer."
+        items={SIGNS}
+      />
+      <Explain
+        label="In plain words"
+        title="What is on-page SEO?"
+        visual={
+          <TickPanel
+            title="What I improve on each page"
+            items={[
+              "Title tag and meta description",
+              "Main heading and heading structure",
+              "Service copy and customer questions",
+              "Towns, service area and business details",
+              "Internal links to and from the page",
+              "Images, alt text and file names",
+              "Calls to action and click-to-call",
+              "Schema for the page type",
+            ]}
+          />
+        }
+      >
+        <p>
+          <strong>On-page SEO is everything you can improve on the page itself</strong>: the title, headings, text,
+          images, links and calls to action.
+        </p>
+        <p>
+          One page trying to rank for everything ranks for nothing. So each important service gets its own page, with a
+          title that matches how people search and text that answers their real questions.
+        </p>
+        <p>
+          It helps visitors as much as Google. A page that explains cost, timing and trust gets more calls from the same
+          traffic.
+        </p>
+      </Explain>
+      <CardGrid
+        white
+        label="What is included"
+        title="What I do, and what you get."
+        intro="The same six checks on every page that matters to your business."
+        items={WORK}
+      />
+      <Compare
+        label="Before and after"
+        title="What a stronger service page looks like."
+        intro="An example for a plumber's water heater page. The change is not about more words. It is about better answers."
+        cols={["Part of the page", "Typical page", "After on-page work"]}
+        best={2}
+        rows={[
+          ["Title", "Services | Home", "Water Heater Repair in Your Town"],
+          ["Main heading", "Welcome to our website", "Water heater repair, often the same day"],
+          ["Text", "“We offer quality service at great prices.”", "Common faults, repair or replace, how long it takes"],
+          ["Local proof", "A list of 40 towns at the bottom", "Photos and short notes from real local jobs"],
+          ["Next step", "A contact page in the menu", "A call button and a short form on the page"],
+        ]}
+        note="Every fact on the page comes from you. I never invent prices, licences, guarantees or reviews."
+      />
+      <ServiceSteps
+        white
+        label="How it works"
+        title="From keyword list to finished pages."
+        intro="Most of your time goes into one short call and approving the drafts."
+        items={[
+          {
+            title: "Map",
+            text: "I check what customers search for and which of your pages should answer it.",
+            get: "A page plan, most valuable pages first.",
+          },
+          {
+            title: "Write",
+            text: "I turn your answers, photos and job details into clear page copy.",
+            get: "A draft of each page to read and correct.",
+          },
+          {
+            title: "Publish",
+            text: "I add the approved copy with titles, links, images and schema.",
+            get: "Live pages, tested on a phone.",
+          },
+          {
+            title: "Improve",
+            text: "I watch which searches bring people in and adjust the page.",
+            get: "A report on clicks, rankings and enquiries.",
+          },
+        ]}
+      />
+      <ClientResults title="Clear pages, measured results.">
+        Ecoverde&apos;s work included a clear service structure and on-page copy. Read how each project was done and
+        measured.
+      </ClientResults>
+      <Specialist white title="Written with you, not generated in bulk.">
+        I ask how you do the job, what customers worry about and what makes you different, then write it in plain words.
+        You read every page before it goes live.
+      </Specialist>
+      <Fit
+        intro="On-page work pays off most when there is a real business behind the page."
+        good={[
+          "You offer several services and want each one to be found",
+          "You can share real details, photos and answers",
+          "Your site can be edited, or your developer can help",
+          "You want more enquiries, not only more visitors",
+        ]}
+        bad={[
+          "You want hundreds of town pages with the same text",
+          "You want claims or reviews that are not true",
+          "Your site has major technical errors that need fixing first",
+        ]}
+      />
+      <WorksWith
+        white
+        title="What works well with on-page SEO."
+        intro="Strong pages go further with these beside them."
+        items={[
+          { slug: "technical-seo", why: "Make sure Google can reach and load the pages you are improving." },
+          { slug: "local-seo", why: "Your Google profile links to these pages, so they lift each other in Maps." },
+          { slug: "ai-visibility", why: "Clear answers on your pages are what AI tools quote when they recommend a business." },
+        ]}
+      />
+      <ServiceEnd
+        faq={FAQ}
+        faqTitle="On-page SEO questions."
+        guides={["service-area-pages-that-rank", "high-value-plumbing-keywords", "local-seo-checklist-for-contractors"]}
+        guidesTitle="Learn how to build better pages."
+        guidesIntro="Free guides on service pages, keywords and local checks."
+        cta="Find out which of your pages should be ranking higher."
+      />
     </>
   );
 }

@@ -1,21 +1,102 @@
-import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
-import { CtaBand } from "@/components/CtaBand";
-import { Faq } from "@/components/Faq";
-import { HowItWorks } from "@/components/HowItWorks";
-import { QuoteSection } from "@/components/QuoteSection";
-import { RelatedLinks } from "@/components/RelatedLinks";
+import { ClientResults } from "@/components/HomeSections";
 import { JsonLd } from "@/components/JsonLd";
-import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
-import { MainCta } from "@/components/MainCta";
-import type { Step } from "@/components/HowItWorks";
+import { AiMock } from "@/components/Mocks";
+import {
+  CardGrid,
+  Compare,
+  CompareTable,
+  Explain,
+  Fit,
+  Quote,
+  ServiceEnd,
+  ServiceHero,
+  ServiceSteps,
+  Specialist,
+  type SvCard,
+  WorksWith,
+} from "@/components/ServiceSections";
+import { serviceSchema } from "@/lib/service-schema";
+import { type FaqItem, pageMeta } from "@/lib/site";
 
-export const metadata = pageMeta({
-  title: "GEO & AI Visibility Services for Local Businesses | Ramjan Ali Akash",
-  description:
-    "GEO and AI visibility for local businesses: get recommended by ChatGPT, Gemini, Perplexity, Copilot and Google AI Overviews, with monthly prompt tracking.",
-  path: "/seo-services/ai-visibility",
-});
+const PATH = "/seo-services/ai-visibility";
+const TITLE = "GEO & AI Visibility Services for Local Businesses | Ramjan Ali Akash";
+const DESCRIPTION =
+  "GEO and AI visibility for local businesses: get recommended by ChatGPT, Gemini, Perplexity, Copilot and Google AI Overviews, with monthly prompt tracking.";
+
+export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH });
+
+const REASONS: SvCard[] = [
+  {
+    icon: "list",
+    title: "Facts that disagree",
+    text: "A different phone number on Yelp, an old address on a directory, services missing on Bing. AI tools avoid naming businesses they are unsure about.",
+  },
+  {
+    icon: "page",
+    title: "Pages that never answer",
+    text: "Slogans instead of specifics. No towns, no price ranges, no response times, so there is nothing worth quoting.",
+  },
+  {
+    icon: "code",
+    title: "Crawlers locked out",
+    text: "A robots.txt rule, firewall setting or script-heavy site stops AI and search crawlers from reading your pages at all.",
+  },
+  {
+    icon: "star",
+    title: "Thin or generic reviews",
+    text: "A handful of “great job” reviews gives AI nothing to repeat. Detailed reviews that mention services and towns do.",
+  },
+  {
+    icon: "people",
+    title: "Nobody else mentions you",
+    text: "No local news, trade association or supplier page names you, so the only source vouching for you is you.",
+  },
+  {
+    icon: "pin",
+    title: "Missing from Bing and Apple",
+    text: "Copilot leans on Bing, and Siri uses Apple Maps. Many businesses never claim either listing.",
+  },
+];
+
+const WORK: SvCard[] = [
+  {
+    icon: "chat",
+    title: "AI visibility audit",
+    text: "I ask the main AI tools the questions your customers ask, in your towns, and record who gets named and what they say.",
+    get: "Your starting point, tool by tool.",
+  },
+  {
+    icon: "store",
+    title: "Profiles and listings",
+    text: "Google Business Profile, Bing Places, Apple Business Connect and key directories cleaned up so every source agrees.",
+    get: "The same correct facts everywhere.",
+  },
+  {
+    icon: "page",
+    title: "Answer-ready pages",
+    text: "Service and area pages rewritten to answer real questions directly, with price ranges and proof from local jobs.",
+    get: "Pages that customers and AI tools both understand.",
+  },
+  {
+    icon: "code",
+    title: "Schema and crawl access",
+    text: "Business and service schema, fast pages, and a robots.txt that lets search and AI crawlers read your site.",
+    get: "Nothing technical blocking the crawlers.",
+  },
+  {
+    icon: "star",
+    title: "Reviews and mentions",
+    text: "A simple review system and local mentions that give AI tools something specific and positive to repeat.",
+    get: "Message templates and a list of places to be mentioned.",
+  },
+  {
+    icon: "chart",
+    title: "Prompt tracking",
+    text: "A fixed set of real customer questions, checked every month across the same tools.",
+    get: "A report on where you are named and what changed.",
+  },
+];
 
 const FAQ: FaqItem[] = [
   {
@@ -52,609 +133,217 @@ const FAQ: FaqItem[] = [
   },
 ];
 
-const AI_STEPS: Step[] = [
-  {
-    title: "Baseline",
-    text: "I ask ChatGPT, Gemini, Perplexity, Copilot and Google's AI features the questions your customers ask in your towns, and record who gets named, what they say about you and which sources they cite.",
-  },
-  {
-    title: "Fix the sources",
-    text: "Wrong or missing facts are corrected where they live: your Google Business Profile, Bing Places, Apple Business Connect, key directories and your own website.",
-  },
-  {
-    title: "Build answer-ready proof",
-    text: "Service and area pages rewritten to answer questions directly, schema markup, crawler access, steady reviews and mentions from local and trade sites.",
-  },
-  {
-    title: "Track and report",
-    text: "The same fixed set of questions rechecked every month, with a plain-English report on mentions, accuracy, competitors and what changed.",
-  },
-];
-
-const SCHEMA = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebPage",
-      "@id": `${SITE_URL}/seo-services/ai-visibility#webpage`,
-      url: `${SITE_URL}/seo-services/ai-visibility`,
-      name: "GEO & AI Visibility Services for Local Businesses | Ramjan Ali Akash",
-      description:
-        "GEO and AI visibility for local businesses: get recommended by ChatGPT, Gemini, Perplexity, Copilot and Google AI Overviews, with monthly prompt tracking.",
-      isPartOf: {
-        "@id": `${SITE_URL}/#website`,
-      },
-      about: {
-        "@id": `${SITE_URL}/#business`,
-      },
-    },
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        {
-          "@type": "ListItem",
-          position: 1,
-          name: "Home",
-          item: `${SITE_URL}/`,
-        },
-        {
-          "@type": "ListItem",
-          position: 2,
-          name: "SEO Services",
-          item: `${SITE_URL}/seo-services`,
-        },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: "GEO & AI Visibility",
-          item: `${SITE_URL}/seo-services/ai-visibility`,
-        },
-      ],
-    },
-    {
-      "@type": "Service",
-      "@id": `${SITE_URL}/seo-services/ai-visibility#service`,
-      name: "GEO & AI Visibility",
-      alternateName: ["Generative Engine Optimization", "AI search visibility"],
-      description:
-        "GEO and AI visibility for local businesses: get recommended by ChatGPT, Gemini, Perplexity, Copilot and Google AI Overviews, with monthly prompt tracking.",
-      url: `${SITE_URL}/seo-services/ai-visibility`,
-      provider: {
-        "@id": `${SITE_URL}/#business`,
-      },
-      serviceType: "Generative Engine Optimization",
-      areaServed: "United States",
-      hasOfferCatalog: {
-        "@type": "OfferCatalog",
-        name: "GEO & AI Visibility services",
-        itemListElement: [
-          "AI visibility audit",
-          "Profile and listing consistency",
-          "Answer-ready service and area pages",
-          "Schema markup and AI crawler access",
-          "Reviews and third-party mentions",
-          "Monthly AI prompt tracking",
-        ].map((name) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name } })),
-      },
-    },
-    faqSchema(FAQ),
-  ],
-};
+const SCHEMA = serviceSchema({
+  path: PATH,
+  title: TITLE,
+  description: DESCRIPTION,
+  name: "GEO & AI Visibility",
+  serviceType: "Generative Engine Optimization",
+  includes: WORK.map((w) => w.title),
+  faq: FAQ,
+});
 
 export default function AiVisibilityPage() {
   return (
     <>
       <JsonLd data={SCHEMA} />
-      <section className="phero">
-        <div className="wrap">
-          <nav aria-label="Breadcrumb">
-            <ol className="crumbs">
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/seo-services">SEO Services</Link>
-              </li>
-              <li aria-current="page">GEO &amp; AI Visibility</li>
-            </ol>
-          </nav>
-          <div className="phero-grid">
-            <div>
-              <span className="eyebrow">SEO Services · GEO &amp; AI Visibility</span>
-              <h1>
-                Get recommended by <span className="hl">AI search</span>.
-              </h1>
-              <p className="lead">
-                When homeowners ask ChatGPT, Gemini, Perplexity or Google's AI Overviews who to call, your business
-                should be one of the names they hear, with the right services, towns and reviews attached.
-              </p>
-              <div className="cta-row">
-                <MainCta />
-              </div>
-            </div>
-            <aside className="facts">
-              <h2>At a glance</h2>
-              <ul>
-                <li>
-                  <b>Who it is for</b>
-                  <span>Local service companies, clinics, law firms, restaurants and other businesses</span>
-                </li>
-                <li>
-                  <b>Where</b>
-                  <span>Google AI Overviews and AI Mode, ChatGPT, Gemini, Perplexity, Copilot</span>
-                </li>
-                <li>
-                  <b>Built on</b>
-                  <span>Strong local SEO: profile, reviews, listings and pages</span>
-                </li>
-                <li>
-                  <b>Price</b>
-                  <span>
-                    Quoted with Local SEO in one plan. <Link href="/contact">Get a quote</Link>
-                  </span>
-                </li>
-                <li>
-                  <b>Contract</b>
-                  <span>Month to month. Pause or cancel with a week of notice.</span>
-                </li>
-              </ul>
-            </aside>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">The shift</span>
-            <h2>The AI answer is the new map pack.</h2>
+      <ServiceHero
+        name="GEO & AI Visibility"
+        title={
+          <>
+            Get recommended by <span className="hl">AI search</span>.
+          </>
+        }
+        lead="When customers ask ChatGPT, Gemini, Perplexity or Google's AI Overviews who to call, your business should be one of the names they hear, with the right services, towns and reviews attached."
+        facts={[
+          { label: "Where", value: "AI Overviews, AI Mode, ChatGPT, Gemini, Perplexity and Copilot" },
+          { label: "Built on", value: "Strong local SEO: profile, reviews, listings and pages" },
+          {
+            label: "Price",
+            value: (
+              <>
+                Quoted with Local SEO in one plan. <Link href="/contact">Get a quote</Link>
+              </>
+            ),
+          },
+          { label: "Contract", value: "Month to month, with a week of notice" },
+        ]}
+      >
+        <AiMock prompt="Which HVAC company near me has the best reviews?" name="Your Business" />
+      </ServiceHero>
+      <Explain
+        white
+        label="In plain words"
+        title="What is GEO, and why does it matter?"
+        visual={
+          <div className="hm-card good sv-panel rv">
+            <h3>What makes AI name a business</h3>
             <p>
-              Homeowners are asking AI tools the same thing they used to type into Google: "Who is the best roofer in
-              Tampa?" or "Which HVAC company near me has good reviews?"
+              <strong>Clear facts.</strong> The same name, address, phone, services and hours on every listing.
             </p>
             <p>
-              The answer is a short list of names. If you are not on it, the homeowner never sees you, no matter how
-              good your website is.
+              <strong>Real proof.</strong> Steady, genuine reviews, plus mentions from local news, suppliers and trade
+              groups.
             </p>
             <p>
-              AI tools build that list from what they can find and trust about local businesses: your Google Business
-              Profile and other listings, your reviews, your website, and what other sites say about you. My job is to
-              make sure every one of those sources tells the same clear, strong story.
+              <strong>Easy answers.</strong> Pages that say plainly what you do, where, how fast and roughly what it costs.
             </p>
           </div>
-          <div className="mock rv" aria-hidden="true">
-            <div className="mcard">
-              <div className="mq">✦ Which HVAC company near me has the best reviews?</div>
-              <p style={{ fontSize: 13, color: "#555", margin: "0 0 6px" }}>
-                Here are some well-reviewed options near you:
-              </p>
-              <ul>
-                <li className="mrow me">
-                  <span className="pos">1</span>
-                  <div>
-                    <b>Your HVAC Co.</b>
-                    <small>
-                      <span className="st">★★★★★</span> 4.9 · Same-day AC repair
-                    </small>
-                  </div>
-                </li>
-                <li className="mrow">
-                  <span className="pos">2</span>
-                  <div>
-                    <b>Competitor A</b>
-                    <small>
-                      <span className="st">★★★★</span>☆ · Installs only
-                    </small>
-                  </div>
-                </li>
-                <li className="mrow">
-                  <span className="pos">3</span>
-                  <div>
-                    <b>Competitor B</b>
-                    <small>
-                      <span className="st">★★★★</span>☆ · Closes 5 PM
-                    </small>
-                  </div>
-                </li>
-              </ul>
-            </div>
+        }
+      >
+        <p>
+          <strong>
+            GEO, or Generative Engine Optimization, makes your business easy for AI tools to find, understand, trust and
+            recommend.
+          </strong>
+        </p>
+        <p>
+          Customers now ask AI the same things they used to type into Google: “Who is the best roofer in Tampa?” The answer
+          is a short list of names. If you are not on it, that customer never sees you.
+        </p>
+        <p>
+          AI tools build the list from your Google profile and other listings, your reviews, your website and what other
+          sites say about you. My job is to make sure all of them tell the same clear, true story.
+        </p>
+      </Explain>
+      <CardGrid
+        label="Why AI skips you"
+        title="Why good businesses go unmentioned."
+        intro="The cause is usually one of these. All of them can be worked on."
+        items={REASONS}
+      />
+      <Compare
+        white
+        label="Where the answers come from"
+        title="Each AI tool reads different sources."
+        intro="There is no single AI index to submit to. Your facts have to be right in all of these places."
+        cols={["AI tool", "Leans on", "What matters most"]}
+        rows={[
+          ["Google AI Overviews and AI Mode", "Google Search and Google Business Profile", "Profile, reviews, rankings and clear pages"],
+          ["Gemini", "Google Search and Google Maps data", "Profile accuracy, reviews and service details"],
+          ["ChatGPT", "Live web search plus training data", "Consistent listings, crawlable pages and mentions"],
+          ["Microsoft Copilot", "Bing search and Bing Places", "A claimed, complete Bing Places listing"],
+          ["Perplexity", "Its own live web search, with cited sources", "Answer-style pages, directories and reviews"],
+        ]}
+      />
+      <CardGrid
+        label="What is included"
+        title="Everything that helps you get named."
+        intro="Delivered alongside local SEO in one monthly plan, scoped to your market after the free audit."
+        items={WORK}
+      />
+      <ClientResults white title="Named by ChatGPT and Gemini.">
+        In our checks, Ecoverde was named by ChatGPT and Gemini for relevant West London car-detailing searches. The case
+        study shows the work behind it.
+      </ClientResults>
+      <ServiceSteps
+        label="How it works"
+        title="From your first AI check to a monthly report."
+        intro="The same questions are asked before and after the work, so you can see what changed."
+        items={[
+          {
+            title: "Baseline",
+            text: "I ask the main AI tools your customers' questions and note who is named and which sources they cite.",
+            get: "A record of where you stand today.",
+          },
+          {
+            title: "Fix the sources",
+            text: "Wrong or missing facts are corrected where they live: Google, Bing, Apple, directories and your website.",
+            get: "Matching details on every key listing.",
+          },
+          {
+            title: "Build proof",
+            text: "I write pages that answer questions, add schema, and help you earn detailed reviews and mentions.",
+            get: "Content and proof AI tools can quote.",
+          },
+          {
+            title: "Track",
+            text: "The same fixed set of questions is checked again every month.",
+            get: "A plain-English report on mentions and accuracy.",
+          },
+        ]}
+      />
+      <Explain
+        white
+        flip
+        label="Prompt tracking"
+        title="See exactly what AI says about you."
+        visual={
+          <div className="sv-sample rv">
+            <CompareTable
+              cols={["Question", "Tool", "Named?"]}
+              rows={[
+                ["Best septic company in [county]", "ChatGPT", "Yes, #2"],
+                ["Emergency plumber open now near [town]", "AI Overviews", "Yes, #1"],
+                ["Who installs heat pumps in [city]?", "Perplexity", "No"],
+                ["Roofer with good reviews in [town]", "Gemini", "Yes, wrong hours"],
+              ]}
+            />
+            <p className="sv-note">Example layout only, not client data.</p>
           </div>
-        </div>
-      </section>
-      <section className="sec alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Where the answers come from</span>
-              <h2>Each AI tool reads different sources.</h2>
-            </div>
-            <p>
-              There is no single AI index to submit to. Each assistant pulls from its own mix of search results,
-              listings and websites, so your facts have to be right in all of them.
-            </p>
-          </div>
-          <div className="prose rv" style={{ maxWidth: "none" }}>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">AI tool</th>
-                    <th scope="col">Leans on</th>
-                    <th scope="col">What matters most</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Google AI Overviews &amp; AI Mode</th>
-                    <td>Google Search and Google Business Profile</td>
-                    <td>Profile, reviews, rankings and clear pages</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Gemini</th>
-                    <td>Google Search and Google Maps data</td>
-                    <td>Profile accuracy, reviews and service details</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">ChatGPT</th>
-                    <td>Live web search plus training data</td>
-                    <td>Consistent listings, crawlable pages and mentions</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Microsoft Copilot</th>
-                    <td>Bing search and Bing Places</td>
-                    <td>A claimed, complete Bing Places listing</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Perplexity</th>
-                    <td>Its own live web search, with cited sources</td>
-                    <td>Answer-style pages, directories and reviews</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">Why AI skips you</span>
-              <h2>The usual reasons a good business goes unmentioned.</h2>
-            </div>
-            <p>In most AI visibility audits, the problem is one of these. All of them can be fixed.</p>
-          </div>
-          <div className="grid g3">
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                01
-              </span>
-              <h3>Facts that disagree</h3>
-              <p>
-                A different phone number on Yelp, an old address on a directory, services missing on Bing. AI tools
-                avoid naming businesses they are unsure about.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                02
-              </span>
-              <h3>Pages that never answer</h3>
-              <p>
-                Slogans instead of specifics. No towns, no prices or ranges, no response times, so there is nothing
-                worth quoting.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                03
-              </span>
-              <h3>Crawlers locked out</h3>
-              <p>
-                A robots.txt rule, firewall setting or script-heavy site that stops AI and search crawlers from reading
-                your pages at all.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                04
-              </span>
-              <h3>Thin or generic reviews</h3>
-              <p>
-                A handful of &quot;great job&quot; reviews gives AI nothing to repeat. Detailed reviews that mention
-                services and towns do.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                05
-              </span>
-              <h3>Nobody else mentions you</h3>
-              <p>
-                No local news, trade association, supplier or &quot;best of&quot; list pages naming you, so the only
-                source vouching for you is you.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                06
-              </span>
-              <h3>Missing from Bing and Apple</h3>
-              <p>
-                Copilot leans on Bing, and Siri and Apple Maps on Apple Business Connect. Many businesses never claim
-                either.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="sec alt">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">How AI picks a business</span>
-              <h2>Clear facts, real proof, easy answers.</h2>
-            </div>
-            <p>
-              There is no secret trick. AI tools recommend the businesses they can understand and trust. These are the
-              three things I build.
-            </p>
-          </div>
-          <div className="grid g3">
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                01
-              </span>
-              <h3>Clear facts</h3>
-              <p>
-                The same name, address, phone, services, hours and service areas on your Google Business Profile, Bing
-                Places, Apple Business Connect, Yelp, BBB and the directories AI tools read.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                02
-              </span>
-              <h3>Real proof</h3>
-              <p>
-                Steady, genuine reviews that mention the services and towns you want, plus mentions from local news,
-                suppliers and trade associations.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                03
-              </span>
-              <h3>Easy answers</h3>
-              <p>
-                Service and area pages that say plainly what you do, where, how fast and roughly what it costs, with
-                FAQs and schema markup AI tools can read and quote.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">What is included</span>
-              <h2>Everything that gets you named in AI answers.</h2>
-            </div>
-            <p>Delivered alongside local SEO in one monthly plan, scoped to your market after the free audit.</p>
-          </div>
-          <div className="grid g3">
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                01
-              </span>
-              <h3>AI visibility audit</h3>
-              <p>
-                I ask the main AI tools the questions your customers ask, in your towns, and record who gets named, what
-                they say about you, and what is wrong or missing.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                02
-              </span>
-              <h3>Profiles and listings</h3>
-              <p>
-                Google Business Profile, Bing Places, Apple Business Connect and key directories cleaned up so every
-                source agrees.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                03
-              </span>
-              <h3>Answer-ready pages</h3>
-              <p>
-                Service and area pages rewritten to answer real questions directly, with FAQs, prices or ranges, and
-                proof from local jobs.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                04
-              </span>
-              <h3>Schema and crawl access</h3>
-              <p>
-                LocalBusiness and service schema, fast pages, and a robots.txt that lets search and AI crawlers read
-                your site.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                05
-              </span>
-              <h3>Reviews and mentions</h3>
-              <p>
-                A simple review system and local mentions that give AI tools something specific and positive to repeat.
-              </p>
-            </div>
-            <div className="card rv">
-              <span className="ic" aria-hidden="true">
-                06
-              </span>
-              <h3>Prompt tracking</h3>
-              <p>
-                A fixed set of real questions checked every month, with a plain-English report on where you show up and
-                what changed.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="sec alt">
-        <div className="wrap split">
-          <div className="body rv">
-            <span className="eyebrow">Prompt tracking</span>
-            <h2>See exactly what AI says about you.</h2>
-            <p>
-              Every month the same set of real customer questions is asked across the main AI tools, in the towns you
-              serve. You see whether you are named, how you are described, and who is named instead.
-            </p>
-            <p>
-              The report tracks accuracy too. Being mentioned with the wrong hours or a service you do not offer is a
-              problem worth fixing, not a win.
-            </p>
-          </div>
-          <div className="panel rv">
-            <h3>Sample report rows</h3>
-            <p className="muted" style={{ marginBottom: 12 }}>
-              Example layout only, not client data.
-            </p>
-            <div className="prose" style={{ maxWidth: "none" }}>
-              <div className="table-wrap" style={{ margin: 0 }}>
-                <table style={{ minWidth: 420 }}>
-                  <thead>
-                    <tr>
-                      <th scope="col">Question</th>
-                      <th scope="col">Tool</th>
-                      <th scope="col">Named?</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Best septic company in [county]</td>
-                      <td>ChatGPT</td>
-                      <td>Yes, #2</td>
-                    </tr>
-                    <tr>
-                      <td>Emergency plumber open now near [town]</td>
-                      <td>AI Overviews</td>
-                      <td>Yes, #1</td>
-                    </tr>
-                    <tr>
-                      <td>Who installs heat pumps in [city]?</td>
-                      <td>Perplexity</td>
-                      <td>No</td>
-                    </tr>
-                    <tr>
-                      <td>Roofer with good reviews in [town]</td>
-                      <td>Gemini</td>
-                      <td>Yes, wrong hours</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section className="sec">
-        <div className="wrap">
-          <div className="sec-head rv">
-            <div>
-              <span className="eyebrow">GEO vs SEO</span>
-              <h2>Same foundations, different finish line.</h2>
-            </div>
-            <p>Local SEO gets you ranked. GEO gets you named. You need the first to win the second.</p>
-          </div>
-          <div className="prose rv" style={{ maxWidth: "none" }}>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col"></th>
-                    <th scope="col">Local SEO</th>
-                    <th scope="col">GEO &amp; AI Visibility</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Goal</th>
-                    <td>Rank in the map pack and local results</td>
-                    <td>Get named and described correctly in AI answers</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Where it shows</th>
-                    <td>Google Search and Google Maps</td>
-                    <td>ChatGPT, Gemini, Perplexity, Copilot, AI Overviews</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Key signals</th>
-                    <td>Relevance, distance and prominence</td>
-                    <td>Consistent facts, quotable answers, third-party proof</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Measured by</th>
-                    <td>Map rankings, calls and form leads</td>
-                    <td>Mentions, accuracy and share of AI answers</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div className="cta-row rv">
-            <Link className="btn btn-ghost" href="/blog/geo-vs-seo-home-services">
-              Read: GEO vs SEO for home services <span className="arr">→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-      <HowItWorks alt steps={AI_STEPS} />
-      <QuoteSection id="pricing" />
-      <Faq items={FAQ} />
-      <section className="sec tight">
-        <div className="wrap rv">
-          <span className="eyebrow">Related</span>
-          <div className="chips" style={{ marginTop: 6 }}>
-            <Link className="chip" href="/seo-services/local-seo">
-              Local SEO →
-            </Link>
-            <Link className="chip" href="/seo-services/technical-seo">
-              Technical SEO →
-            </Link>
-            <Link className="chip" href="/seo-services/on-page-seo">
-              On-Page SEO →
-            </Link>
-            <Link className="chip" href="/industries/roofing-seo">
-              Roofing SEO →
-            </Link>
-            <Link className="chip" href="/industries/plumbing-seo">
-              Plumbing SEO →
-            </Link>
-            <Link className="chip" href="/industries/septic-seo">
-              Septic SEO →
-            </Link>
-            <Link className="chip" href="/industries/hvac-seo">
-              HVAC SEO →
-            </Link>
-            <Link className="chip" href="/industries/home-services-seo">
-              Home Services SEO →
-            </Link>
-            <Link className="chip" href="/blog/check-if-ai-recommends-your-business">
-              Guide: check if AI recommends you →
-            </Link>
-            <Link className="chip" href="/blog/get-recommended-by-chatgpt">
-              Guide: get recommended by ChatGPT →
-            </Link>
-          </div>
-        </div>
-      </section>
-      <RelatedLinks page="/seo-services/ai-visibility" topics={["ai-search"]} />
-      <CtaBand title="Find out what AI says about your business." />
+        }
+      >
+        <p>
+          Every month the same set of real customer questions is asked across the main AI tools, in the towns you serve. You
+          see whether you are named, how you are described, and who is named instead.
+        </p>
+        <p>
+          The report checks accuracy too. Being mentioned with the wrong hours, or for a service you do not offer, is a
+          problem to fix, not a win.
+        </p>
+      </Explain>
+      <Compare
+        label="GEO vs SEO"
+        title="Local SEO gets you ranked. GEO gets you named."
+        intro="They share the same foundations. You need the first to win the second."
+        link={{ href: "/blog/geo-vs-seo-home-services", text: "Read the guide" }}
+        cols={["", "Local SEO", "GEO & AI Visibility"]}
+        best={2}
+        rows={[
+          ["Goal", "Rank in the map pack and local results", "Be named and described correctly in AI answers"],
+          ["Where it shows", "Google Search and Google Maps", "ChatGPT, Gemini, Perplexity, Copilot, AI Overviews"],
+          ["Key signals", "Relevance, distance and prominence", "Matching facts, quotable answers, outside proof"],
+          ["Measured by", "Map rankings, calls and form leads", "Mentions, accuracy and share of AI answers"],
+        ]}
+      />
+      <Quote white />
+      <Specialist title="Honest about what AI can and cannot promise.">
+        Nobody controls what ChatGPT or Gemini will say, so I never sell a guaranteed mention. I check the answers, fix the
+        sources behind them, and show you the result every month, good or bad.
+      </Specialist>
+      <Fit
+        white
+        intro="AI visibility is worth paying for when the basics are real."
+        good={[
+          "Customers compare you with others before they choose",
+          "You have real reviews, or happy customers who would write one",
+          "You want your business described correctly everywhere",
+          "You also want to grow on Google and Maps",
+        ]}
+        bad={[
+          "You want a guaranteed spot in ChatGPT",
+          "You want AI-written pages by the hundred",
+          "You want AI visibility without fixing your profile or website",
+        ]}
+      />
+      <WorksWith
+        title="What AI visibility is built on."
+        intro="AI tools trust businesses with strong basics."
+        items={[
+          { slug: "local-seo", why: "Your Google profile, reviews and listings are the main facts AI tools rely on." },
+          { slug: "on-page-seo", why: "Clear service pages give AI tools something accurate to quote." },
+          { slug: "technical-seo", why: "Pages must load and be open to crawlers before any AI tool can read them." },
+        ]}
+      />
+      <ServiceEnd
+        whiteFaq
+        faq={FAQ}
+        faqTitle="GEO and AI visibility questions."
+        guides={["check-if-ai-recommends-your-business", "get-recommended-by-chatgpt", "geo-vs-seo-home-services"]}
+        guidesTitle="Learn how AI chooses who to recommend."
+        guidesIntro="Free guides, including a check you can do yourself today."
+        cta="Find out what AI says about your business."
+      />
     </>
   );
 }
