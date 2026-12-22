@@ -533,3 +533,9 @@
     font-size: 17px;
   }
 }
+/* The two buttons no longer fit side by side */
+@media (max-width: 345px) {
+  .case-result-actions .btn span {
+    display: none;
+  }
+}

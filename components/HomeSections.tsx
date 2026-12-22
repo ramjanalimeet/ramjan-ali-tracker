@@ -4,50 +4,25 @@ import { ProjectCard } from "@/components/CaseStudyCards";
 import { Icon } from "@/components/Icon";
 import { AiMock, MapMock } from "@/components/Mocks";
 import { Stars } from "@/components/Rating";
+import { Head } from "@/components/SectionHead";
 import { PROJECTS } from "@/lib/case-projects";
 import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
 import { TRADE_COUNT } from "@/lib/industries";
-import { POSTS, formatDate, topicOf } from "@/lib/posts";
+import { type Post, POSTS, formatDate, topicOf } from "@/lib/posts";
 import { TESTIMONIALS } from "@/lib/testimonials";
 
-/** The same heading for every section: a small label like the one in the hero, a title, a line of text and a link. */
-function Head({ label, title, children, link }: {
-  label: string;
-  title: string;
-  children?: ReactNode;
-  link?: { href: string; text: string };
-}) {
-  return (
-    <div className="hm-head rv">
-      <div>
-        <span className="pill">
-          <span className="dot"></span>
-          {label}
-        </span>
-        <h2>{title}</h2>
-        {children && <p>{children}</p>}
-      </div>
-      {link && (
-        <Link className="btn btn-ghost btn-sm" href={link.href}>
-          {link.text} <span className="arr">→</span>
-        </Link>
-      )}
-    </div>
-  );
-}
-
 /** Two measured case studies and a real client review. */
-export function HomeResults() {
+export function ClientResults({ title, children, white = false }: { title: string; children: ReactNode; white?: boolean }) {
   const review = TESTIMONIALS[0];
   return (
-    <section className="sec">
+    <section className={white ? "sec hm-white" : "sec"}>
       <div className="wrap">
         <Head
           label="Client results"
-          title="Real results for real local businesses."
+          title={title}
           link={{ href: "/case-studies", text: "All case studies" }}
         >
-          Numbers from Google Search Console and Google Business Profile, with a full write-up for each client.
+          {children}
         </Head>
         <div className="hm-three">
           {PROJECTS.slice(0, 2).map((project) => (
@@ -71,6 +46,14 @@ export function HomeResults() {
         </div>
       </div>
     </section>
+  );
+}
+
+export function HomeResults() {
+  return (
+    <ClientResults title="Real results for real local businesses.">
+      Numbers from Google Search Console and Google Business Profile, with a full write-up for each client.
+    </ClientResults>
   );
 }
 
@@ -363,13 +346,27 @@ export function HomeFit() {
 
 export function HomePosts() {
   return (
-    <section className="sec hm-white">
+    <GuideCards title="Local SEO, explained plainly." posts={POSTS.slice(0, 3)}>
+      Practical guides for local business owners who want to understand what they are paying for.
+    </GuideCards>
+  );
+}
+
+/** Three article cards. */
+export function GuideCards({ title, children, posts, white = true }: {
+  title: string;
+  children: ReactNode;
+  posts: Post[];
+  white?: boolean;
+}) {
+  return (
+    <section className={white ? "sec hm-white" : "sec"}>
       <div className="wrap">
-        <Head label="From the blog" title="Local SEO, explained plainly." link={{ href: "/blog", text: "All articles" }}>
-          Practical guides for local business owners who want to understand what they are paying for.
+        <Head label="From the blog" title={title} link={{ href: "/blog", text: "All articles" }}>
+          {children}
         </Head>
         <div className="hm-three">
-          {POSTS.slice(0, 3).map((post) => (
+          {posts.map((post) => (
             <Link className="hm-card hm-post rv" href={`/blog/${post.slug}`} key={post.slug}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={post.cover.thumbnail} alt="" width={640} height={360} loading="lazy" decoding="async" />
