@@ -52,7 +52,7 @@ export const PROJECTS: readonly Project[] = [
   {
     name: "Elite Septic Service",
     category: "Septic Service (USA)",
-    cover: "/assets/case-studies/elite-screen.webp",
+    cover: "/assets/case-studies/elite-website.webp",
     alt: "Elite Septic Service homepage with a free estimate form",
     summary:
       "How a service website and Google Business Profile help East Texas homeowners find and call a septic company.",
