@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
+import { Testimonials } from "@/components/Testimonials";
 import { JsonLd } from "@/components/JsonLd";
 import { SocialIcon } from "@/components/SocialIcon";
 import { PROFILE_IMAGE, SITE_URL, SOCIAL, pageMeta } from "@/lib/site";
@@ -297,6 +298,7 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <Testimonials />
       <CtaBand title="Let's get your business found." />
     </>
   );

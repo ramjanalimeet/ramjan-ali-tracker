@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { QuoteForm, type QuoteServiceId } from "@/components/QuoteForm";
+import { RatingLink } from "@/components/Rating";
 import { AVATAR } from "@/lib/site";
 
 /**
@@ -38,6 +39,7 @@ export function HirePopup({ onClose, initialService }: { onClose: () => void; in
             <span>
               <i aria-hidden="true" /> Usually replies within 24 hours
             </span>
+            <RatingLink />
           </div>
           <button type="button" className="hire-x" onClick={close} aria-label="Close">
             ×
