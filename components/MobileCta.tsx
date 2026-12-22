@@ -6,11 +6,12 @@ import { useEffect, useState } from "react";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { AVATAR, SITE_NAME } from "@/lib/site";
 import { WEBSITE_DESIGN } from "@/lib/services";
+import { TOOLS_PATH } from "@/lib/tools";
 
 const HirePopup = dynamic(() => import("./HirePopup").then((mod) => mod.HirePopup), { ssr: false });
 
 const HIDE_KEY = "mcta-hidden";
-/** Pages where the bar stays out of the way: contact and every legal page. */
+/** Pages where the bar stays out of the way: contact, every legal page and (below) the free tools. */
 const NO_BAR = new Set(["/contact", ...LEGAL_PAGES.map((p) => p.href)]);
 
 /**
@@ -25,8 +26,9 @@ export function MobileCta() {
   const [design, setDesign] = useState(false);
   const [on, setOn] = useState(false);
   const pathname = usePathname();
-  const designFirst = design || pathname.replace(/\/$/, "") === WEBSITE_DESIGN.href;
-  const noBar = NO_BAR.has(pathname.replace(/\/$/, "") || "/");
+  const path = pathname.replace(/\/$/, "") || "/";
+  const designFirst = design || path === WEBSITE_DESIGN.href;
+  const noBar = NO_BAR.has(path) || path === TOOLS_PATH || path.startsWith(`${TOOLS_PATH}/`);
 
   useEffect(() => {
     try {

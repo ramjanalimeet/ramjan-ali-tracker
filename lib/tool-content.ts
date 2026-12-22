@@ -8,6 +8,9 @@ export type ToolContent = {
   /** The page heading; the part between stars is highlighted. */
   heading: string;
   lead: string;
+  /** Headings above the steps and the questions. */
+  how: string;
+  asked: string;
   steps: [title: string, text: string][];
   about: { title: string; text: string[] };
   tips: { title: string; items: string[] };
@@ -30,6 +33,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Create a direct Google review link for your business from its Place ID, with a ready text message and email to send. Free, no sign-up.",
     heading: "Free *Google review link* generator.",
     lead: "Make a link that opens the review window for your business straight away, plus a message you can send to customers today.",
+    how: "How to create a Google review link.",
+    asked: "Google review link questions.",
     steps: [
       ["Find your Place ID", "Open Google's Place ID Finder, search for your business and copy the code."],
       ["Paste it here", "Add your business name too, so the messages are ready to send."],
@@ -79,6 +84,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Make a free QR code for your Google review link, website, menu or booking page. Download PNG or SVG. No sign-up, no expiry, no tracking.",
     heading: "Free *QR code* generator for local businesses.",
     lead: "Turn your review link, website or menu into a QR code you can print on cards, invoices, vans and shop windows.",
+    how: "How to make a QR code for your business.",
+    asked: "QR code questions.",
     steps: [
       ["Paste your link", "Use the full address, starting with https."],
       ["Choose a size", "PNG for screens and small prints, SVG for signs and vans."],
@@ -128,6 +135,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Write a polite reply to a good or bad Google review in seconds. Three tones to choose from, ready to copy. Free, with no sign-up.",
     heading: "Free *review reply* generator.",
     lead: "Choose the star rating, add a detail or two and get three polite replies. Works for happy, mixed and unhappy customers.",
+    how: "How to reply to a Google review.",
+    asked: "Questions about replying to reviews.",
     steps: [
       ["Pick the rating", "The reply changes with the number of stars."],
       ["Add a detail", "Name the job or the problem, so it does not read like a copy."],
@@ -177,6 +186,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Find out how many 5-star reviews you need to raise your Google rating to 4.5, 4.7 or higher, and how long it will take. Free calculator.",
     heading: "How many *5-star reviews* do you need?",
     lead: "Enter your rating today and the one you want. The calculator shows how many new 5-star reviews it takes, and roughly how long.",
+    how: "How to use the review calculator.",
+    asked: "Google rating questions.",
     steps: [
       ["Add your numbers", "Your rating and the number of reviews, as shown on Google."],
       ["Choose a target", "Pick the rating you would like customers to see."],
@@ -226,6 +237,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Check your Google Business Profile with 17 simple questions. Get a score out of 100 and a list of what to fix first. Free, no sign-up or login.",
     heading: "Free *Google Business Profile* checker.",
     lead: "Open your profile next to this page and tick what is already done. You get a score and the most useful fixes, in order.",
+    how: "How to check your Google Business Profile.",
+    asked: "Google Business Profile questions.",
     steps: [
       ["Open your profile", "Search for your business name on Google while signed in."],
       ["Tick what is true", "Be honest. An empty box is only a task, not a failure."],
@@ -279,6 +292,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Write and check your Google Business Profile description: 750-character counter, preview of the first lines and warnings for links and offers.",
     heading: "Google *business description* checker.",
     lead: "Paste your description to count characters, see what people read first and find things Google does not want in it.",
+    how: "How to write a Google business description.",
+    asked: "Business description questions.",
     steps: [
       ["Paste your text", "Or write a new one directly in the box."],
       ["Add service and town", "The tool checks whether both are easy to find in the text."],
@@ -332,6 +347,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Compare your business name, address and phone across Google, Yelp, Facebook and other listings. See what is wrong and what is only a format difference.",
     heading: "Free *NAP consistency* checker.",
     lead: "NAP means name, address and phone. Paste yours from each listing to see which ones are wrong, and which are only written differently.",
+    how: "How to check your business listings.",
+    asked: "Questions about NAP and listings.",
     steps: [
       ["Add the correct details", "Use the name, address and phone on your website."],
       ["Paste your listings", "Copy them from Google, Yelp, Facebook, Bing and your trade directories."],
@@ -381,6 +398,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Build tagged links for your Google Business Profile, posts, QR codes and emails, and see in Google Analytics which ones bring visitors. Free.",
     heading: "*UTM link builder* for Google Business Profile.",
     lead: "Add tags to your links, so Google Analytics can show which visits came from your profile, a post, a QR code or an email.",
+    how: "How to add UTM tags to a link.",
+    asked: "UTM link questions.",
     steps: [
       ["Add your page", "The address people should land on."],
       ["Choose the place", "Pick where the link will be used, and the tags are filled in for you."],
@@ -430,6 +449,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Preview how your page title and meta description can look on Google. Checks the pixel width, keyword and length, and gives you the HTML to copy.",
     heading: "Free *Google snippet* preview.",
     lead: "Type a page title and description to see how they can look in Google results, before you publish.",
+    how: "How to write a title and description for Google.",
+    asked: "Title and description questions.",
     steps: [
       ["Write a title", "Put the service and town near the start."],
       ["Write a description", "Say what the customer gets and what to do next."],
@@ -479,6 +500,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Create LocalBusiness schema in JSON-LD for plumbers, dentists, restaurants and 20 other business types. Opening hours and service areas included.",
     heading: "Free *local business schema* generator.",
     lead: "Fill in your details and copy code that tells Google and AI tools who you are, where you work and when you are open.",
+    how: "How to add schema to your website.",
+    asked: "Local business schema questions.",
     steps: [
       ["Choose your type", "Pick the closest match. An exact type is better than a general one."],
       ["Fill in your details", "They must be the same as on your website and Google profile."],
@@ -532,6 +555,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Turn your questions and answers into valid FAQPage schema and matching HTML. Learn what FAQ schema still does after Google's 2026 change. Free.",
     heading: "Free *FAQ schema* generator.",
     lead: "Type your questions and answers once. Get valid JSON-LD code, plus the matching text for your page.",
+    how: "How to add FAQ schema to a page.",
+    asked: "FAQ schema questions.",
     steps: [
       ["Add real questions", "Use what customers ask on the phone and in emails."],
       ["Answer in plain words", "Give the answer in the first sentence, then add detail."],
@@ -581,6 +606,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Create a robots.txt file and choose which AI bots can read your site: GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and more. Free, with warnings.",
     heading: "*Robots.txt* generator for search and AI bots.",
     lead: "Keep Google in, keep private folders out, and decide for yourself which AI tools may read your website.",
+    how: "How to create a robots.txt file.",
+    asked: "Robots.txt questions.",
     steps: [
       ["List private folders", "For example the cart, the login or internal search pages."],
       ["Decide about AI", "Search bots and training bots are separate. You can allow one and block the other."],
@@ -630,6 +657,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Combine your services and towns into a list of local keywords, with near me, cost and emergency searches. Copy or download as CSV. Free.",
     heading: "Free *local keyword* generator.",
     lead: "Enter your services and towns to get the searches local customers type, ready to copy or download.",
+    how: "How to find local keywords.",
+    asked: "Local keyword questions.",
     steps: [
       ["List your services", "Use the words customers use, not internal names."],
       ["List your towns", "Only places you really serve and want work from."],
@@ -679,6 +708,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Get a list of questions to ask ChatGPT, Gemini and Perplexity, to see if they recommend your local business. Includes a free tracking sheet.",
     heading: "Does *ChatGPT recommend* your business?",
     lead: "Get the questions real customers would ask an AI assistant about your trade and town, with a sheet to track the answers.",
+    how: "How to check if ChatGPT knows your business.",
+    asked: "AI visibility questions.",
     steps: [
       ["Add your business", "Your trade, main service and town are enough to start."],
       ["Ask in new chats", "Use ChatGPT, Gemini and Perplexity, with a fresh chat for each question."],
@@ -728,6 +759,8 @@ export const TOOL_CONTENT: Record<ToolSlug, ToolContent> = {
       "Work out what extra calls from Google are worth: jobs, sales, profit, return and the number of calls you need to break even. Free calculator.",
     heading: "Free *local SEO ROI* calculator.",
     lead: "See what more calls would mean for your business, and how many you need before SEO pays for itself.",
+    how: "How to work out your SEO return.",
+    asked: "Questions about SEO cost and return.",
     steps: [
       ["Add the cost", "What you pay, or would pay, for SEO each month."],
       ["Add your numbers", "Extra calls, how many become jobs, the job value and your profit."],

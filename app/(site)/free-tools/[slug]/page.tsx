@@ -9,6 +9,7 @@ import { ToolCards } from "@/components/ToolCards";
 import { AiQuestions, KeywordGenerator, RoiCalculator } from "@/components/tools/planning";
 import { DescriptionChecker, NapChecker, UtmBuilder } from "@/components/tools/profile";
 import { ProfileChecker, QrCode, ReviewCalculator, ReviewLink, ReviewReply } from "@/components/tools/reviews";
+import { ToolStage } from "@/components/tools/ui";
 import { BusinessSchema, FaqSchema, RobotsTxt, SnippetPreview } from "@/components/tools/website";
 import { SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 import { TOOL_CONTENT } from "@/lib/tool-content";
@@ -114,6 +115,9 @@ export default async function ToolPage({ params }: Props) {
             {after}
           </h1>
           <p className="lead">{c.lead}</p>
+          <ToolStage>
+            <App />
+          </ToolStage>
           <ul className="tl-trust">
             {["Free to use", "No sign-up", "Your text stays in your browser"].map((x) => (
               <li key={x}>
@@ -122,14 +126,13 @@ export default async function ToolPage({ params }: Props) {
               </li>
             ))}
           </ul>
-          <App />
           <noscript>
             <p className="tl-note">This tool needs JavaScript. Please turn it on in your browser.</p>
           </noscript>
         </div>
       </section>
 
-      <Section white label="How to use it" title="Three quick steps.">
+      <Section white label="How to use it" title={c.how}>
         <ol className="hm-steps tl-steps">
           {c.steps.map(([title, text]) => (
             <li className="hm-card rv" key={title}>
@@ -154,7 +157,7 @@ export default async function ToolPage({ params }: Props) {
       <ServiceEnd
         whiteFaq
         faq={c.faq}
-        faqTitle="Common questions."
+        faqTitle={c.asked}
         guides={c.guides}
         guidesTitle="Read next."
         guidesIntro="Free guides on the same subject."

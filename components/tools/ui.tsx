@@ -1,6 +1,6 @@
 "use client";
 
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, Fragment, type ReactNode, createContext, useContext, useEffect, useRef, useState } from "react";
 
 /** Form values that start as an example, so the result can be seen before typing. `keep` holds values Clear leaves alone. */
 export function useExample<T extends Record<string, string>>(example: T, keep: Partial<T> = {}) {
@@ -61,32 +61,89 @@ export function Field({ label, hint, error, rows, options, type = "text", ...inp
 
 export const Row = ({ children }: { children: ReactNode }) => <div className="tl-row">{children}</div>;
 
+const Restart = createContext(() => {});
+
+/** Around a tool on its page: "Show the example" starts the tool again from the beginning. */
+export function ToolStage({ children }: { children: ReactNode }) {
+  const [round, setRound] = useState(0);
+  return (
+    <Restart value={() => setRound((n) => n + 1)}>
+      <Fragment key={round}>{children}</Fragment>
+    </Restart>
+  );
+}
+
+/** Extra fields, closed until they are needed. */
+export const More = ({ title, children }: { title: string; children: ReactNode }) => (
+  <details className="tl-more">
+    <summary>{title}</summary>
+    <div>{children}</div>
+  </details>
+);
+
 /** The tool itself: what you type on the left, the result on the right. */
-export function ToolBox({ children, result, onClear, resultTitle = "Your result" }: {
+export function ToolBox({ children, result, onClear, title = "Your details", resultTitle = "Your result" }: {
   children: ReactNode;
   result: ReactNode;
   onClear?: () => void;
+  title?: string;
   resultTitle?: string;
 }) {
+  const restart = useContext(Restart);
+  const [own, setOwn] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const out = useRef<HTMLDivElement>(null);
   return (
     // Keeps what people type out of any session recording.
     <div className="tl-box" data-clarity-mask="true">
-      <form className="tl-in" onSubmit={(e) => e.preventDefault()}>
+      <form className="tl-in" ref={form} onSubmit={(e) => e.preventDefault()}>
         <div className="tl-head">
-          <h2>Your details</h2>
-          {onClear && (
-            <button type="button" className="tl-link" onClick={onClear}>
-              Clear example
-            </button>
-          )}
+          <h2>
+            <i aria-hidden="true">1</i>
+            {title}
+          </h2>
         </div>
+        {onClear && (
+          <p className="tl-example">
+            <span>{own ? "Now add your own details." : "This is an example."}</span>
+            {own ? (
+              <button type="button" className="tl-link" onClick={restart}>
+                Show the example
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-dark btn-sm"
+                onClick={() => {
+                  onClear();
+                  setOwn(true);
+                  form.current?.querySelector<HTMLElement>("input, textarea, select")?.focus();
+                }}
+              >
+                Use my details
+              </button>
+            )}
+          </p>
+        )}
         {children}
+        <button
+          type="button"
+          className="btn btn-accent tl-jump"
+          onClick={() => out.current?.scrollIntoView({ behavior: "smooth", block: "start" })}
+        >
+          See the result <span className="arr">↓</span>
+        </button>
       </form>
-      <div className="tl-out">
-        <div className="tl-head">
-          <h2>{resultTitle}</h2>
+      <div className="tl-out" ref={out}>
+        <div>
+          <div className="tl-head">
+            <h2>
+              <i aria-hidden="true">2</i>
+              {resultTitle}
+            </h2>
+          </div>
+          {result}
         </div>
-        {result}
       </div>
     </div>
   );

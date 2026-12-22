@@ -1,7 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { type Check, Checks, CopyButton, Field, Note, Output, Row, Stats, ToolBox, parseUrl, useExample } from "./ui";
+import {
+  type Check,
+  Checks,
+  CopyButton,
+  Field,
+  More,
+  Note,
+  Output,
+  Row,
+  Stats,
+  ToolBox,
+  parseUrl,
+  useExample,
+} from "./ui";
 
 const LIMIT = 750;
 const VISIBLE = 250;
@@ -31,16 +44,25 @@ export function DescriptionChecker() {
           ? { state: "warn", text: "Take the phone number out. The profile already has a call button." }
           : { state: "good", text: "No phone number." },
         /\b\d+\s?% off\b|\bdiscount|\bcoupon|\bspecial offer|\bon sale\b|\bcheapest\b/i.test(text)
-          ? { state: "warn", text: "This sounds like an offer. Google asks you to keep prices and promotions out of the description." }
+          ? {
+              state: "warn",
+              text: "This sounds like an offer. Google asks you to keep prices and promotions out of the description.",
+            }
           : { state: "good", text: "No sales offers." },
         caps.length || /[!?]{2,}/.test(text)
-          ? { state: "warn", text: `Avoid capital letters and repeated marks${caps.length ? `: ${[...new Set(caps)].slice(0, 3).join(", ")}` : ""}.` }
+          ? {
+              state: "warn",
+              text: `Avoid capital letters and repeated marks${caps.length ? `: ${[...new Set(caps)].slice(0, 3).join(", ")}` : ""}.`,
+            }
           : { state: "good", text: "Calm, easy to read text." },
         ...(f.service.trim()
           ? [
               has(f.service, first)
                 ? ({ state: "good", text: `“${f.service.trim()}” is in the first lines.` } as const)
-                : ({ state: "warn", text: `Mention “${f.service.trim()}” in the first ${VISIBLE} characters.` } as const),
+                : ({
+                    state: "warn",
+                    text: `Mention “${f.service.trim()}” in the first ${VISIBLE} characters.`,
+                  } as const),
             ]
           : []),
         ...(f.town.trim()
@@ -75,7 +97,10 @@ export function DescriptionChecker() {
               </p>
             </div>
             <Checks items={checks} />
-            <Note>Google often shows only the start until someone taps “More”, so the first {VISIBLE} characters matter most.</Note>
+            <Note>
+              Google often shows only the start until someone taps “More”, so the first {VISIBLE} characters matter
+              most.
+            </Note>
           </>
         ) : (
           <p className="tl-empty">Paste or write your description.</p>
@@ -93,16 +118,52 @@ export function DescriptionChecker() {
 
 type Listing = { site: string; name: string; address: string; phone: string };
 const EXAMPLE: Listing[] = [
-  { site: "My website", name: "Green Valley Plumbing LLC", address: "120 North Main Street, Suite 4, Springfield, IL 62701", phone: "(217) 555-0100" },
-  { site: "Google", name: "Green Valley Plumbing", address: "120 N Main St Ste 4, Springfield, IL 62701", phone: "+1 217-555-0100" },
-  { site: "Yelp", name: "Green Valley Plumbing LLC", address: "88 Oak Avenue, Springfield, IL 62701", phone: "217.555.0199" },
+  {
+    site: "My website",
+    name: "Green Valley Plumbing LLC",
+    address: "120 North Main Street, Suite 4, Springfield, IL 62701",
+    phone: "(217) 555-0100",
+  },
+  {
+    site: "Google",
+    name: "Green Valley Plumbing",
+    address: "120 N Main St Ste 4, Springfield, IL 62701",
+    phone: "+1 217-555-0100",
+  },
+  {
+    site: "Yelp",
+    name: "Green Valley Plumbing LLC",
+    address: "88 Oak Avenue, Springfield, IL 62701",
+    phone: "217.555.0199",
+  },
 ];
 const BLANK: Listing = { site: "", name: "", address: "", phone: "" };
 
 const SHORT: Record<string, string> = {
-  street: "st", avenue: "ave", road: "rd", drive: "dr", lane: "ln", boulevard: "blvd", court: "ct", place: "pl", square: "sq",
-  highway: "hwy", parkway: "pkwy", suite: "ste", unit: "ste", apartment: "apt", north: "n", south: "s", east: "e", west: "w",
-  floor: "fl", building: "bldg", limited: "ltd", company: "co", incorporated: "inc", and: "",
+  street: "st",
+  avenue: "ave",
+  road: "rd",
+  drive: "dr",
+  lane: "ln",
+  boulevard: "blvd",
+  court: "ct",
+  place: "pl",
+  square: "sq",
+  highway: "hwy",
+  parkway: "pkwy",
+  suite: "ste",
+  unit: "ste",
+  apartment: "apt",
+  north: "n",
+  south: "s",
+  east: "e",
+  west: "w",
+  floor: "fl",
+  building: "bldg",
+  limited: "ltd",
+  company: "co",
+  incorporated: "inc",
+  and: "",
 };
 const LEGAL = /\b(llc|ltd|inc|co|corp|plc|pty)\b/g;
 const words = (s: string) =>
@@ -135,7 +196,8 @@ export function compareNap(key: "name" | "address" | "phone", a: string, b: stri
 export function NapChecker() {
   const [list, setList] = useState(EXAMPLE);
   const [main, ...rest] = list;
-  const set = (i: number, key: keyof Listing, value: string) => setList((l) => l.map((x, n) => (n === i ? { ...x, [key]: value } : x)));
+  const set = (i: number, key: keyof Listing, value: string) =>
+    setList((l) => l.map((x, n) => (n === i ? { ...x, [key]: value } : x)));
   const keys = ["name", "address", "phone"] as const;
   const label = { name: "Name", address: "Address", phone: "Phone" };
   const rows = rest
@@ -149,7 +211,12 @@ export function NapChecker() {
   const wrong = rows.flatMap((r) => r.checks).filter((c) => c.state === "different" || c.state === "missing").length;
   return (
     <ToolBox
-      onClear={() => setList([{ ...BLANK, site: "My website" }, { ...BLANK, site: "Google" }])}
+      onClear={() =>
+        setList([
+          { ...BLANK, site: "My website" },
+          { ...BLANK, site: "Google" },
+        ])
+      }
       resultTitle="How your listings compare"
       result={
         rows.length && keys.some((k) => main[k].trim()) ? (
@@ -187,7 +254,14 @@ export function NapChecker() {
       {list.map((l, i) => (
         <fieldset className="tl-group" key={i}>
           <legend>{i === 0 ? "Correct details" : `Listing ${i}`}</legend>
-          {i > 0 && <Field label="Where is it?" value={l.site} onChange={(e) => set(i, "site", e.target.value)} placeholder="Yelp, Facebook, Bing" />}
+          {i > 0 && (
+            <Field
+              label="Where is it?"
+              value={l.site}
+              onChange={(e) => set(i, "site", e.target.value)}
+              placeholder="Yelp, Facebook, Bing"
+            />
+          )}
           <Field label="Business name" value={l.name} onChange={(e) => set(i, "name", e.target.value)} />
           <Field label="Address" value={l.address} onChange={(e) => set(i, "address", e.target.value)} />
           <Field label="Phone" type="tel" value={l.phone} onChange={(e) => set(i, "phone", e.target.value)} />
@@ -199,7 +273,11 @@ export function NapChecker() {
         </fieldset>
       ))}
       {list.length < 9 && (
-        <button type="button" className="btn btn-ghost btn-sm tl-self" onClick={() => setList((all) => [...all, BLANK])}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm tl-self"
+          onClick={() => setList((all) => [...all, BLANK])}
+        >
           + Add a listing
         </button>
       )}
@@ -256,13 +334,18 @@ export function UtmBuilder() {
             />
           )}
           <Note>
-            In Google Analytics, open Reports, then Acquisition, then Traffic acquisition, and choose “Session campaign” to see
-            these visits.
+            In Google Analytics, open Reports, then Acquisition, then Traffic acquisition, and choose “Session campaign”
+            to see these visits.
           </Note>
         </>
       }
     >
-      <Field label="Page address" {...bind("url")} placeholder="https://www.yourwebsite.com/" error={f.url.trim() !== "" && !url && "This is not a full web address."} />
+      <Field
+        label="Page address"
+        {...bind("url")}
+        placeholder="https://www.yourwebsite.com/"
+        error={f.url.trim() !== "" && !url && "This is not a full web address."}
+      />
       <Field
         label="Where will you use the link?"
         value={f.place}
@@ -275,14 +358,16 @@ export function UtmBuilder() {
           set("campaign", tags.campaign);
         }}
       />
-      <Row>
-        <Field label="Source" {...bind("source")} hint="Who sends the visitor" />
-        <Field label="Medium" {...bind("medium")} hint="The type of link" />
-      </Row>
-      <Row>
-        <Field label="Campaign" {...bind("campaign")} hint="Your name for it" />
-        <Field label="Content (optional)" {...bind("content")} hint="To tell two links apart" />
-      </Row>
+      <More title="Change the tags">
+        <Row>
+          <Field label="Source" {...bind("source")} hint="Who sends the visitor" />
+          <Field label="Medium" {...bind("medium")} hint="The type of link" />
+        </Row>
+        <Row>
+          <Field label="Campaign" {...bind("campaign")} hint="Your name for it" />
+          <Field label="Content (optional)" {...bind("content")} hint="To tell two links apart" />
+        </Row>
+      </More>
     </ToolBox>
   );
 }
