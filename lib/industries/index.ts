@@ -1,6 +1,5 @@
 import { CLEANING } from "./cleaning";
 import { EXTERIOR } from "./exterior";
-import { EXPANDED_INDUSTRIES } from "./expansion";
 import { INTERIOR } from "./interior";
 import { LOCAL_BUSINESS_INDUSTRIES } from "./local-businesses";
 import { OUTDOOR } from "./outdoor";
@@ -32,7 +31,6 @@ const ALL_TRADES: Industry[] = [
   ...CLEANING,
   ...OUTDOOR,
   ...SPECIALTY,
-  ...EXPANDED_INDUSTRIES,
   ...LOCAL_BUSINESS_INDUSTRIES,
 ];
 
@@ -43,9 +41,6 @@ const ALL_TRADES: Industry[] = [
  * generate city × trade combinations or keyword-variant pages.
  */
 export const INDUSTRIES: Industry[] = ALL_TRADES;
-
-/** Kept for the hub API; all researched trades now have a dedicated page. */
-export const ALSO_SERVED: { slug: string; name: string; category: CategoryId }[] = [];
 
 /** Hand-written industry pages that live in their own folders under app/(site)/industries. */
 const CUSTOM: IndustryLink[] = [
@@ -70,7 +65,6 @@ export const ALL_INDUSTRIES: IndustryLink[] = [
   ...CUSTOM.filter((c) => c.slug === "home-services-seo"),
 ];
 
-/** Every trade served, with or without a dedicated page. */
-export const TRADE_COUNT = ALL_INDUSTRIES.length + ALSO_SERVED.length;
+export const TRADE_COUNT = ALL_INDUSTRIES.length;
 
 export const getIndustry = (slug: string) => INDUSTRIES.find((i) => i.slug === slug);

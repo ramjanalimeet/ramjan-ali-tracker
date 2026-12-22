@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ind = getIndustry((await params).slug);
   if (!ind) return {};
   const seo = industrySeo(ind);
-  return pageMeta({ ...seo, path: `/industries/${ind.slug}`, noindex: !isIndexedIndustry(ind.slug, ind.category) });
+  return pageMeta({ ...seo, path: `/industries/${ind.slug}`, noindex: !isIndexedIndustry(ind.category) });
 }
 
 const GENERAL_INCLUDED = [

@@ -9,7 +9,6 @@ import { AiMock, MapMock } from "@/components/Mocks";
 import { COUNTRY_DEEP } from "@/lib/countries-deep";
 import { GLOBAL_COUNTRIES, getGlobalCity, slugifyPlace } from "@/lib/global-locations";
 import { getCityGuide } from "@/lib/global-cities";
-import { isIndexedCity } from "@/lib/index-policy";
 import { type FaqItem, SITE_URL, faqSchema, pageMeta } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -49,7 +48,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: titleFor(city, country.name),
     description: fallbackDescription(city, country.name),
     path: `/locations/countries/${country.slug}/${citySlug}`,
-    noindex: !isIndexedCity(country.slug, citySlug),
   });
 }
 
@@ -307,14 +305,14 @@ export default async function GlobalCityPage({ params }: Props) {
 
       <section className="sec tight">
         <div className="wrap rv">
-          <span className="eyebrow">More {country.name} city guides</span>
+          <span className="eyebrow">Local SEO in {country.name}</span>
           <div className="chips" style={{ marginTop: 6 }}>
             {otherCities.map((name) => (
               <Link className="chip" href={`/locations/countries/${country.slug}/${slugifyPlace(name)}`} key={name}>
                 {name} →
               </Link>
             ))}
-            <Link className="chip" href={`/locations/countries/${country.slug}`}>All {country.name} cities →</Link>
+            <Link className="chip" href={`/locations/countries/${country.slug}`}>{country.name} guide →</Link>
           </div>
         </div>
       </section>
