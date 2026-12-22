@@ -2,7 +2,7 @@ import Link from "next/link";
 import "./case-studies.css";
 import { PROJECTS, type Project } from "@/lib/case-projects";
 
-function ProjectCard({ project, heading: Heading }: { project: Project; heading: "h2" | "h3" }) {
+export function ProjectCard({ project, heading: Heading }: { project: Project; heading: "h2" | "h3" }) {
   return (
     <article className="case-result-card rv">
       <Link className="case-result-image" href={project.href} aria-label={`${project.detailLabel}: ${project.name}`}>

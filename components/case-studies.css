@@ -169,6 +169,7 @@
   min-height: 46px;
   padding: 10px 8px;
   font-size: 14.5px;
+  white-space: nowrap;
 }
 @media (max-width: 960px) {
   .case-results-grid {

@@ -1,4 +1,6 @@
-/* Home page sections below the hero (components/HomeSections). */
+/* Home page sections below the hero (components/HomeSections).
+   One type scale for all of them, well under the hero title:
+   section title 34px, card title 20px, text 16px. */
 .hm-white {
   background: #fff;
 }
@@ -6,609 +8,512 @@
   display: flex;
   align-items: end;
   justify-content: space-between;
-  gap: 24px 40px;
-  margin-bottom: 40px;
+  gap: 20px 40px;
+  margin-bottom: 32px;
+}
+.hm-head > div {
+  max-width: 660px;
 }
 .hm-head .btn {
   flex: none;
 }
-:is(.hm-head, .hm-side, .hm-promises, .hm-fit, .hm-places) h2,
-:is(.hm-white, .alt) > .wrap > .sec-head:has(+ .hm-services, + .hm-steps) h2,
-.hm-faq .sec-head h2 {
-  font-size: clamp(32px, 4vw, 50px);
+.hm-head h2,
+.hm-faq .sec-head h2,
+.hm-cta .band h2 {
+  font-size: clamp(26px, 2.7vw, 34px);
+  line-height: 1.12;
   text-wrap: balance;
 }
-.hm-head h2 {
-  max-width: 18ch;
+.hm-head .pill {
+  margin-bottom: 14px;
 }
-
-/* Client results */
-.hm-results {
+.hm-white .hm-head .pill {
+  background: var(--bg);
+}
+.hm-head p {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.hm-two,
+.hm-three {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
-.hm-result {
+.hm-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Cards: white on the grey sections, grey on the white ones */
+.hm-card,
+.hm-service {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  align-items: start;
+  padding: 26px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 28px;
+  border-radius: 24px;
+  color: var(--ink);
   text-decoration: none;
 }
-.hm-result > img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+.hm-white :is(.hm-card, .hm-service) {
+  background: var(--bg);
+  border-color: transparent;
 }
-.hm-result-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 28px 30px 30px;
+:is(.hm-card, .hm-service, .hm-places) h3,
+.hm-three .case-result-body h3 {
+  font-size: 20px;
+  line-height: 1.2;
 }
-.hm-result h3 {
-  font-size: 24px;
-}
-.hm-result p {
-  margin-top: 6px;
-  font-size: 16px;
-  color: var(--mute);
-}
-.hm-figure {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin: 24px 0;
-}
-.hm-figure b {
-  font-size: clamp(64px, 8vw, 108px);
-  font-weight: 600;
-  letter-spacing: -0.06em;
-  line-height: 0.9;
-}
-.hm-figure span {
-  max-width: 17ch;
-  font-size: 17px;
-  line-height: 1.35;
+:is(.hm-card, .hm-service) p {
+  margin: 10px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
   color: var(--ink-2);
 }
-.hm-result ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0 0 24px;
-  padding: 18px 0 0;
-  border-top: 1px solid var(--line);
-  list-style: none;
+a.hm-card {
+  transition:
+    border-color 0.3s,
+    box-shadow 0.4s var(--ease);
 }
-.hm-result li b {
-  display: block;
+a.hm-card:hover {
+  border-color: #bfc4b5;
+  box-shadow: 0 26px 44px -30px rgb(17 18 16 / 40%);
+}
+
+/* Client results */
+.hm-three .case-result-body > p {
+  font-size: 15.5px;
+}
+.hm-three .case-result-metrics b {
   font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
 }
-.hm-result li span {
-  display: block;
-  font-size: 14.5px;
-  line-height: 1.4;
-  color: var(--mute);
-}
-.hm-result .go {
-  margin-top: auto;
-}
-.hm-quote {
-  margin: 20px 0 0;
-  padding: clamp(28px, 4vw, 52px);
+.hm-review {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 28px;
   background: var(--panel);
   border-radius: 28px;
 }
-.hm-quote .stars5 {
+.hm-review .stars5 {
   display: block;
 }
-.hm-quote blockquote {
-  max-width: 40ch;
-  margin: 18px 0 22px;
-  font-size: clamp(23px, 3vw, 38px);
+.hm-review blockquote {
+  margin: 20px 0 28px;
+  font-size: 20px;
   font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.22;
-  text-wrap: pretty;
+  letter-spacing: -0.02em;
+  line-height: 1.42;
 }
-.hm-quote figcaption {
-  font-size: 16px;
+.hm-review figcaption {
+  display: grid;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid var(--panel-line);
+  font-size: 15px;
   color: var(--ink-2);
 }
-.hm-quote a {
+.hm-review b {
+  color: var(--ink);
+}
+.hm-review a {
+  justify-self: start;
+  margin-top: 8px;
   color: var(--ink);
   text-underline-offset: 3px;
 }
 
-/* Two services, each with its search result */
-.hm-services {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
+/* Services: the search result above the text */
 .hm-service {
-  display: flex;
-  flex-direction: column;
-  gap: 34px;
-  padding: 38px 38px 0;
-  overflow: hidden;
-  background: var(--panel);
-  border-radius: 28px;
+  padding: 12px 12px 26px;
 }
-.hm-service.dark {
-  background: var(--dark);
-  color: #fff;
+.hm-service > :not(.mock) {
+  margin-inline: 14px;
 }
-.hm-service h3 {
-  font-size: clamp(27px, 2.8vw, 36px);
-}
-.hm-service p {
-  max-width: 50ch;
-  margin: 14px 0 22px;
-  font-size: 17px;
-  color: var(--ink-2);
-}
-.hm-service.dark .hm-service-text p {
-  color: #c9ccc2;
-}
-/* The mock-up sits on the bottom edge of the panel. */
 .hm-service .mock {
-  min-height: 0;
-  margin-top: auto;
-  padding: 0;
-  background: none;
-  place-items: end center;
+  flex: 1;
+  width: 100%;
+  min-height: 330px;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: var(--panel);
+  border-radius: 16px;
 }
-.hm-service .mcard {
-  max-width: 460px;
-  padding: 20px 22px 14px;
-  border-radius: 20px 20px 0 0;
-  color: var(--ink);
+.hm-service .btn {
+  margin-top: 20px;
 }
-/* The AI answer has no map, so its rows are taller and both cards line up. */
-.hm-service.dark .mrow {
-  padding: 19px 0;
+/* Niches and markets */
+.hm-niche {
+  position: relative;
+  padding-right: 76px;
 }
-.hm-service .mcard p {
-  margin: 0 0 6px;
+.hm-niche span {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--bg);
+  transition: background 0.25s;
 }
-.hm-signals {
+.hm-niche:hover span,
+.hm-niche:last-child span {
+  background: var(--accent);
+}
+.hm-niche:last-child {
+  background: var(--panel);
+  border-color: transparent;
+}
+.hm-places {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px 32px;
-  margin-top: 20px;
-  padding: 22px 30px;
-  border: 1px solid var(--line);
-  border-radius: 28px;
+  gap: 18px 40px;
+  margin-top: 36px;
 }
-.hm-signals p {
-  flex: none;
-  max-width: 20ch;
-  margin: 0;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-}
-.hm-signals ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.hm-places p {
+  margin: 6px 0 0;
   font-size: 15.5px;
   color: var(--ink-2);
 }
-.hm-signals li {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.hm-signals svg {
-  flex: none;
-  color: var(--accent-deep);
+.hm-places .chips {
+  max-width: 620px;
+  margin: 0;
+  justify-content: flex-end;
 }
 
-/* Niches: heading beside a list of links */
-.hm-niches {
+/* The system: four moments joined by a line */
+.hm-flow {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 72px;
-  align-items: start;
-}
-.hm-side p {
-  max-width: 44ch;
-  margin: 20px 0 28px;
-  color: var(--ink-2);
-}
-.hm-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--ink);
 }
-.hm-list a {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) 44px;
-  gap: 20px;
-  align-items: center;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
-  text-decoration: none;
-  transition: padding 0.35s var(--ease);
+.hm-flow li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
 }
-.hm-list h3 {
-  font-size: clamp(25px, 2.6vw, 34px);
+.hm-flow li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 25px;
+  left: 64px;
+  right: -16px;
+  border-top: 2px dashed #c3c7ba;
 }
-.hm-list p {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.45;
+.hm-flow .hm-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.hm-flow h3 {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.hm-flow p {
+  margin: 8px 0 20px;
+  font-size: 15.5px;
+  line-height: 1.55;
   color: var(--ink-2);
 }
-.hm-arrow {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--card);
-  border: 1px solid var(--line);
-  transition: background 0.25s;
+/* "What I do" and "You get" */
+.hm-flow div,
+.hm-steps div {
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 16px;
+  background: var(--panel);
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.45;
 }
-.hm-list a:hover {
-  padding-left: 12px;
-}
-.hm-list a:hover .hm-arrow {
-  background: var(--accent);
-  border-color: var(--accent);
+.hm-flow b,
+.hm-steps b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 14px;
+  color: var(--panel-accent);
 }
 
-/* Four steps on one line */
+/* Steps */
 .hm-steps {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
   margin: 0;
   padding: 0;
   list-style: none;
   counter-reset: step;
 }
 .hm-steps li {
-  position: relative;
-  padding: 66px 28px 0 0;
   counter-increment: step;
+  padding: 22px 14px 14px;
 }
-.hm-steps li::before {
-  content: counter(step);
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff;
-  font-weight: 600;
-}
-.hm-steps li:last-child::before {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.hm-steps li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 21px;
-  left: 44px;
-  right: 0;
-  height: 2px;
-  background: #c3c7ba;
-}
-.hm-steps h3 {
-  font-size: 24px;
+.hm-steps li > :not(div) {
+  margin-inline: 8px;
 }
 .hm-steps p {
-  margin: 10px 0 0;
-  font-size: 16px;
-  line-height: 1.55;
-  color: var(--ink-2);
+  margin-bottom: 20px;
 }
-
-/* Promises beside the fit check, then the markets */
-.hm-trust {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 72px;
+.hm-steps li::before {
+  margin-left: 8px;
 }
-.hm-promises ul:not(.ticks) {
-  margin: 34px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.hm-promises li {
-  display: flex;
-  gap: 20px;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-}
+.hm-steps li::before,
 .hm-icon {
-  flex: none;
+  content: counter(step);
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 20px;
+  border-radius: 13px;
   background: var(--accent);
   color: var(--accent-ink);
+  font-weight: 600;
 }
 .hm-icon svg {
-  width: 23px;
-  height: 23px;
-}
-.hm-promises h3 {
-  font-size: 22px;
-}
-.hm-promises p {
-  margin: 8px 0 0;
-  font-size: 16.5px;
-  color: var(--ink-2);
-}
-.hm-fit {
-  padding: 38px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 28px;
-}
-.hm-fit h2 {
-  font-size: clamp(27px, 2.8vw, 36px);
-}
-.hm-fit h3 {
-  margin: 24px 0 6px;
-  font-size: 18px;
-}
-.hm-fit ul {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.5;
-}
-.hm-places {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 72px;
-  align-items: center;
-  margin-top: 72px;
-  padding-top: 40px;
-  border-top: 1px solid var(--line);
-}
-.hm-places h2 {
-  font-size: clamp(27px, 2.8vw, 36px);
-}
-.hm-places p {
-  max-width: 48ch;
-  margin: 10px 0 0;
-  font-size: 16.5px;
-  color: var(--ink-2);
-}
-.hm-places .chips {
-  margin: 0;
+  width: 21px;
+  height: 21px;
 }
 
-/* Articles: the newest one large, two beside it */
-.hm-posts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: 1fr 1fr;
-  gap: 28px 44px;
+/* Fit check */
+.hm-card.good {
+  background: var(--panel);
 }
-.hm-post:last-child {
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+.hm-card ul {
+  margin: 12px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
 }
+
+/* Articles */
 .hm-post {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 24px;
-  align-items: center;
-  text-decoration: none;
+  padding: 12px 12px 22px;
 }
-.hm-post:first-child {
-  grid-row: span 2;
-  display: block;
+.hm-post > :not(img) {
+  margin-inline: 12px;
 }
 .hm-post img {
   width: 100%;
   height: auto;
-  border-radius: 20px;
-  border: 1px solid var(--line);
-}
-.hm-post:first-child > div {
-  margin-top: 22px;
-}
-.hm-post h3 {
-  font-size: 21px;
-  line-height: 1.15;
-}
-.hm-post:first-child h3 {
-  font-size: clamp(25px, 2.5vw, 32px);
-}
-.hm-post p {
-  margin: 10px 0;
-  font-size: 16px;
-  color: var(--ink-2);
+  margin-bottom: 20px;
+  border-radius: 16px;
 }
 .hm-post small {
-  display: block;
-  margin-top: 10px;
-  font-size: 14px;
+  margin-top: auto;
+  padding-top: 18px;
+  font-size: 13.5px;
   color: var(--mute);
-}
-.hm-post:hover h3 {
-  text-decoration: underline;
-  text-decoration-color: var(--accent-deep);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
 }
 
 /* Questions: heading beside the answers */
 .hm-faq .wrap {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 72px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 28px 72px;
   align-items: start;
 }
 .hm-faq .sec-head {
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 12px;
   margin: 0;
 }
 .hm-faq .sec-head p {
   justify-self: start;
   margin: 0;
+  font-size: 16px;
 }
+/* The shared label, drawn like the hero's */
 .hm-faq .eyebrow {
-  display: none;
+  margin-bottom: 16px;
+  padding: 7px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.hm-faq .eyebrow::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4caf50;
 }
 .hm-faq .faq {
   max-width: none;
-  border-top: 1px solid var(--ink);
+}
+.hm-faq .faq summary {
+  font-size: 17px;
+}
+.hm-faq .faq details:first-child summary {
+  padding-top: 0;
+}
+.hm-faq .faq details:first-child summary::after {
+  top: -4px;
 }
 
 @media (max-width: 960px) {
-  .hm-niches,
-  .hm-trust,
-  .hm-places,
-  .hm-faq .wrap {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+  .hm-three,
+  .hm-steps,
+  .hm-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .hm-signals {
+  .hm-flow li:nth-child(2)::after {
+    display: none;
+  }
+  .hm-review {
+    grid-column: 1 / -1;
+  }
+  .hm-places {
     flex-direction: column;
     align-items: start;
   }
-  .hm-signals p {
-    max-width: none;
+  .hm-places .chips {
+    justify-content: flex-start;
   }
-  .hm-places {
-    margin-top: 44px;
-    padding-top: 32px;
-    gap: 20px;
-  }
-  /* Steps run down the page */
-  .hm-steps {
+  .hm-faq .wrap {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .hm-steps li {
-    padding: 8px 0 32px 64px;
-  }
-  .hm-steps li:last-child {
-    padding-bottom: 0;
-  }
-  .hm-steps li:not(:last-child)::after {
-    top: 44px;
-    bottom: 0;
-    left: 21px;
-    right: auto;
-    width: 2px;
-    height: auto;
   }
 }
-@media (max-width: 760px) {
-  .hm-results,
-  .hm-services,
-  .hm-posts {
+@media (max-width: 660px) {
+  .hm-two,
+  .hm-three,
+  .hm-steps {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 16px;
+    gap: 14px;
   }
   .hm-head {
     flex-direction: column;
     align-items: start;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
   }
-  .hm-result,
-  .hm-quote,
-  .hm-service,
-  .hm-signals,
-  .hm-fit {
-    border-radius: 22px;
+  .hm-card {
+    padding: 22px 20px;
+    border-radius: 20px;
   }
-  .hm-result-body {
-    padding: 22px 20px 24px;
-  }
-  .hm-figure {
-    gap: 14px;
-    margin: 18px 0;
-  }
-  .hm-figure span {
-    font-size: 15.5px;
-  }
-  .hm-quote {
-    margin-top: 16px;
-    padding: 26px 22px;
+  .hm-niche {
+    padding-right: 70px;
   }
   .hm-service {
-    gap: 26px;
-    padding: 28px 20px 0;
+    padding: 10px 10px 22px;
+    border-radius: 20px;
   }
-  .hm-service p {
-    font-size: 16px;
+  .hm-service .mock {
+    min-height: 0;
+    padding: 18px 14px;
   }
-  .hm-service.dark .mrow {
-    padding: 10px 0;
+  .hm-review {
+    padding: 24px 22px;
+    border-radius: 24px;
   }
-  .hm-signals {
-    margin-top: 16px;
-    padding: 22px 20px;
-  }
-  .hm-list a {
-    grid-template-columns: minmax(0, 1fr) 44px;
-    gap: 4px 16px;
-    padding: 18px 0;
-  }
-  .hm-list p {
-    grid-row: 2;
-  }
-  .hm-arrow {
-    grid-area: 1 / 2 / span 2;
-  }
-  .hm-promises ul:not(.ticks) {
-    margin-top: 22px;
-  }
-  .hm-promises li {
-    gap: 16px;
-    padding: 20px 0;
-  }
-  .hm-fit {
-    padding: 26px 20px;
-  }
-  .hm-post:first-child {
-    grid-row: auto;
-    margin-bottom: 8px;
-  }
-  .hm-post:not(:first-child) {
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-  .hm-post:not(:first-child) img {
-    aspect-ratio: 1;
-    object-fit: cover;
-    border-radius: 14px;
-  }
-  .hm-post:not(:first-child) h3 {
+  .hm-review blockquote {
     font-size: 18px;
   }
-  .hm-post:not(:first-child) p {
+  /* Number and title on one line, to keep the steps short */
+  .hm-steps li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+  }
+  .hm-steps li::before {
+    margin: 0 0 0 6px;
+  }
+  .hm-steps li > :is(p, div) {
+    grid-column: 1 / -1;
+  }
+  .hm-steps p {
+    margin-block: 14px 16px;
+  }
+  /* The line runs down the page beside the text */
+  .hm-flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .hm-flow li {
+    padding: 0 0 30px 62px;
+  }
+  .hm-flow li:last-child {
+    padding-bottom: 0;
+  }
+  .hm-flow .hm-icon {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .hm-flow h3 {
+    padding-top: 9px;
+  }
+  .hm-flow p {
+    margin-bottom: 14px;
+  }
+  .hm-flow li:not(:last-child)::after {
+    display: block;
+    top: 52px;
+    bottom: 8px;
+    left: 21px;
+    right: auto;
+    border-top: 0;
+    border-left: 2px dashed #c3c7ba;
+  }
+  .hm-card:has(> .hm-icon) {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+  }
+  .hm-card > .hm-icon {
+    margin: 0;
+  }
+  .hm-card > .hm-icon ~ p {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+  }
+  /* Articles: small picture beside the title */
+  .hm-post {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 0 14px;
+    align-items: center;
+    padding: 10px;
+  }
+  .hm-post > :not(img) {
+    margin-inline: 0;
+  }
+  .hm-post img {
+    grid-row: 1 / span 2;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 92%;
+    margin: 0;
+  }
+  .hm-post h3 {
+    align-self: end;
+    font-size: 17px;
+  }
+  .hm-post p {
     display: none;
+  }
+  .hm-post small {
+    align-self: start;
+    margin: 0;
+    padding-top: 6px;
+    font-size: 13px;
   }
 }
