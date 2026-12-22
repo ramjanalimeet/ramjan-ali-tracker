@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
-import { AVATAR, EMAIL, SITE_NAME } from "@/lib/site";
+import { EMAIL, LOGO, SITE_NAME } from "@/lib/site";
 import { Icon } from "./Icon";
 
 const LINKS = [
@@ -65,7 +65,7 @@ export function Header() {
         <div className="wrap nav">
           <Link className="logo" href="/" aria-label={`${SITE_NAME}, home`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="logo-img" src={AVATAR} alt="" width={40} height={40} />
+            <img className="logo-img" src={LOGO} alt="" width={40} height={40} />
             <span>{SITE_NAME}</span>
           </Link>
           <nav aria-label="Main">

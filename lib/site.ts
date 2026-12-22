@@ -6,6 +6,8 @@ export const EMAIL = "raakash.meet@gmail.com";
 export const BOOKING_URL = "https://cal.com/ramjanalimeet/book-a-call";
 export const BOOKING_ORIGIN = new URL(BOOKING_URL).origin;
 /** Square headshot used in the contact bar and the Hire popup. */
+/** The "A." mark, the same file as the favicon. */
+export const LOGO = "/favicon.svg";
 export const AVATAR = "/assets/ramjan-ali-avatar.webp";
 export const PROFILE_IMAGE = {
   url: "/assets/ramjan-ali-akash-portrait.webp",

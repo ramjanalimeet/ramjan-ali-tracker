@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Testimonials } from "@/components/Testimonials";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
+import { Icon } from "@/components/Icon";
 import { HowItWorks } from "@/components/HowItWorks";
 import { PostCards } from "@/components/PostCards";
 import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
@@ -139,6 +140,9 @@ export default function HomePage() {
               </span>
             </div>
             <div className="badge b2">
+              <span className="spark">
+                <Icon name="store" />
+              </span>
               <span>
                 Local businesses only<small>One market, one measurable goal</small>
               </span>
