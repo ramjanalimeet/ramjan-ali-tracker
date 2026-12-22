@@ -6,7 +6,7 @@ const title = "Wolfpixel Design Agency Overview";
 const description = "An overview of Wolfpixel’s public portfolio for SaaS companies and startups.";
 
 const SITE_IMAGE = {
-  src: "/assets/case-studies/wolfpixel-site-thumbnail.webp",
+  src: "/assets/case-studies/wolfpixel-screen.webp",
   alt: "Wolfpixel homepage introducing its product and brand design services",
 };
 

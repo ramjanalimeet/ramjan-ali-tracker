@@ -29,7 +29,7 @@ const OVERVIEW_THUMBNAILS: Readonly<Record<string, string>> = {
 export function overviewImage(slug: string, fallbackAlt: string) {
   const alt = OVERVIEW_THUMBNAILS[slug];
   return alt
-    ? { src: `/assets/case-studies/${slug}-site-thumbnail.webp`, alt }
+    ? { src: `/assets/case-studies/${slug}-screen.webp`, alt }
     : { src: caseOverviewCover(slug), alt: fallbackAlt };
 }
 
@@ -40,7 +40,7 @@ export const PROJECTS: readonly Project[] = [
   {
     name: ECOVERDE.client,
     category: "Car Detailing (UK)",
-    cover: "/assets/case-studies/ecoverde-site-thumbnail.webp",
+    cover: "/assets/case-studies/ecoverde-screen.webp",
     alt: "Ecoverde homepage with mobile valeting services and booking options",
     photo: { src: "/assets/case-studies/ecoverde-card.webp", alt: "A vehicle being foam washed by Ecoverde" },
     summary: "Local SEO and AI visibility work for an eco-friendly mobile valeting service in West London.",
@@ -52,7 +52,7 @@ export const PROJECTS: readonly Project[] = [
   {
     name: "Elite Septic Service",
     category: "Septic Service (USA)",
-    cover: "/assets/case-studies/elite-site-thumbnail.webp",
+    cover: "/assets/case-studies/elite-screen.webp",
     alt: "Elite Septic Service homepage with a free estimate form",
     summary:
       "How a service website and Google Business Profile help East Texas homeowners find and call a septic company.",
@@ -64,7 +64,7 @@ export const PROJECTS: readonly Project[] = [
   {
     name: "Wolfpixel",
     category: "Design Agency",
-    cover: "/assets/case-studies/wolfpixel-site-thumbnail.webp",
+    cover: "/assets/case-studies/wolfpixel-screen.webp",
     alt: "Wolfpixel homepage introducing its product and brand design services",
     summary:
       "A design agency for SaaS companies and startups, with a portfolio spanning product design, branding and websites.",

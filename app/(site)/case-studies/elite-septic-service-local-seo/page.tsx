@@ -13,7 +13,7 @@ const title = "Elite Septic Service: From Google Maps to a phone call";
 const description = "A client case study from Lufkin and Jasper on connecting a septic service website with its Google Business Profile and measuring calls.";
 
 const SITE_IMAGE = {
-  src: "/assets/case-studies/elite-site-thumbnail.webp",
+  src: "/assets/case-studies/elite-screen.webp",
   alt: "Elite Septic Service homepage with a free estimate form",
 };
 
