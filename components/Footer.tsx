@@ -92,8 +92,11 @@ export function Footer() {
         <div className="fbot">
           <span>© {new Date().getFullYear()} Ramjan Ali Akash · Local SEO &amp; AI Visibility for Local Businesses</span>
           <span>
-            <Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link> · Dhaka, Bangladesh · GMT+6 ·
-            replies within 24h
+            <Link href="/privacy-policy">Privacy</Link> · <Link href="/terms">Terms</Link> ·{" "}
+            <button type="button" className="link-btn" data-cookie-settings>
+              Cookie settings
+            </button>{" "}
+            · Dhaka, Bangladesh · GMT+6 · replies within 24h
           </span>
         </div>
       </div>

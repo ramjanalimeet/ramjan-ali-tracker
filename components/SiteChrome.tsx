@@ -1,4 +1,5 @@
 import { BookingPopup } from "@/components/BookingPopup";
+import { CookieConsent } from "@/components/CookieConsent";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
@@ -21,6 +22,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <MobileCta />
       <SiteEffects />
       <BookingPopup />
+      <CookieConsent />
     </>
   );
 }

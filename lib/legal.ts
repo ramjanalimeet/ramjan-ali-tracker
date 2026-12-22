@@ -10,7 +10,7 @@ export const LEGAL_PAGES = [
 ] as const;
 
 /** Date the legal pages were last reviewed. Update it whenever a policy changes. */
-export const LEGAL_UPDATED = "2026-10-13";
+export const LEGAL_UPDATED = "2026-12-22";
 
 export const OWNER = {
   name: "Ramjan Ali Akash",
