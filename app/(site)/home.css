@@ -1,0 +1,614 @@
+/* Home page sections below the hero (components/HomeSections). */
+.hm-white {
+  background: #fff;
+}
+.hm-head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px 40px;
+  margin-bottom: 40px;
+}
+.hm-head .btn {
+  flex: none;
+}
+:is(.hm-head, .hm-side, .hm-promises, .hm-fit, .hm-places) h2,
+:is(.hm-white, .alt) > .wrap > .sec-head:has(+ .hm-services, + .hm-steps) h2,
+.hm-faq .sec-head h2 {
+  font-size: clamp(32px, 4vw, 50px);
+  text-wrap: balance;
+}
+.hm-head h2 {
+  max-width: 18ch;
+}
+
+/* Client results */
+.hm-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.hm-result {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  text-decoration: none;
+}
+.hm-result > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.hm-result-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 30px 30px;
+}
+.hm-result h3 {
+  font-size: 24px;
+}
+.hm-result p {
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--mute);
+}
+.hm-figure {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 24px 0;
+}
+.hm-figure b {
+  font-size: clamp(64px, 8vw, 108px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+.hm-figure span {
+  max-width: 17ch;
+  font-size: 17px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.hm-result ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 24px;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.hm-result li b {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.hm-result li span {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--mute);
+}
+.hm-result .go {
+  margin-top: auto;
+}
+.hm-quote {
+  margin: 20px 0 0;
+  padding: clamp(28px, 4vw, 52px);
+  background: var(--panel);
+  border-radius: 28px;
+}
+.hm-quote .stars5 {
+  display: block;
+}
+.hm-quote blockquote {
+  max-width: 40ch;
+  margin: 18px 0 22px;
+  font-size: clamp(23px, 3vw, 38px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.22;
+  text-wrap: pretty;
+}
+.hm-quote figcaption {
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.hm-quote a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+/* Two services, each with its search result */
+.hm-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.hm-service {
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+  padding: 38px 38px 0;
+  overflow: hidden;
+  background: var(--panel);
+  border-radius: 28px;
+}
+.hm-service.dark {
+  background: var(--dark);
+  color: #fff;
+}
+.hm-service h3 {
+  font-size: clamp(27px, 2.8vw, 36px);
+}
+.hm-service p {
+  max-width: 50ch;
+  margin: 14px 0 22px;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.hm-service.dark .hm-service-text p {
+  color: #c9ccc2;
+}
+/* The mock-up sits on the bottom edge of the panel. */
+.hm-service .mock {
+  min-height: 0;
+  margin-top: auto;
+  padding: 0;
+  background: none;
+  place-items: end center;
+}
+.hm-service .mcard {
+  max-width: 460px;
+  padding: 20px 22px 14px;
+  border-radius: 20px 20px 0 0;
+  color: var(--ink);
+}
+/* The AI answer has no map, so its rows are taller and both cards line up. */
+.hm-service.dark .mrow {
+  padding: 19px 0;
+}
+.hm-service .mcard p {
+  margin: 0 0 6px;
+}
+.hm-signals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 20px;
+  padding: 22px 30px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+.hm-signals p {
+  flex: none;
+  max-width: 20ch;
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.hm-signals ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15.5px;
+  color: var(--ink-2);
+}
+.hm-signals li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.hm-signals svg {
+  flex: none;
+  color: var(--accent-deep);
+}
+
+/* Niches: heading beside a list of links */
+.hm-niches {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: start;
+}
+.hm-side p {
+  max-width: 44ch;
+  margin: 20px 0 28px;
+  color: var(--ink-2);
+}
+.hm-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ink);
+}
+.hm-list a {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) 44px;
+  gap: 20px;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  transition: padding 0.35s var(--ease);
+}
+.hm-list h3 {
+  font-size: clamp(25px, 2.6vw, 34px);
+}
+.hm-list p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.hm-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition: background 0.25s;
+}
+.hm-list a:hover {
+  padding-left: 12px;
+}
+.hm-list a:hover .hm-arrow {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Four steps on one line */
+.hm-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.hm-steps li {
+  position: relative;
+  padding: 66px 28px 0 0;
+  counter-increment: step;
+}
+.hm-steps li::before {
+  content: counter(step);
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+.hm-steps li:last-child::before {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.hm-steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 21px;
+  left: 44px;
+  right: 0;
+  height: 2px;
+  background: #c3c7ba;
+}
+.hm-steps h3 {
+  font-size: 24px;
+}
+.hm-steps p {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* Promises beside the fit check, then the markets */
+.hm-trust {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 72px;
+}
+.hm-promises ul:not(.ticks) {
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-promises li {
+  display: flex;
+  gap: 20px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+}
+.hm-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.hm-icon svg {
+  width: 23px;
+  height: 23px;
+}
+.hm-promises h3 {
+  font-size: 22px;
+}
+.hm-promises p {
+  margin: 8px 0 0;
+  font-size: 16.5px;
+  color: var(--ink-2);
+}
+.hm-fit {
+  padding: 38px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+}
+.hm-fit h2 {
+  font-size: clamp(27px, 2.8vw, 36px);
+}
+.hm-fit h3 {
+  margin: 24px 0 6px;
+  font-size: 18px;
+}
+.hm-fit ul {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.hm-places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 72px;
+  align-items: center;
+  margin-top: 72px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.hm-places h2 {
+  font-size: clamp(27px, 2.8vw, 36px);
+}
+.hm-places p {
+  max-width: 48ch;
+  margin: 10px 0 0;
+  font-size: 16.5px;
+  color: var(--ink-2);
+}
+.hm-places .chips {
+  margin: 0;
+}
+
+/* Articles: the newest one large, two beside it */
+.hm-posts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: 28px 44px;
+}
+.hm-post:last-child {
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.hm-post {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px;
+  align-items: center;
+  text-decoration: none;
+}
+.hm-post:first-child {
+  grid-row: span 2;
+  display: block;
+}
+.hm-post img {
+  width: 100%;
+  height: auto;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+}
+.hm-post:first-child > div {
+  margin-top: 22px;
+}
+.hm-post h3 {
+  font-size: 21px;
+  line-height: 1.15;
+}
+.hm-post:first-child h3 {
+  font-size: clamp(25px, 2.5vw, 32px);
+}
+.hm-post p {
+  margin: 10px 0;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.hm-post small {
+  display: block;
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.hm-post:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-deep);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* Questions: heading beside the answers */
+.hm-faq .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 72px;
+  align-items: start;
+}
+.hm-faq .sec-head {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin: 0;
+}
+.hm-faq .sec-head p {
+  justify-self: start;
+  margin: 0;
+}
+.hm-faq .eyebrow {
+  display: none;
+}
+.hm-faq .faq {
+  max-width: none;
+  border-top: 1px solid var(--ink);
+}
+
+@media (max-width: 960px) {
+  .hm-niches,
+  .hm-trust,
+  .hm-places,
+  .hm-faq .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .hm-signals {
+    flex-direction: column;
+    align-items: start;
+  }
+  .hm-signals p {
+    max-width: none;
+  }
+  .hm-places {
+    margin-top: 44px;
+    padding-top: 32px;
+    gap: 20px;
+  }
+  /* Steps run down the page */
+  .hm-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hm-steps li {
+    padding: 8px 0 32px 64px;
+  }
+  .hm-steps li:last-child {
+    padding-bottom: 0;
+  }
+  .hm-steps li:not(:last-child)::after {
+    top: 44px;
+    bottom: 0;
+    left: 21px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+}
+@media (max-width: 760px) {
+  .hm-results,
+  .hm-services,
+  .hm-posts {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 16px;
+  }
+  .hm-head {
+    flex-direction: column;
+    align-items: start;
+    margin-bottom: 28px;
+  }
+  .hm-result,
+  .hm-quote,
+  .hm-service,
+  .hm-signals,
+  .hm-fit {
+    border-radius: 22px;
+  }
+  .hm-result-body {
+    padding: 22px 20px 24px;
+  }
+  .hm-figure {
+    gap: 14px;
+    margin: 18px 0;
+  }
+  .hm-figure span {
+    font-size: 15.5px;
+  }
+  .hm-quote {
+    margin-top: 16px;
+    padding: 26px 22px;
+  }
+  .hm-service {
+    gap: 26px;
+    padding: 28px 20px 0;
+  }
+  .hm-service p {
+    font-size: 16px;
+  }
+  .hm-service.dark .mrow {
+    padding: 10px 0;
+  }
+  .hm-signals {
+    margin-top: 16px;
+    padding: 22px 20px;
+  }
+  .hm-list a {
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 4px 16px;
+    padding: 18px 0;
+  }
+  .hm-list p {
+    grid-row: 2;
+  }
+  .hm-arrow {
+    grid-area: 1 / 2 / span 2;
+  }
+  .hm-promises ul:not(.ticks) {
+    margin-top: 22px;
+  }
+  .hm-promises li {
+    gap: 16px;
+    padding: 20px 0;
+  }
+  .hm-fit {
+    padding: 26px 20px;
+  }
+  .hm-post:first-child {
+    grid-row: auto;
+    margin-bottom: 8px;
+  }
+  .hm-post:not(:first-child) {
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .hm-post:not(:first-child) img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+  .hm-post:not(:first-child) h3 {
+    font-size: 18px;
+  }
+  .hm-post:not(:first-child) p {
+    display: none;
+  }
+}
