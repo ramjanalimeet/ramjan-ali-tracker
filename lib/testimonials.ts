@@ -32,7 +32,12 @@ export const TESTIMONIALS: Testimonial[] = [];
  * buttons. Copy the numbers from the profile and link to it. Example:
  *   { rating: 4.9, count: 23, source: "Google", url: "https://g.page/r/..." }
  */
-export const REVIEW_SUMMARY: { rating: number; count: number; source: string; url: string } | null = null;
+export const REVIEW_SUMMARY: { rating: number; count: number; source: string; url: string } | null = {
+  rating: 5,
+  count: 1,
+  source: "Upwork",
+  url: "https://www.upwork.com/freelancers/~019f566407000563f8",
+};
 
 /** Real clients, shown as circles under the hero buttons. Use their own photos, with permission. Never use stock photos here. */
 export const CLIENT_FACES = [
