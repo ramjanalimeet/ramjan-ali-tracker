@@ -17,7 +17,7 @@ export function TrustRow() {
             {REVIEW_SUMMARY.count} reviews)
           </a>
         ) : (
-          <b>Recommended by our clients</b>
+          <b>Highly recommended by our clients</b>
         )}
       </span>
     </div>
