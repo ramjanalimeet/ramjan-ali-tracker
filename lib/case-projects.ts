@@ -9,14 +9,12 @@ export type Project = {
   cover: string;
   alt: string;
   summary: string;
+  highlights: readonly { value: string; label: string }[];
   website: string;
   href: string;
-};
-
-/** A full case study: a real photo and measured results, first number shown largest. */
-export type FeaturedProject = Project & {
-  photo: { src: string; alt: string };
-  highlights: { value: string; label: string }[];
+  detailLabel: string;
+  /** A real photo of the client's work, shown at the top of a full case study. */
+  photo?: { src: string; alt: string };
 };
 
 const OVERVIEW_THUMBNAILS: Readonly<Record<string, string>> = {
@@ -37,10 +35,11 @@ export function overviewImage(slug: string, fallbackAlt: string) {
 
 const ECOVERDE = CASE_STUDIES[0];
 
-export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
+/** Every project on the case studies page, full case studies first. */
+export const PROJECTS: readonly Project[] = [
   {
     name: ECOVERDE.client,
-    category: "Mobile car detailing, West London",
+    category: "Car Detailing (UK)",
     cover: "/assets/case-studies/ecoverde-site-thumbnail.webp",
     alt: "Ecoverde homepage with mobile valeting services and booking options",
     photo: { src: "/assets/case-studies/ecoverde-card.webp", alt: "A vehicle being foam washed by Ecoverde" },
@@ -48,43 +47,20 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     highlights: ECOVERDE.highlights.slice(0, 3).map(({ after, label }) => ({ value: after, label })),
     website: ECOVERDE.website,
     href: `/case-studies/${ECOVERDE.slug}`,
+    detailLabel: "Read case study",
   },
   {
     name: "Elite Septic Service",
-    category: "Septic service, East Texas",
+    category: "Septic Service (USA)",
     cover: "/assets/case-studies/elite-site-thumbnail.webp",
     alt: "Elite Septic Service homepage with a free estimate form",
-    photo: {
-      src: "/assets/case-studies/elite-card.webp",
-      alt: "Elite Septic Service technician working on a septic system",
-    },
     summary:
       "How a service website and Google Business Profile help East Texas homeowners find and call a septic company.",
-    highlights: [...ELITE_SEPTIC_METRICS],
+    highlights: ELITE_SEPTIC_METRICS,
     website: ELITE_SEPTIC_WEBSITE,
     href: ELITE_SEPTIC_PATH,
+    detailLabel: "Read case study",
   },
-];
-
-const overview = (slug: string): Project => {
-  const o = CASE_OVERVIEWS.find((item) => item.slug === slug)!;
-  const image = overviewImage(slug, o.alt);
-  return {
-    name: o.name,
-    category: o.category,
-    cover: image.src,
-    alt: image.alt,
-    summary: o.summary,
-    website: o.website,
-    href: caseOverviewPath(slug),
-  };
-};
-
-/** Short website overviews, in the order they are shown. */
-export const OVERVIEW_PROJECTS: readonly Project[] = [
-  overview("detailing-knights"),
-  overview("legacy-of-the-heart"),
-  overview("a2-auto-care"),
   {
     name: "Wolfpixel",
     category: "Design Agency",
@@ -92,10 +68,27 @@ export const OVERVIEW_PROJECTS: readonly Project[] = [
     alt: "Wolfpixel homepage introducing its product and brand design services",
     summary:
       "A design agency for SaaS companies and startups, with a portfolio spanning product design, branding and websites.",
+    highlights: [
+      { value: "Product", label: "Digital design" },
+      { value: "Brand", label: "Visual identity" },
+      { value: "Web", label: "Site design" },
+    ],
     website: "https://www.wolfpixel.agency/",
     href: "/case-studies/wolfpixel",
+    detailLabel: "Read overview",
   },
-  overview("deborah-j-birdoes-designs"),
-  overview("aidfast"),
-  overview("shopilier"),
+  ...CASE_OVERVIEWS.map((o) => {
+    const image = overviewImage(o.slug, o.alt);
+    return {
+      name: o.name,
+      category: o.category,
+      cover: image.src,
+      alt: image.alt,
+      summary: o.summary,
+      highlights: [],
+      website: o.website,
+      href: caseOverviewPath(o.slug),
+      detailLabel: "Read overview",
+    };
+  }),
 ];

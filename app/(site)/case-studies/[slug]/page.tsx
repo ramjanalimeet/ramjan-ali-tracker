@@ -12,7 +12,7 @@ import { notFound } from "next/navigation";
 import { AiVisibilityCharts, MapGridCompare, SearchConsoleCharts } from "@/components/charts/CaseCharts";
 import { CtaBand } from "@/components/CtaBand";
 import { JsonLd } from "@/components/JsonLd";
-import { FEATURED_PROJECTS, overviewImage } from "@/lib/case-projects";
+import { PROJECTS, overviewImage } from "@/lib/case-projects";
 import { ALL_CASES, getCase, monthLabel } from "@/lib/case-studies";
 import { INDEX_CASE_OVERVIEWS } from "@/lib/index-policy";
 import { type Playbook, serviceOf } from "@/lib/playbooks";
@@ -228,7 +228,7 @@ export default async function CaseStudyPage({ params }: Props) {
     );
   }
   const url = `${SITE_URL}/case-studies/${c.slug}`;
-  const site = FEATURED_PROJECTS.find((p) => p.href === `/case-studies/${c.slug}`);
+  const site = PROJECTS.find((p) => p.href === `/case-studies/${c.slug}`);
   const period = `${monthLabel(c.period.start, true)} to ${monthLabel(c.period.end, true)}`;
 
   const schema = {

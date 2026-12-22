@@ -2,23 +2,8 @@
 .cs-white {
   background: #fff;
 }
-:is(.cs-features, .cs-cards, .cs-hero, .cs-split, .cs-impact) :is(h1, h2, h3) {
+:is(.cs-hero, .cs-split, .cs-impact) :is(h1, h2, h3) {
   text-wrap: balance;
-}
-.cs-kind {
-  color: var(--mute);
-}
-.cs-site {
-  position: relative;
-  z-index: 1;
-  font-size: 15px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: #b9bdb0;
-  text-underline-offset: 4px;
-}
-.cs-site:hover {
-  text-decoration-color: currentColor;
 }
 
 /* ---------- List page ---------- */
@@ -41,177 +26,8 @@
   max-width: 50ch;
   color: var(--ink-2);
 }
-.cs-features {
-  display: grid;
-  gap: 20px;
-}
-.cs-feature,
-.cs-card {
-  position: relative;
-}
-/* The project name links the whole card. */
-.cs-feature h2 a::after,
-.cs-card h3 a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-}
-.cs-feature a,
-.cs-card h3 a {
-  color: inherit;
-}
-.cs-feature h2 a,
-.cs-card h3 a {
-  text-decoration: none;
-}
-.cs-feature {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  overflow: hidden;
-  background: var(--card);
-  border-radius: 28px;
-}
-.cs-feature:nth-child(even) {
-  background: var(--dark);
-  color: #fff;
-}
-.cs-feature:nth-child(even) > img {
-  order: 1;
-  object-position: right;
-}
-.cs-feature > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.cs-feature-body {
-  padding: 42px;
-}
-.cs-feature h2 {
-  font-size: clamp(28px, 3.2vw, 40px);
-}
-.cs-feature p {
-  margin: 14px 0 0;
-  font-size: 17px;
-  color: var(--ink-2);
-}
-.cs-feature .cs-kind {
-  margin-top: 8px;
-  color: var(--mute);
-}
-.cs-feature:nth-child(even) p,
-.cs-feature:nth-child(even) dt {
-  color: #c3c6bc;
-}
-.cs-feature dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin: 28px 0;
-}
-.cs-feature dl > div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.cs-feature dl > div:first-child {
-  grid-column: 1 / -1;
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 16px;
-  padding-bottom: 22px;
-  border-bottom: 1px solid var(--line);
-}
-.cs-feature:nth-child(even) dl > div:first-child {
-  border-color: #3a3c37;
-}
-.cs-feature dt {
-  font-size: 15px;
-  line-height: 1.35;
-  color: var(--mute);
-}
-.cs-feature dd {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 600;
-  letter-spacing: -0.03em;
-}
-.cs-feature dl > div:first-child dt {
-  max-width: 12ch;
-  font-size: 17px;
-}
-.cs-feature dl > div:first-child dd {
-  font-size: clamp(64px, 8vw, 104px);
-  letter-spacing: -0.06em;
-  line-height: 0.9;
-}
-.cs-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 24px;
-}
-.cs-feature:nth-child(even) .btn {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-.cs-more-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 40px;
-  margin: 72px 0 28px;
-}
-.cs-more-head h2,
 .cs-row-head h2 {
   font-size: clamp(30px, 3.6vw, 44px);
-}
-.cs-more-head p {
-  margin: 0;
-  color: var(--ink-2);
-}
-.cs-cards {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 40px 20px;
-}
-.cs-card {
-  grid-column: span 2;
-  border-radius: 20px;
-}
-/* Seven cards: two rows of two, then a row of three. */
-.cs-cards:not(.three) .cs-card:nth-child(-n + 4) {
-  grid-column: span 3;
-}
-.cs-card > img {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  transition: transform 0.5s var(--ease);
-}
-.cs-card:hover > img {
-  transform: translateY(-4px);
-}
-.cs-card > div {
-  padding: 18px 4px 0;
-}
-.cs-card h3 {
-  font-size: 23px;
-}
-.cs-card p {
-  margin: 8px 0 12px;
-  max-width: 52ch;
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--ink-2);
-}
-.cs-card .cs-kind {
-  margin: 5px 0 0;
-  font-size: 15px;
-  color: var(--mute);
 }
 
 /* What the monthly report measures */
@@ -478,37 +294,13 @@
 .cs-row-head .btn {
   flex: none;
 }
-/* On a white page the two white sections are split by a rule. */
-.cs-white + .cs-white .cs-row-head {
-  padding-top: 56px;
-  border-top: 1px solid var(--line);
-}
-.cs-white + .cs-white {
-  padding-top: 0;
-}
 
 @media (max-width: 960px) {
   .cs-intro,
-  .cs-feature,
   .cs-hero-grid,
   .cs-split,
   .cs-article {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .cs-feature:nth-child(even) > img {
-    order: 0;
-  }
-  .cs-feature > img {
-    height: auto;
-    aspect-ratio: 16 / 9;
-  }
-  .cs-cards,
-  .cs-cards.three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .cs-cards .cs-card,
-  .cs-cards:not(.three) .cs-card:nth-child(-n + 4) {
-    grid-column: auto;
   }
   .cs-measures dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -522,19 +314,10 @@
   .cs-intro {
     margin-bottom: 28px;
   }
-  .cs-feature,
   .cs-results-panel,
   .cs-hero-grid > img {
     border-radius: 22px;
   }
-  .cs-feature-body {
-    padding: 26px 20px 28px;
-  }
-  .cs-more-head {
-    margin-top: 52px;
-  }
-  .cs-cards,
-  .cs-cards.three,
   .cs-measures dl,
   .cs-impact-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -586,10 +369,5 @@
   }
   .cs-lines li {
     font-size: 17px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cs-card > img {
-    transition: none;
   }
 }
