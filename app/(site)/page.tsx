@@ -6,7 +6,8 @@ import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import { HowItWorks } from "@/components/HowItWorks";
 import { PostCards } from "@/components/PostCards";
-import { CITIES, CITY_GROUPS } from "@/lib/cities";
+import { GLOBAL_COUNTRIES } from "@/lib/global-locations";
+import { isIndexedCountry } from "@/lib/index-policy";
 import { TRADE_COUNT } from "@/lib/industries";
 import { JsonLd } from "@/components/JsonLd";
 import { type FaqItem, faqSchema, pageMeta } from "@/lib/site";
@@ -396,13 +397,13 @@ export default function HomePage() {
               suburbs you actually serve, with area pages, local listings and map rankings tracked town by town.
             </p>
             <div className="chips">
-              {CITY_GROUPS.map((g) => (
-                <Link className="chip" href={`/locations#${g.slug}`} key={g.slug}>
-                  {g.name}
+              {GLOBAL_COUNTRIES.filter((c) => isIndexedCountry(c.slug)).map((c) => (
+                <Link className="chip" href={`/locations/countries/${c.slug}`} key={c.slug}>
+                  {c.name}
                 </Link>
               ))}
               <Link className="chip" href="/locations">
-                All {CITIES.length} cities →
+                All {GLOBAL_COUNTRIES.length} countries →
               </Link>
             </div>
           </div>
