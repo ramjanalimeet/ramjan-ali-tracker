@@ -730,51 +730,43 @@ a.chip:hover {
 
 /* Trust line under the hero buttons (TrustRow) */
 .trust {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 14px;
   margin-top: 26px;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.45;
   color: var(--ink-2);
-  text-decoration: none;
+}
+.trust b,
+.trust a {
+  display: block;
 }
 .trust b {
-  display: block;
   font-size: 17px;
   color: var(--ink);
 }
-.trust b i {
+.trust i {
   font-style: normal;
-  letter-spacing: 1px;
   color: #e3a008;
 }
-.trust:hover b {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.trust-site {
-  flex: none;
-  width: 84px;
-  height: 52px;
-  object-fit: cover;
-  border: 2px solid #fff;
-  border-radius: 10px;
-  box-shadow: 0 6px 16px -8px rgba(17, 18, 16, 0.4);
+.trust a {
+  text-underline-offset: 3px;
+  text-decoration-color: var(--accent-deep);
 }
 .trust-faces {
   display: flex;
   flex: none;
 }
 .trust-faces img {
-  width: 44px;
-  height: 44px;
-  object-fit: cover;
-  border: 2px solid #fff;
+  width: 56px;
+  height: 56px;
+  border: 3px solid #fff;
   border-radius: 50%;
+  box-shadow: 0 6px 16px -6px rgba(17, 18, 16, 0.4);
 }
 .trust-faces img + img {
-  margin-left: -12px;
+  margin-left: -14px;
 }
 
 /* inner page hero */

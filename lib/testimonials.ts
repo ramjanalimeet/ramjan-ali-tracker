@@ -21,8 +21,6 @@ export type Testimonial = {
   /** Role and business, or an anonymous description such as "Roofing company owner". */
   business: string;
   location?: string;
-  /** Optional photo of the client under /public, used with permission. Shown in the hero trust row. */
-  photo?: string;
   /** Optional link to the original review (Google, Upwork, Fiverr, LinkedIn). */
   source?: string;
 };
@@ -30,8 +28,14 @@ export type Testimonial = {
 export const TESTIMONIALS: Testimonial[] = [];
 
 /**
- * The real rating on a public review profile, shown with client photos under the
- * hero buttons. Copy the numbers from the profile and link to it. Example:
+ * The real rating on a public review profile, shown under the hero
+ * buttons. Copy the numbers from the profile and link to it. Example:
  *   { rating: 4.9, count: 23, source: "Google", url: "https://g.page/r/..." }
  */
 export const REVIEW_SUMMARY: { rating: number; count: number; source: string; url: string } | null = null;
+
+/** Real clients, photographed at work, shown as circles under the hero buttons. Never use stock photos here. */
+export const CLIENT_FACES = [
+  { photo: "/assets/clients/ecoverde.webp", name: "Ecoverde", alt: "Ecoverde valeter beside the company van" },
+  { photo: "/assets/clients/elite-septic.webp", name: "Elite Septic", alt: "Elite Septic team member beside the company truck" },
+];
