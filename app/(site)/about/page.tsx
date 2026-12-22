@@ -11,7 +11,7 @@ import { MainCta } from "@/components/MainCta";
 
 const TITLE = "About Ramjan Ali Akash | Local SEO & AI Search Specialist";
 const DESCRIPTION =
-  "Meet Ramjan Ali Akash, a Local SEO and AI visibility specialist who helps home service and other local businesses get found on Google, Maps and in AI search.";
+  "Meet Ramjan Ali Akash, a Local SEO and AI visibility specialist for local businesses. I help them get found on Google, Google Maps and in AI search.";
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: "/about", image: PROFILE_IMAGE });
 
@@ -42,13 +42,16 @@ const PRINCIPLES = [
   },
 ];
 
-/** The trades with a full industry page, linked from "Who I work with". */
+/** A cross-section of local businesses, linked from "Who I work with". */
 const CORE_TRADES = [
   { href: "/industries/plumbing-seo", name: "Plumbing" },
   { href: "/industries/hvac-seo", name: "HVAC" },
   { href: "/industries/roofing-seo", name: "Roofing" },
   { href: "/industries/septic-seo", name: "Septic" },
-  { href: "/industries/home-services-seo", name: "Other home services" },
+  { href: "/industries/dentist-seo", name: "Dentist" },
+  { href: "/industries/personal-injury-lawyer-seo", name: "Law Firm" },
+  { href: "/industries/restaurant-seo", name: "Restaurant" },
+  { href: "/industries/auto-repair-seo", name: "Auto Repair" },
 ];
 
 /** Newest guides first, by last update. */
@@ -98,7 +101,7 @@ export default function AboutPage() {
                 Hi, I&apos;m <span className="hl">Ramjan Ali Akash</span>.
               </h1>
               <p className="lead">
-                I&apos;m a Local SEO and GEO &amp; AI visibility specialist. I help local businesses get found on
+                I&apos;m a Local SEO and AI visibility specialist for local businesses. I help you get found on
                 Google, Google Maps and in AI search, and turn that visibility into qualified enquiries.
               </p>
               <div className="cta-row">
@@ -135,11 +138,11 @@ export default function AboutPage() {
         <div className="wrap split">
           <div className="body rv">
             <span className="eyebrow">Who I work with</span>
-            <h2>One growth problem, solved properly.</h2>
+            <h2>Local businesses, one growth problem.</h2>
             <p>
-              Most of my work is for home service businesses: plumbers, HVAC companies, roofers, septic services and
-              other trades whose customers search when something breaks. I also work with other businesses whose
-              customers choose locally, such as auto care, clinics and professional firms.
+              I work with local businesses: the ones people search for nearby, compare on the map and then call, book
+              or visit. That covers home services such as plumbers, HVAC companies, roofers and septic services, as well
+              as auto care, clinics, law firms, restaurants and other businesses whose customers choose locally.
             </p>
             <div className="chips">
               {CORE_TRADES.map((t) => (
@@ -147,6 +150,9 @@ export default function AboutPage() {
                   {t.name} SEO
                 </Link>
               ))}
+              <Link className="chip" href="/industries">
+                All industries →
+              </Link>
             </div>
             <p>
               The common problem is the same: earn a place in the map pack, build trust before the click and make your
