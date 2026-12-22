@@ -316,6 +316,7 @@ export function ProfileChecker() {
   const items: Check[] = todo.slice(0, 5).map((i) => ({ state: "warn", text: i.fix }));
   return (
     <ToolBox
+      title="Tick what is already done"
       resultTitle="Your profile score"
       result={
         <>

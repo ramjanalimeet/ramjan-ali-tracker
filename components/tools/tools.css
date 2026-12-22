@@ -68,22 +68,30 @@
 }
 
 /* Tool page header */
+.tl-hero .crumbs {
+  justify-content: center;
+}
 .tl-hero h1 {
-  max-width: 24ch;
-  font-size: clamp(32px, 3.6vw, 50px);
-  line-height: 1.08;
+  max-width: none;
+  margin-inline: auto;
+  font-size: clamp(31px, 3.5vw, 48px);
+  line-height: 1.1;
+  text-align: center;
   text-wrap: balance;
 }
 .tl-hero .lead {
-  margin-top: 16px;
-  max-width: 680px;
-  font-size: 18.5px;
+  margin: 14px auto 32px;
+  max-width: 640px;
+  font-size: 18px;
+  text-align: center;
+  text-wrap: balance;
 }
 .tl-trust {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 22px;
-  margin: 20px 0 32px;
+  justify-content: center;
+  gap: 8px 26px;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
   font-size: 15px;
@@ -98,7 +106,7 @@
   color: var(--accent-deep);
 }
 .tl-hero {
-  padding-bottom: 72px;
+  padding-bottom: 64px;
 }
 
 /* The tool */
@@ -111,17 +119,81 @@
   border-radius: 26px;
   box-shadow: 0 40px 70px -56px rgb(17 18 16 / 45%);
 }
+.tl-in {
+  padding: 32px;
+}
 .tl-in,
-.tl-out {
+.tl-out > div,
+.tl-more > div {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   align-content: start;
-  padding: 32px;
 }
 .tl-out {
   align-self: stretch;
+  padding: 32px;
   border-left: 1px solid var(--line);
+  border-radius: 0 25px 25px 0;
+  background: #f8fbee;
+  scroll-margin-top: 20px;
+}
+/* The result stays in view beside a long form. */
+.tl-out > div {
+  position: sticky;
+  top: 24px;
+}
+.tl-example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  margin: 0;
+  padding: 10px 10px 10px 18px;
+  border-radius: 16px;
+  background: var(--panel);
+  font-size: 15.5px;
+  font-weight: 500;
+}
+.tl-example .btn {
+  flex: none;
+}
+.tl-example .tl-link {
+  flex: none;
+  padding-inline: 8px;
+}
+.tl-jump {
+  display: none;
+}
+.tl-more {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.tl-more summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.tl-more summary::-webkit-details-marker {
+  display: none;
+}
+.tl-more summary::after {
+  content: "+";
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+}
+.tl-more[open] summary::after {
+  content: "−";
+}
+.tl-more > div {
+  padding: 4px 16px 18px;
 }
 .tl-head {
   display: flex;
@@ -130,8 +202,24 @@
   gap: 16px;
 }
 .tl-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
   font-size: 21px;
   line-height: 1.2;
+}
+.tl-head i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--accent);
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 .tl-out h3 {
   margin: 4px 0 0;
@@ -218,8 +306,7 @@
   float: left;
   width: 100%;
 }
-.tl-group .tl-field :is(input, textarea),
-.tl-hours input[type="time"] {
+.tl-group .tl-field :is(input, textarea) {
   background: var(--card);
 }
 .tl-group .tl-link {
@@ -254,7 +341,9 @@
   gap: 0 14px;
 }
 .tl-hours {
+  display: grid;
   gap: 8px;
+  padding: 0;
 }
 .tl-hours > div {
   display: flex;
@@ -284,6 +373,11 @@
 }
 
 /* Results */
+.tl-out :is(.tl-output, .tl-stats div:not(.main), .tl-list, .tl-questions li) {
+  background: var(--card);
+  box-shadow: 0 0 0 1px #e6ebd3;
+}
+
 .tl-output {
   padding: 18px 20px 20px;
   border-radius: 18px;
@@ -332,7 +426,7 @@
   line-height: 1.5;
   color: var(--mute);
 }
-.tl-out > .btn {
+.tl-out > div > .btn {
   justify-self: start;
 }
 .tl-actions {
@@ -354,6 +448,9 @@
 .tl-stats .main {
   grid-column: 1 / -1;
   background: var(--panel);
+}
+.tl-stats div:last-child:nth-child(even) {
+  grid-column: 1 / -1;
 }
 .tl-stats dt {
   font-size: 14.5px;
@@ -548,6 +645,14 @@
   .tl-out {
     border-left: 0;
     border-top: 1px solid var(--line);
+    border-radius: 0 0 25px 25px;
+  }
+  .tl-out > div {
+    position: static;
+  }
+  .tl-jump {
+    display: flex;
+    justify-content: center;
   }
   .tl-steps.hm-steps {
     grid-template-columns: minmax(0, 1fr);
