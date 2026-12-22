@@ -1,12 +1,12 @@
 /**
  * The site's main call to action: Book Call (opens the booking popup) and
  * Hire Ramjan Ali (opens the Hire form, rendered by MobileCta). Used in every
- * hero and CTA band. `onDark` styles Book Call for dark sections.
+ * hero and CTA band.
  */
-export function MainCta({ onDark = false, short = false }: { onDark?: boolean; short?: boolean }) {
+export function MainCta({ short = false }: { short?: boolean }) {
   return (
     <>
-      <a className={`btn btn-call${onDark ? " on-dark" : ""}`} href="/?book">
+      <a className="btn btn-call" href="/?book">
         <svg className="ph" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
           <path
             fill="currentColor"
