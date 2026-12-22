@@ -1,21 +1,27 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import "./case-studies.css";
+import { MoreCaseStudies } from "./CaseStudyCards";
 import { JsonLd } from "./JsonLd";
 import { SITE_URL } from "@/lib/site";
 
+type Image = { src: string; alt: string };
+
 type HeroProps = {
   name: string;
-  context: string;
   title: string;
   summary: string;
   website: string;
-  image?: { src: string; alt: string };
+  image: Image;
+  /** Short facts under the hero: location, work done, period. */
+  facts: { label: string; value: string }[];
   /** Page path. When set, BreadcrumbList structured data matching the visible breadcrumb is added. */
   path?: string;
 };
 
-export function CaseStudyHero({ name, context, title, summary, website, image, path }: HeroProps) {
+export function CaseStudyHero({ name, title, summary, website, image, facts, path }: HeroProps) {
   return (
-    <header className="case-reading-hero">
+    <header className="cs-hero">
       {path && (
         <JsonLd
           data={{
@@ -37,63 +43,115 @@ export function CaseStudyHero({ name, context, title, summary, website, image, p
             <li aria-current="page">{name}</li>
           </ol>
         </nav>
-        <div className="case-reading-intro">
+        <div className="cs-hero-grid">
           <div>
-            <p className="eyebrow">{context}</p>
             <h1>{title}</h1>
             <p className="lead">{summary}</p>
-            <a className="btn btn-ghost btn-sm" href={website} target="_blank" rel="noopener">Visit website <span aria-hidden="true">↗</span></a>
+            <a className="btn btn-dark" href={website} target="_blank" rel="noopener">
+              Visit website <span aria-hidden="true">↗</span>
+            </a>
           </div>
-          {image && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img className="case-reading-photo" src={image.src} alt={image.alt} width={960} height={540} />
-          )}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={image.src} alt={image.alt} width={960} height={540} fetchPriority="high" />
         </div>
+        <dl className="cs-facts">
+          {facts.map((f) => (
+            <div key={f.label}>
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
     </header>
   );
 }
 
+/** Measured results. The first number is shown largest. */
 export function CaseStudyResults({ source, highlights }: {
   source: string;
   highlights: readonly { label: string; value: string; note?: string }[];
 }) {
   return (
-    <section className="case-reading-results" aria-labelledby="case-results">
+    <section className="cs-results" aria-labelledby="case-results">
       <div className="wrap">
-        <h2 id="case-results">Results at a glance</h2>
-        <p>{source}</p>
-        <dl className="case-reading-metrics">
-          {highlights.map(({ label, value, note }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd><strong>{value}</strong>{note && <small>{note}</small>}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="cs-results-panel rv">
+          <h2 id="case-results">Results at a glance</h2>
+          <dl>
+            {highlights.map(({ label, value, note }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>
+                  <strong>{value}</strong>
+                  {note && <small>{note}</small>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p>Source: {source}</p>
+        </div>
       </div>
     </section>
   );
 }
 
-export function CaseStudySections({ quote }: { quote?: { text: string; name: string; role: string } }) {
+/** The client's homepage in a plain browser frame. */
+export function CaseStudySite({ website, image }: { website: string; image: Image }) {
+  const host = new URL(website).hostname.replace(/^www\./, "");
   return (
-    <section className="sec tight" aria-labelledby="case-audit">
-      <div className="wrap">
-        {quote && (
-          <blockquote className="quote">
-            <p>{quote.text}</p>
-            <cite>{quote.name}, {quote.role}</cite>
-          </blockquote>
-        )}
-        <div className="band">
-          <h2 id="case-audit">Get a Free SEO Audit</h2>
-          <p>Find out which changes could help more customers find your business in search.</p>
-          <div className="cta-row">
-            <Link className="btn btn-hire" href="/?book">Get a Free SEO Audit <span aria-hidden="true">→</span></Link>
-          </div>
-        </div>
+    <figure className="cs-browser">
+      <figcaption>
+        <a href={website} target="_blank" rel="noopener">
+          {host} <span aria-hidden="true">↗</span>
+        </a>
+      </figcaption>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image.src} alt={image.alt} width={960} height={540} loading="lazy" decoding="async" />
+    </figure>
+  );
+}
+
+/** Article text beside something that stays in view, such as the client's website. */
+export function CaseStudyArticle({ aside, children }: { aside: ReactNode; children: ReactNode }) {
+  return (
+    <section className="sec cs-white">
+      <div className="wrap cs-article">
+        <aside>{aside}</aside>
+        <article className="prose">{children}</article>
       </div>
     </section>
+  );
+}
+
+export function CaseStudySections({ current, quote }: {
+  /** Path of this page, left out of the list of other case studies. */
+  current: string;
+  quote?: { text: string; name: string; role: string };
+}) {
+  return (
+    <>
+      {quote && (
+        <section className="sec tight">
+          <div className="wrap">
+            <blockquote className="quote">
+              <p>{quote.text}</p>
+              <cite>{quote.name}, {quote.role}</cite>
+            </blockquote>
+          </div>
+        </section>
+      )}
+      <MoreCaseStudies current={current} />
+      <section className="sec tight" aria-labelledby="case-audit">
+        <div className="wrap">
+          <div className="band">
+            <h2 id="case-audit">Get a Free SEO Audit</h2>
+            <p>Find out which changes could help more customers find your business in search.</p>
+            <div className="cta-row">
+              <Link className="btn btn-hire" href="/?book">Get a Free SEO Audit <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

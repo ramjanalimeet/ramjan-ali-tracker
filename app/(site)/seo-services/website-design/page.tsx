@@ -120,7 +120,7 @@ const SCHEMA = {
       inLanguage: "en",
       isPartOf: { "@id": `${SITE_URL}/#website` },
       about: { "@id": `${url}#service` },
-      primaryImageOfPage: `${SITE_URL}/assets/case-studies/ecoverde-site-thumbnail.webp`,
+      primaryImageOfPage: `${SITE_URL}/assets/case-studies/ecoverde-screen.webp`,
     },
     {
       "@type": "BreadcrumbList",
@@ -202,7 +202,7 @@ export default function WebsiteDesignPage() {
                 <span>ecoverdevaleting.co.uk</span>
               </div>
               <Image
-                src="/assets/case-studies/ecoverde-site-thumbnail.webp"
+                src="/assets/case-studies/ecoverde-screen.webp"
                 alt="Ecoverde’s mobile valeting website, designed by Ramjan Ali Akash, showing quote, call and WhatsApp options"
                 width={960}
                 height={540}

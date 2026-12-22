@@ -4,12 +4,14 @@ import Link from "next/link";
 import { CtaBand } from "@/components/CtaBand";
 import { Faq } from "@/components/Faq";
 import {
+  HomeFit,
   HomeNiches,
   HomePosts,
   HomePromises,
   HomeResults,
   HomeServices,
   HomeSteps,
+  HomeSystem,
 } from "@/components/HomeSections";
 import { Icon } from "@/components/Icon";
 import "./home.css";
@@ -184,15 +186,19 @@ export default function HomePage() {
         </div>
       </section>
       <HomeResults />
+      <HomeSystem />
       <HomeServices />
-      <HomeNiches />
       <HomeSteps />
       <HomePromises />
+      <HomeFit />
+      <HomeNiches />
       <HomePosts />
       <div className="hm-faq">
         <Faq items={FAQ} />
       </div>
-      <CtaBand title="Find out what is keeping you off the map and out of AI answers." />
+      <div className="hm-cta">
+        <CtaBand title="Find out what is keeping you off the map and out of AI answers." />
+      </div>
     </>
   );
 }
