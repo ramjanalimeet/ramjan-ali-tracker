@@ -20,7 +20,7 @@ export function TrustRow() {
             {REVIEW_SUMMARY.count} reviews)
           </a>
         ) : (
-          <b>Trusted by {CLIENT_FACES.map((c) => c.name).join(" and ")}</b>
+          <b>Highly recommended by our clients</b>
         )}
         <Link href={`/case-studies/${CASE_STUDIES[0].slug}`}>
           {clicks} Google clicks in three months for Ecoverde
