@@ -1,5 +1,6 @@
 import { BookingPopup } from "@/components/BookingPopup";
 import { Footer } from "@/components/Footer";
+import { GoogleTagManager } from "@/components/GoogleTagManager";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileCta } from "@/components/MobileCta";
@@ -21,6 +22,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <MobileCta />
       <SiteEffects />
       <BookingPopup />
+      <GoogleTagManager />
     </>
   );
 }
