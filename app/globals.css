@@ -2202,25 +2202,6 @@ a.card:hover .go span {
 .dd.mega .all {
   margin-top: 8px;
 }
-/* Resources: free tools beside the blog */
-.dd.mega-res {
-  left: -260px;
-}
-.mega-res .mega-box {
-  width: 660px;
-}
-.mega-res .mega-cols {
-  gap: 0;
-}
-.mega-res .mega-column {
-  padding: 0 8px;
-}
-.mega-res .mega-column + .mega-column {
-  border-left: 1px solid var(--line);
-}
-.mega-res .all {
-  margin-top: auto;
-}
 
 /* Industries hub */
 .ind-jump {

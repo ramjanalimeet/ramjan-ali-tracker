@@ -16,7 +16,7 @@ export type Tool = {
   blurb: string;
   icon: IconName;
   group: ToolGroupId;
-  /** Listed in the Resources menu. */
+  /** Good places to start; the first four are listed at the top of the Free Tools page. */
   menu?: boolean;
 };
 

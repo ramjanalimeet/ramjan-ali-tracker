@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ALL_SERVICES, SERVICE_GROUPS } from "@/lib/services";
 import { EMAIL, LOGO, SITE_NAME } from "@/lib/site";
-import { TOOLS, TOOLS_PATH, toolPath } from "@/lib/tools";
+import { TOOLS, TOOLS_PATH } from "@/lib/tools";
 import { Icon } from "./Icon";
 
 const CASES = { href: "/case-studies", label: "Case Studies" };
@@ -15,15 +15,9 @@ const LAST = [
   { href: "/contact", label: "Contact" },
 ];
 
-const MENU_TOOLS = TOOLS.filter((t) => t.menu);
-/** Blog topics, by the ids in lib/posts.ts, which is too large to load in the menu. */
-const MENU_TOPICS = [
-  { id: "google-maps", name: "Google Maps & Reviews", text: "Get into the map pack and earn reviews" },
-  { id: "local-seo", name: "Local SEO Strategy", text: "Plans, costs and how long it takes" },
-  { id: "ai-search", name: "AI Search", text: "Get named by ChatGPT and Gemini" },
-  { id: "website", name: "Website & On-Page", text: "Pages, titles, schema and speed" },
-  { id: "industries", name: "Industry Guides", text: "Advice for your kind of business" },
-  { id: "locations", name: "Location Guides", text: "How search works in your country" },
+const RESOURCES = [
+  { href: TOOLS_PATH, label: "Free Tools", text: `${TOOLS.length} free tools for local SEO` },
+  { href: "/blog", label: "Blog", text: "Plain guides to local SEO" },
 ];
 
 function Caret() {
@@ -132,44 +126,17 @@ export function Header() {
                   Resources
                   <Caret />
                 </Link>
-                <div className="dd mega mega-res">
-                  <div className="mega-box">
-                    <div className="mega-cols">
-                      <div className="mega-column">
-                        <p className="mega-title">Free Tools</p>
-                        <ul>
-                          {MENU_TOOLS.map((t) => (
-                            <li key={t.slug}>
-                              <Link href={toolPath(t.slug)}>
-                                {t.name}
-                                <small>{t.blurb}</small>
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="all">
-                          <Link href={TOOLS_PATH}>All {TOOLS.length} free tools →</Link>
-                        </div>
-                      </div>
-                      <div className="mega-column">
-                        <p className="mega-title">Blog</p>
-                        <ul>
-                          {MENU_TOPICS.map((t) => (
-                            <li key={t.id}>
-                              {/* A plain link, so the topic also opens when the blog is already on screen. */}
-                              <a href={`/blog#topic-${t.id}`}>
-                                {t.name}
-                                <small>{t.text}</small>
-                              </a>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="all">
-                          <Link href="/blog">All articles →</Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                <div className="dd">
+                  <ul>
+                    {RESOURCES.map((r) => (
+                      <li key={r.href}>
+                        <Link href={r.href} aria-current={page(isCurrent(r.href))}>
+                          {r.label}
+                          <small>{r.text}</small>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </li>
               {LAST.map((l) => (
@@ -231,24 +198,9 @@ export function Header() {
         <details>
           <summary>Resources</summary>
           <ul>
-            <li>
-              <Link href={TOOLS_PATH}>
-                <b>Free Tools ({TOOLS.length})</b>
-              </Link>
-            </li>
-            {MENU_TOOLS.map((t) => (
-              <li key={t.slug}>
-                <Link href={toolPath(t.slug)}>{t.name}</Link>
-              </li>
-            ))}
-            <li>
-              <Link href="/blog">
-                <b>Blog</b>
-              </Link>
-            </li>
-            {MENU_TOPICS.map((t) => (
-              <li key={t.id}>
-                <a href={`/blog#topic-${t.id}`}>{t.name}</a>
+            {RESOURCES.map((r) => (
+              <li key={r.href}>
+                <Link href={r.href}>{r.label}</Link>
               </li>
             ))}
           </ul>
