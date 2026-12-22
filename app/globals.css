@@ -790,7 +790,8 @@ a.chip:hover {
     border-width: 2px;
   }
   .trust-faces img + img {
-    margin-left: -13px;
+    /* Less overlap where there is room, so faces stay visible; the text must fit on one line at 360px */
+    margin-left: clamp(-13px, calc((100vw - 390px) / 10 - 10px), -9px);
   }
 }
 
