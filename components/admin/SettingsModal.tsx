@@ -59,17 +59,6 @@ function AccountRow({ a, ctx, onEdit }: { a: Account; ctx: AppCtx; onEdit?: () =
       </div>
       <Status value={a.status === "ok" ? "connected" : a.status} />
       <div className="adm-acc-actions">
-        {a.config.provider === "resend" && (
-          <button className="adm-btn" disabled={busy} onClick={async () => {
-            setBusy(true);
-            try {
-              const r = await api<{ note?: string }>(`accounts/${a.id}/connect-inbox`, { body: {} });
-              ctx.toast(r.note || "Resend inbox connected");
-              await ctx.reloadAccounts();
-            } catch (error) { ctx.toast((error as Error).message, "error"); }
-            finally { setBusy(false); }
-          }}>{a.secretsSet.includes("resendWebhookSecret") ? "Inbox connected" : "Connect inbox"}</button>
-        )}
         <button
           className="adm-btn"
           disabled={busy}
@@ -114,18 +103,14 @@ const PROVIDERS = [
   { id: "outlook", label: "Outlook / Microsoft 365", smtpHost: "smtp.office365.com", smtpPort: 587, imapHost: "outlook.office365.com" },
   { id: "zoho", label: "Zoho Mail", smtpHost: "smtp.zoho.com", smtpPort: 465, imapHost: "imap.zoho.com" },
   { id: "custom", label: "Other (SMTP + IMAP)", smtpHost: "", smtpPort: 465, imapHost: "" },
-  { id: "resend", label: "Resend (send + receive)", smtpHost: "", smtpPort: 0, imapHost: "" },
 ];
-const RESEND_INBOUND_ADDRESS = "0ca11aba@selumelol.resend.app";
 
 function EmailAccounts({ ctx }: { ctx: AppCtx }) {
   const [settings] = useSettings();
-  const [editing, setEditing] = useState<Account | "new" | "resend" | null>(null);
+  const [editing, setEditing] = useState<Account | "new" | null>(null);
   const [testing, setTesting] = useState(false);
-  const list = ctx.accounts.filter((account) => account.kind === "email");
-  const resend = list.find((account) => account.config.provider === "resend");
-  const otherMailboxes = list.filter((account) => account.config.provider !== "resend");
-  if (editing) return <EmailForm ctx={ctx} account={typeof editing === "object" ? editing : undefined} initialProvider={editing === "resend" ? "resend" : undefined} onDone={() => setEditing(null)} />;
+  const otherMailboxes = ctx.accounts.filter((account) => account.kind === "email");
+  if (editing) return <EmailForm ctx={ctx} account={typeof editing === "object" ? editing : undefined} onDone={() => setEditing(null)} />;
   if (!settings) return <div className="adm-skel" />;
   const enabled = settings.cloudflareLeadMail;
   return (
@@ -155,7 +140,6 @@ function EmailAccounts({ ctx }: { ctx: AppCtx }) {
           }}>{testing ? "Sending…" : "Send test email"}</button>
         </div>
       )}
-      <ResendInboxRow account={resend} ctx={ctx} onConnect={() => setEditing(resend || "resend")} />
       <details open={!enabled}>
         <summary>Other mailboxes{otherMailboxes.length ? ` (${otherMailboxes.length})` : ""}</summary>
         <div className="adm-stack">
@@ -175,46 +159,14 @@ function EmailAccounts({ ctx }: { ctx: AppCtx }) {
   );
 }
 
-function ResendInboxRow({ account, ctx, onConnect }: { account?: Account; ctx: AppCtx; onConnect: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const connected = Boolean(account?.secretsSet.includes("resendWebhookSecret"));
-  return (
-    <div className="adm-acc">
-      <Brand platform="email" size={30} />
-      <div className="adm-acc-main">
-        <b>Resend inbox</b>
-        <span>{connected ? `Replies route through ${account?.config.resendInboundAddress}` : "Send replies and receive client responses in this dashboard"}</span>
-        {account?.last_error && <span className="adm-acc-err">{account.last_error}</span>}
-      </div>
-      <Status value={connected ? "connected" : "setup_required"} />
-      <div className="adm-acc-actions">
-        {!connected && account && (
-          <button className="adm-btn primary" disabled={busy} onClick={async () => {
-            setBusy(true);
-            try {
-              const result = await api<{ note?: string }>(`accounts/${account.id}/connect-inbox`, { body: {} });
-              ctx.toast(result.note || "Resend inbox connected");
-              await ctx.reloadAccounts();
-            } catch (error) { ctx.toast((error as Error).message, "error"); }
-            finally { setBusy(false); }
-          }}>{busy ? "Connecting…" : "Connect Resend"}</button>
-        )}
-        {(!account || connected) && <button className="adm-btn" onClick={onConnect}>{connected ? "Edit" : "Connect Resend"}</button>}
-      </div>
-    </div>
-  );
-}
-
-function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; account?: Account; initialProvider?: string; onDone: () => void }) {
+function EmailForm({ ctx, account, onDone }: { ctx: AppCtx; account?: Account; onDone: () => void }) {
   const c = account?.config ?? {};
-  const guess = initialProvider || (c.provider === "resend" ? "resend" : PROVIDERS.find((p) => p.smtpHost && p.smtpHost === c.smtpHost)?.id ?? (account ? "custom" : "gmail"));
+  const guess = PROVIDERS.find((p) => p.smtpHost && p.smtpHost === c.smtpHost)?.id ?? (account ? "custom" : "gmail");
   const [provider, setProvider] = useState(guess);
   const [f, setF] = useState<Record<string, string>>({
     email: String(c.email ?? ""),
     fromName: String(c.fromName ?? "Ramjan Ali"),
     password: "",
-    resendKey: "",
-    resendInboundAddress: String(c.resendInboundAddress ?? (initialProvider === "resend" ? RESEND_INBOUND_ADDRESS : "")),
     smtpHost: String(c.smtpHost ?? ""),
     smtpPort: String(c.smtpPort ?? ""),
     imapHost: String(c.imapHost ?? ""),
@@ -238,7 +190,7 @@ function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; acc
         setError("");
         const config: Record<string, unknown> = {
           ...f,
-          provider: provider === "resend" ? "resend" : "smtp",
+          provider: "smtp",
           smtpHost: f.smtpHost || p.smtpHost,
           smtpPort: Number(f.smtpPort) || p.smtpPort || undefined,
           imapHost: f.imapHost || p.imapHost,
@@ -281,11 +233,6 @@ function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; acc
         </div>
       )}
       {provider === "outlook" && <div className="adm-help">Use an app password, and make sure SMTP AUTH and IMAP are allowed for the mailbox in Microsoft 365.</div>}
-      {provider === "resend" && (
-        <div className="adm-help">
-          Resend sends your replies and securely delivers incoming client replies to this dashboard. Copy your address from Resend → Emails → Receiving → Inbound address.
-        </div>
-      )}
       <div className="adm-grid2">
         <Field label="Email address">
           <input type="email" required value={f.email} onChange={set("email")} placeholder="you@yourdomain.com" />
@@ -294,20 +241,9 @@ function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; acc
           <input value={f.fromName} onChange={set("fromName")} />
         </Field>
       </div>
-      {provider === "resend" ? (
-        <div className="adm-grid2">
-          <Field label="Resend API key">
-            <input type="password" autoComplete="off" value={f.resendKey} onChange={set("resendKey")} placeholder={account?.secretsSet.includes("resendKey") ? "•••••••• saved" : "re_…"} required={!account?.secretsSet.includes("resendKey")} />
-          </Field>
-          <Field label="Resend inbound address" hint="Example: replies@abc123.resend.app">
-            <input type="email" value={f.resendInboundAddress} onChange={set("resendInboundAddress")} placeholder="replies@your-id.resend.app" required />
-          </Field>
-        </div>
-      ) : (
-        <Field label={provider === "gmail" ? "App password" : "Password / app password"}>
-          <input type="password" autoComplete="new-password" value={f.password} onChange={set("password")} placeholder={account?.secretsSet.includes("password") ? "•••••••• saved — leave empty to keep" : ""} required={!account?.secretsSet.includes("password")} />
-        </Field>
-      )}
+      <Field label={provider === "gmail" ? "App password" : "Password / app password"}>
+        <input type="password" autoComplete="new-password" value={f.password} onChange={set("password")} placeholder={account?.secretsSet.includes("password") ? "•••••••• saved — leave empty to keep" : ""} required={!account?.secretsSet.includes("password")} />
+      </Field>
       <div className="adm-grid2">
         <Field label="Daily sending limit" hint="30–50 is a safe range for a warmed-up inbox.">
           <input type="number" min={1} max={500} value={f.dailyLimit} onChange={set("dailyLimit")} />
@@ -316,31 +252,27 @@ function EmailForm({ ctx, account, initialProvider, onDone }: { ctx: AppCtx; acc
       <Field label="Signature (optional)">
         <textarea rows={3} value={f.signature} onChange={set("signature")} placeholder={"Ramjan Ali Akash\nLocal SEO for home service businesses"} />
       </Field>
-      {provider !== "resend" && (
-        <>
-          <button type="button" className="adm-link" onClick={() => setAdvanced((a) => !a)}>
-            {advanced ? "Hide" : "Show"} server settings
-          </button>
-          {advanced && (
-            <div className="adm-grid2">
-              <Field label="SMTP host">
-                <input value={f.smtpHost} onChange={set("smtpHost")} placeholder={p.smtpHost || "smtp.example.com"} />
-              </Field>
-              <Field label="SMTP port" hint="465 (SSL) or 587 (STARTTLS)">
-                <input value={f.smtpPort} onChange={set("smtpPort")} placeholder={String(p.smtpPort || 465)} />
-              </Field>
-              <Field label="IMAP host" hint="Used to find replies">
-                <input value={f.imapHost} onChange={set("imapHost")} placeholder={p.imapHost || "imap.example.com"} />
-              </Field>
-              <Field label="IMAP port">
-                <input value={f.imapPort} onChange={set("imapPort")} placeholder="993" />
-              </Field>
-              <Field label="Username" hint="Usually the email address">
-                <input value={f.username} onChange={set("username")} placeholder={f.email} />
-              </Field>
-            </div>
-          )}
-        </>
+      <button type="button" className="adm-link" onClick={() => setAdvanced((a) => !a)}>
+        {advanced ? "Hide" : "Show"} server settings
+      </button>
+      {advanced && (
+        <div className="adm-grid2">
+          <Field label="SMTP host">
+            <input value={f.smtpHost} onChange={set("smtpHost")} placeholder={p.smtpHost || "smtp.example.com"} />
+          </Field>
+          <Field label="SMTP port" hint="465 (SSL) or 587 (STARTTLS)">
+            <input value={f.smtpPort} onChange={set("smtpPort")} placeholder={String(p.smtpPort || 465)} />
+          </Field>
+          <Field label="IMAP host" hint="Used to find replies">
+            <input value={f.imapHost} onChange={set("imapHost")} placeholder={p.imapHost || "imap.example.com"} />
+          </Field>
+          <Field label="IMAP port">
+            <input value={f.imapPort} onChange={set("imapPort")} placeholder="993" />
+          </Field>
+          <Field label="Username" hint="Usually the email address">
+            <input value={f.username} onChange={set("username")} placeholder={f.email} />
+          </Field>
+        </div>
       )}
       {error && <div className="adm-error">{error}</div>}
       <div className="adm-row-end">
